@@ -1,0 +1,946 @@
+[
+  {
+    "InputUrl": "https://www.bilibili.com/video/BV1GJ411x7h7/",
+    "FinalUrl": "https://www.bilibili.com/video/BV1GJ411x7h7/",
+    "Status": "OK",
+    "Reason": null,
+    "Candidates": [
+      {
+        "Url": "https://player.bilibili.com/player.html?bvid=BV1GJ411x7h7",
+        "Kind": "Unknown",
+        "Ext": "html",
+        "Source": "static-og",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/jinkela/short/leader-election/iframe.html?leaderID=watchlaterpipwindow",
+        "Kind": "Unknown",
+        "Ext": "html",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/widgets/npd.root-extra.3c4b2142.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/widgets/npd.community-helper.20bc0b9c.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/jinkela/short/user-fingerprint/bili-user-fingerprint.min.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/5a13e7ca498f6802685b82a5af7d5eb7740ffa7c.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/svg-next/BDC/miniplayer_line/v2.json",
+        "Kind": "Unknown",
+        "Ext": "json",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/sycp_brand/creative_img/202612/11028138dfe36e56900b904a6b4191a5.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/fde260b47455ccc7c053dc14f3e00f5e3da086ad.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/widgets/npd.auxiliary-helper.3ee72317.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/svg-next/BDC/uploader_name_square_line/v1.json",
+        "Kind": "Unknown",
+        "Ext": "json",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/seed/jinkela/short/user-avatar/business.svg",
+        "Kind": "Unknown",
+        "Ext": "svg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/jinkela/short/bili-theme/map.css",
+        "Kind": "Unknown",
+        "Ext": "css",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/8339e4a40c1a10cfb0e0abe0bc4ef6ecbd61a45f.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/5341ff96168c4a9bc964548797bffd6b2dedc060.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/laputa-header/bili-header.umd.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/jinkela/short/bmg/register/fallback.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/face/6bc95d0670863d36bf9167a37b825c39ce258506.jpg@96w_96h_1c_1s_!web-avatar.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/widgets/npd.835.e6fbd7f4.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/jinkela/long/font/medium.css",
+        "Kind": "Unknown",
+        "Ext": "css",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/jinkela/short/b-mirror/biliMirror.umd.mini.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/widgets/npd.911.c72c51e1.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/log/report/950.3cf17.function.chunk.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/2b4a24e2fbbce35758ed47d1580109229da123fb.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/widgets/npd.922.abeff5e5.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/log/report/log-reporter.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/widgets/npd.314.ed7e713d.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://svx61w.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2-1-100022.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&deadline=1796400943&uipk=5&platform=pc&mid=0&oi=3073871351&og=cos&nbs=1&trid=000002b98d2383564df5baf00df662da8abu&gen=playurlv3&os=mcdn&upsig=71b01bbcce8d78a7eeb081a30729b951&uparams=e,deadline,uipk,platform,mid,oi,og,nbs,trid,gen,os&mcdnid=50060190&sche=rspull&u=0.45&bvc=vod&nettype=0&bw=157079&lrs=80&V=v3.1.4.0&prs=2&dl=0&f=u_0_0&qn_dyeid=0bd97300f194a59f0038bbdc6b12cb0f&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&orderid=0,3",
+        "Kind": "Unknown",
+        "Ext": "m4s",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/widgets/npd.common-helper.e0490a6c.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/227ea92137219de1965be904d2ce1a3d173e9266.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/405d69bbfac4ec94c65ccdd39e84111a714be5c7.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/jinkela/short/cols/iframe.html",
+        "Kind": "Unknown",
+        "Ext": "html",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/bplus-common/icon-font/2.1.2/bp-icon-font.css",
+        "Kind": "Unknown",
+        "Ext": "css",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/svg-next/BDC/arrow_collapse_vertical_double_line/v3.json",
+        "Kind": "Unknown",
+        "Ext": "json",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/2365889cfca6e33566104487604138906a610c59.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/svg-next/BDC/headset_customer_line/v2.json",
+        "Kind": "Unknown",
+        "Ext": "json",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/svg-next/BDC/xmark_close_line/v1.json",
+        "Kind": "Unknown",
+        "Ext": "json",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/log/report/512.4a4c4.function.chunk.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/jinkela/short/bili-theme/light_u.css",
+        "Kind": "Unknown",
+        "Ext": "css",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/8f6df824cf93756c1e523d50240807209086841f.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/log/report/86.e192d.function.chunk.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/static/jinkela/long/gif/loading-blue.gif",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/garb/item/33e2e72d9a0c855f036b4cb55448f44af67a0635.png@.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcoso1.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-100022.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&trid=02b98d2383564df5baf00df662da8abu&oi=3073871351&deadline=1796400943&uipk=5&gen=playurlv3&os=coso1bv&og=hw&mid=0&nbs=1&platform=pc&upsig=d0d34dbf428cb47a14b1c0e86b0d01d8&uparams=e,trid,oi,deadline,uipk,gen,os,og,mid,nbs,platform&bvc=vod&nettype=0&bw=157079&lrs=80&V=v3.1.4.0&build=0&dl=0&f=u_0_0&qn_dyeid=0bd97300f194a59f0038bbdc6b12cb0f&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&orderid=1,3",
+        "Kind": "Unknown",
+        "Ext": "m4s",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/widgets/npd.202.dd5878fa.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/e47124024baff5357d09b3a3d3a02c9164c4c506.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/fehub/loki/unpkg/svgaplayerweb/svga.min.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/widgets/npd.631.39b30c99.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/overseas-transform/overseas-transform.umd.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/widgets/npd.505.ba11062c.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/svg-next/BDC/playdata_square_line/v1.json",
+        "Kind": "Unknown",
+        "Ext": "json",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/jinkela/kv-sdk/index.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/cm/cm-sdk/static/js/bili-collect.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/widgets/npd.105.8fe6610c.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/797622f41524e4772e55070b68cad4c662291d5c.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/jinkela/commentpc/bili-comments.e77fc3d330.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/svg-next/BDC/arrow_expand_line/v4.json",
+        "Kind": "Unknown",
+        "Ext": "json",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/jinkela/risk-captcha-sdk/CaptchaLoader.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/widgets/npd.lottie_light.8263fe2a.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/widgets/npd.491.8e830665.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/static/jinkela/long/images/512.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/5242750857121e05146d5d5b13a47a2a6dd36e98.jpg@.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/widgets/npd.735.eb153b6a.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/jinkela/long/font/regular.css",
+        "Kind": "Unknown",
+        "Ext": "css",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/a84ac00566595011d6ef290a0e9ec16e18160b03.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/b0433e71df7f856cf1a45a926361661eca28b8fb.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/jinkela/short/bili-theme/light.css",
+        "Kind": "Unknown",
+        "Ext": "css",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/core.51df44a6.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/95be219134e98d3935b2ffc6967dcabfd037a8b3.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/20ffbb08bdff0b81bf71add7fbce5da7fd131997.png@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://www.bilibili.com/gentleman/polyfill.js?features=globalThis",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/webplayer_page/custom-layer/config_v2.json",
+        "Kind": "Unknown",
+        "Ext": "json",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/widgets/npd.842.bc778ce1.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/svg-next/BDC/arrow_up_triangle_fill/v1.json",
+        "Kind": "Unknown",
+        "Ext": "json",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/widgets/npd.200.8f4f679a.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/music/lib/BiliMusic.umd.min.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://api.bilibili.com/x/v2/dm/wbi/web/seg.so?type=1&oid=137649199&pid=80433022&segment_index=1&pull_mode=1&ps=0&pe=120000&web_location=1315873&x-bili-device-req-json=%7B%22platform%22:%22web%22,%22device%22:%22pc%22,%22mobi_app%22:%22web_cn%22%7D&x-bili-locale-json=%7B%22c_locale%22:%7B%22language%22:%22zh%22,%22script%22:%22Hans%22%7D,%22always_translate%22:false%7D&w_rid=cd0e74f5279c4e0a17706ec402ff7d88&wts=1796393747",
+        "Kind": "Unknown",
+        "Ext": "so",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/widgets/npd.274.21a29ef7.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://b-iba9z996j4h3alp2d9cro8fe7rc48za.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2-1-30216.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&mid=0&oi=3073871351&deadline=1796400943&nbs=1&platform=pc&gen=playurlv3&og=hw&uipk=5&trid=000002b98d2383564df5baf00df662da8abu&os=mcdn&upsig=345e2ce728ff0550d0d95d9a02a7becf&uparams=e,mid,oi,deadline,nbs,platform,gen,og,uipk,trid,os&mcdnid=50062954&sche=rspull&u=0.45&bvc=vod&nettype=0&bw=44043&lrs=80&V=v3.1.4.0&prs=2&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=0bd97300f194a59f0038bbdc6b12cb0f&agrr=0&orderid=0,3",
+        "Kind": "Unknown",
+        "Ext": "m4s",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/widgets/npd.779.67cb8b0a.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/jinkela/video/css/video.0.0daf951ac263355ca5edb66d9ef75928e0625c2d.css",
+        "Kind": "Unknown",
+        "Ext": "css",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/widgets/npd.990.adbc0bc3.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/jinkela/short/bmg/register/cmpt.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/a23d9e4577669d4236363345f38a8ffbd467c511.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/polaris_web_conf/polaris/webcnf/event.cnf",
+        "Kind": "Unknown",
+        "Ext": "cnf",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/img/ploading.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/jinkela/video/video.0daf951ac263355ca5edb66d9ef75928e0625c2d.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/jinkela/short/minntaki-wasm-sdk/bili-sc-sdk.umd.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/static/player/main/widgets/npd.586.a82c83f3.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/svg-next/BDC/danmu_square_line/v1.json",
+        "Kind": "Unknown",
+        "Ext": "json",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/jinkela/short/reporter-pb/index.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      }
+    ],
+    "StaticMs": 566,
+    "DynamicMs": 4305,
+    "Error": null,
+    "Title": "【官方 MV】Never Gonna Give You Up - Rick Astley_哔哩哔哩_bilibili"
+  },
+  {
+    "InputUrl": "https://example.com",
+    "FinalUrl": "https://example.com/",
+    "Status": "OK",
+    "Reason": null,
+    "Candidates": [
+      {
+        "Url": "https://example.com/s.js",
+        "Kind": "Unknown",
+        "Ext": "js",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      }
+    ],
+    "StaticMs": 11466,
+    "DynamicMs": 8392,
+    "Error": null,
+    "Title": "Example Domain"
+  }
+]
