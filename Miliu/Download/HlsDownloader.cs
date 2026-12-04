@@ -103,9 +103,17 @@ public static class HlsDownloader
                     var ok = false; string? err = null;
                     for (int attempt = 0; attempt < 2 && !ok; attempt++)
                     {
-                        var d = await Downloader.DownloadToFileAsync(segUrl, referer ?? baseUrl, work, segName, ct);
-                        ok = d.Ok; err = d.Error;
-                        if (!ok) RdLog.Warn("hls", $"分片 {idx} 第 {attempt + 1} 次失败：{d.Error}");
+                        try
+                        {
+                            var d = await Downloader.DownloadToFileAsync(segUrl, referer ?? baseUrl, work, segName, ct);
+                            ok = d.Ok; err = d.Error;
+                        }
+                        catch (OperationCanceledException) { throw; }
+                        catch (Exception ex)
+                        {
+                            err = ex.InnerException?.Message ?? ex.Message;
+                        }
+                        if (!ok) RdLog.Warn("hls", $"分片 {idx} 第 {attempt + 1} 次失败：{err}");
                     }
                     results[idx] = ok ? (segUrl, Path.Combine(work, segName), (string?)null) : (segUrl, "", err);
                 }
