@@ -64,7 +64,13 @@ public sealed class StaticProbe
                           Regex.IsMatch(first.Error, @"HTTP (403|429|503)\b"));
         if (!worthCurl) return first;
         RdLog.Warn("static", $"HttpClient 失败（{first.Error}），curl 回退 {url}");
-        var second = await FetchViaCurlAsync(url, referer, ct);
+        var second = await FetchViaCurlAsync(url, referer, SystemProxyArg(), ct);
+        if (!second.Ok && second.Error != null && second.Error.Contains("curl 传输失败"))
+        {
+            // 代理路径也失败：再试直连（mux.dev 类站点代理节点反而握手失败）
+            var direct = await FetchViaCurlAsync(url, referer, null, ct);
+            if (direct.Ok) return direct;
+        }
         if (second.Ok) return second;
         return first;   // 保留原始失败原因，不掩盖主栈错误
     }
@@ -139,10 +145,9 @@ public sealed class StaticProbe
         catch { return null; }
     }
 
-    private async Task<StaticResult> FetchViaCurlAsync(string url, string? referer, CancellationToken ct)
+    private async Task<StaticResult> FetchViaCurlAsync(string url, string? referer, string? proxyArg, CancellationToken ct)
     {
         var current = new Uri(url);
-        var proxyArg = SystemProxyArg();
         for (int hop = 0; hop < 8; hop++)
         {
             var d = UrlPolicy.EvaluateTextUrl(current.AbsoluteUri);
