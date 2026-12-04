@@ -263,6 +263,13 @@ public partial class App : Application
             var fakeUrl = new Uri(htmlPath).AbsoluteUri;
             var d = UrlPolicy.EvaluateTextUrl(fakeUrl);
             Check(!d.Allowed, "integ-fakeblocked", $"file:// 由策略拒绝 verdict={d.Verdict}");
+
+            // T5 空间预检：本批在途总量 + 保底水位 → 拒绝理由带具体数字（Mac 版语义）
+            var over = Downloader.SpacePrecheck(dir, long.MaxValue / 2);
+            Check(over != null && over.Error!.Contains("剩余空间不足"), "integ-space-precheck-over",
+                over?.Error ?? "（未拒绝）");
+            var ok = Downloader.SpacePrecheck(dir, 0);
+            Check(ok == null, "integ-space-precheck-ok", "健康卷不阻塞");
         });
         Shutdown(fail == 0 ? 0 : 1);
     }
