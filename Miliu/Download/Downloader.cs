@@ -30,7 +30,156 @@ public static class Downloader
     }
 
     public static async Task<DownloadOutcome> DownloadToFileAsync(
-        string url, string? referer, string destDir, string? suggestedName, CancellationToken ct)
+        string url, string? referer, string destDir, string? suggestedName, CancellationToken ct,
+        IProgress<(long Done, long? Total)>? progress = null, int connections = 4)
+    {
+        // 多连接（性能档语义：省电 2 / 标准 20，对齐 Mac 版 AdaptiveTransferScheduler）：
+        // 大文件 + 服务器支持 Range 才分片；其余走单连接。
+        if (connections >= 2)
+        {
+            var multi = await DownloadMultiAsync(url, referer, destDir, suggestedName, connections, ct, progress);
+            if (multi != null) return multi;
+        }
+        return await DownloadSingleAsync(url, referer, destDir, suggestedName, ct, progress);
+    }
+
+    /// 返回 null = 服务器不支持多连接（无 Content-Length / 不支持 Range / 文件太小）。
+    private static async Task<DownloadOutcome?> DownloadMultiAsync(
+        string url, string? referer, string destDir, string? suggestedName, int connections, CancellationToken ct,
+        IProgress<(long Done, long? Total)>? progress)
+    {
+        // Range 探测：bytes=0-0 → 206 + Content-Range total
+        var d = UrlPolicy.EvaluateTextUrl(url);
+        if (!d.Allowed) return new DownloadOutcome(false, 0, "", d.UserMessage);
+        long? total = null;
+        Uri current = new(url);
+        try
+        {
+            using var probe = new HttpRequestMessage(HttpMethod.Get, current);
+            if (!string.IsNullOrEmpty(referer)) probe.Headers.TryAddWithoutValidation("Referer", referer);
+            probe.Headers.TryAddWithoutValidation("Range", "bytes=0-0");
+            using var resp = await Http.SendAsync(probe, HttpCompletionOption.ResponseHeadersRead, ct);
+            if ((int)resp.StatusCode == 206)
+            {
+                var cr = resp.Content.Headers.ContentRange;
+                if (cr?.HasLength == true && cr.Length > 8 * 1024 * 1024)
+                    total = cr.Length;
+                else if (cr?.HasRange == true && cr.From.HasValue && cr.To.HasValue && cr.Length == null)
+                {
+                    // Content-Range: bytes 0-0/N → N
+                    var m = Regex.Match(cr.ToString(), @"/(\d+)$");
+                    if (m.Success && long.Parse(m.Groups[1].Value) > 8 * 1024 * 1024)
+                        total = long.Parse(m.Groups[1].Value);
+                }
+            }
+            else if ((int)resp.StatusCode == 200)
+            {
+                var cl = resp.Content.Headers.ContentLength;
+                if (cl.HasValue && cl.Value > 8 * 1024 * 1024)
+                    total = cl.Value;   // 有的服务器忽略 Range 仍给 200+长度：可分片（分段重下整段）
+            }
+        }
+        catch (Exception ex)
+        {
+            RdLog.Warn("download", $"多连接探测失败（{ex.InnerException?.Message ?? ex.Message}），改单连接");
+            return null;
+        }
+        if (total == null) return null;
+
+        Directory.CreateDirectory(destDir);
+        var finalName = FileNameFrom(url, suggestedName);
+        var target = UniquePath(Path.Combine(destDir, finalName));
+        var partPath = target + ".part";
+
+        // 切片（20 连接时每片 ≥ 1MB）
+        int n = (int)Math.Min(connections, Math.Max(2, total.Value / (1024 * 1024)));
+        n = Math.Max(2, Math.Min(n, connections));
+        var segLen = total.Value / n;
+        var bounds = new (long From, long To)[n];
+        for (int i = 0; i < n; i++)
+        {
+            var from = (long)i * segLen;
+            var to = i == n - 1 ? total.Value - 1 : from + segLen - 1;
+            bounds[i] = (from, to);
+        }
+        var partFiles = bounds.Select((_, i) => $"{partPath}.p{i}").ToArray();
+        var done = new long[n];
+        var overall = new ProgressInfoGate(progress, total);
+        RdLog.Info("download", $"多连接 {n} 路 total={total.Value}");
+
+        var failures = 0;
+        await Task.WhenAll(bounds.Select(async (b, i) =>
+        {
+            try
+            {
+                for (int attempt = 0; attempt < 4; attempt++)
+                {
+                    var have = File.Exists(partFiles[i]) ? new FileInfo(partFiles[i]).Length : 0;
+                    var need = b.To - b.From + 1;
+                    if (have >= need) break;
+                    using var req = new HttpRequestMessage(HttpMethod.Get, current);
+                    if (!string.IsNullOrEmpty(referer)) req.Headers.TryAddWithoutValidation("Referer", referer);
+                    req.Headers.TryAddWithoutValidation("Range", $"bytes={b.From + have}-{b.To}");
+                    using var resp = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
+                    if ((int)resp.StatusCode != 206) { if (attempt == 3) throw new IOException($"分片 {i} 非 206: {(int)resp.StatusCode}"); continue; }
+                    await using var src = await resp.Content.ReadAsStreamAsync(ct);
+                    await using var dst = new FileStream(partFiles[i], have > 0 ? FileMode.Append : FileMode.Create, FileAccess.Write, FileShare.None, 64 * 1024, useAsync: true);
+                    var buf = new byte[128 * 1024];
+                    int rn;
+                    while ((rn = await src.ReadAsync(buf.AsMemory(0, buf.Length), ct)) > 0)
+                    {
+                        await dst.WriteAsync(buf.AsMemory(0, rn), ct);
+                        done[i] += rn;
+                        overall.Report(done.Select((v, j) => v).Sum());
+                    }
+                    if (new FileInfo(partFiles[i]).Length >= need) break;
+                }
+                if (new FileInfo(partFiles[i]).Length < b.To - b.From + 1)
+                    throw new IOException($"分片 {i} 未完成");
+            }
+            catch (OperationCanceledException) { throw; }
+            catch (Exception ex)
+            {
+                Interlocked.Increment(ref failures);
+                RdLog.Warn("download", $"分片 {i} 失败: {ex.Message}");
+            }
+        })).ContinueWith(t => { }, ct);
+
+        if (failures > 0)
+        {
+            foreach (var pf in partFiles) try { File.Delete(pf); } catch { }
+            return null;   // 回退单连接
+        }
+        // 合并分片
+        await using (var dst = new FileStream(partPath, FileMode.Create, FileAccess.Write, FileShare.None, 128 * 1024, useAsync: true))
+        {
+            foreach (var pf in partFiles)
+            {
+                await using var src = File.OpenRead(pf);
+                await src.CopyToAsync(dst, 128 * 1024, ct);
+            }
+        }
+        foreach (var pf in partFiles) try { File.Delete(pf); } catch { }
+        overall.Report(total.Value);
+        var sig = SignatureCheck(partPath, finalName);
+        if (sig != null) { try { File.Delete(partPath); } catch { } return new DownloadOutcome(false, total.Value, "", "伪媒体：" + sig, "multi"); }
+        File.Move(partPath, target);
+        RdLog.Info("download", $"多连接下载完成 {total.Value} 字节 -> {target}");
+        return new DownloadOutcome(true, total.Value, target, null, "multi");
+    }
+
+    private sealed class ProgressInfoGate
+    {
+        private readonly IProgress<(long, long?)>? _p;
+        private readonly long? _total;
+        private long _last;
+        public ProgressInfoGate(IProgress<(long, long?)>? p, long? total) { _p = p; _total = total; }
+        public void Report(long done) => _p?.Report((done, _total));
+    }
+
+    public static async Task<DownloadOutcome> DownloadSingleAsync(
+        string url, string? referer, string destDir, string? suggestedName, CancellationToken ct,
+        IProgress<(long Done, long? Total)>? progress = null)
     {
         var d = UrlPolicy.EvaluateTextUrl(url);
         if (!d.Allowed) return new DownloadOutcome(false, 0, "", d.UserMessage);
@@ -41,7 +190,7 @@ public static class Downloader
         var partPath = target + ".part";
 
         // HttpClient 路径
-        var first = await DownloadViaHttpAsync(url, referer, partPath, ct);
+        var first = await DownloadViaHttpAsync(url, referer, partPath, ct, progress);
         if (first.Ok)
         {
             var sig = SignatureCheck(partPath, finalName);
@@ -126,7 +275,8 @@ public static class Downloader
          Regex.IsMatch(err, @"HTTP (403|429|503)\b"));
 
     private static async Task<DownloadOutcome> DownloadViaHttpAsync(
-        string url, string? referer, string partPath, CancellationToken ct)
+        string url, string? referer, string partPath, CancellationToken ct,
+        IProgress<(long Done, long? Total)>? progress = null)
     {
         var current = new Uri(url);
         for (int hop = 0; hop < 8; hop++)
@@ -182,6 +332,8 @@ public static class Downloader
                         {
                             await dst.WriteAsync(buf.AsMemory(0, n), ct);
                             written += n;
+                            if (progress != null && (written & 0x3FFFFF) == 0)   // 每 4MB 报一次
+                                progress.Report((existing + written, expected.HasValue ? expected.Value + existing : (long?)null));
                         }
                     }
                 }

@@ -16,18 +16,34 @@ public sealed record HlsOutcome(bool Ok, string FilePath, string? Error, int Seg
 
 public static class HlsDownloader
 {
+    private static long _segDone;   // 并发分片完成计数（进度上报用）
+
     public static string? FfmpegPath =>
         File.Exists(@"D:\Projects\miliu-windows\tools\ffmpeg.exe")
             ? @"D:\Projects\miliu-windows\tools\ffmpeg.exe"
             : null;
 
     public static async Task<HlsOutcome> DownloadAsync(
-        string manifestUrl, string? referer, string destDir, string suggestedName, string? wantTier, CancellationToken ct)
+        string manifestUrl, string? referer, string destDir, string? suggestedName, string? wantTier, CancellationToken ct,
+        IProgress<(long Done, long? Total)>? progress = null)
     {
         var ffmpeg = FfmpegPath;
         if (ffmpeg == null)
             return new HlsOutcome(false, "", "ENVIRONMENT：ffmpeg.exe 未就位（tools/）", 0, false);
 
+        // DRM 明确拒并给可读理由（Mac 版 RDStreamPlan 语义：带具体 METHOD，不误报 METHOD=NONE）
+        var head = await StaticProbeFetchText(manifestUrl, referer, ct);
+        if (head.Ok && head.Html != null)
+        {
+            var probeMan = new Miliu.Probe.MediaCandidate { Url = manifestUrl, Ext = "m3u8", Kind = "Manifest" };
+            ProbeService.EnrichManifest(probeMan, head.Html, manifestUrl);
+            if (probeMan.Drm)
+            {
+                var method = Regex.Match(head.Html, @"#EXT-X-KEY:METHOD=([A-Za-z0-9-]+)", RegexOptions.IgnoreCase);
+                var methodText = method.Success ? method.Groups[1].Value : "DRM";
+                return new HlsOutcome(false, "", $"网站返回 DRM 保护（{methodText}）：此流受版权技术保护，软件层面不解密", 0, true);
+            }
+        }
         var work = Path.Combine(destDir, ".hls-" + DateTime.Now.Ticks);
         Directory.CreateDirectory(work);
         try
@@ -91,6 +107,7 @@ public static class HlsDownloader
             if (segUrls.Count == 0) return new HlsOutcome(false, "", "清单中没有分片", 0, encrypted);
 
             // 顺序编号 + 4 路并发下载；单个分片失败重试一次
+            _segDone = 0;
             var segList = segUrls.Distinct().ToList();
             var results = new (string Url, string Local, string? Err)?[segList.Count];
             var semaphore = new SemaphoreSlim(4);
@@ -116,6 +133,11 @@ public static class HlsDownloader
                         if (!ok) RdLog.Warn("hls", $"分片 {idx} 第 {attempt + 1} 次失败：{err}");
                     }
                     results[idx] = ok ? (segUrl, Path.Combine(work, segName), (string?)null) : (segUrl, "", err);
+                    if (ok)
+                    {
+                        var done = Interlocked.Increment(ref _segDone);
+                        progress?.Report((done, segList.Count));
+                    }
                 }
                 finally { semaphore.Release(); }
             }).ToList();
