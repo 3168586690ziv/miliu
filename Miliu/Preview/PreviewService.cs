@@ -1,0 +1,94 @@
+// PreviewService.cs — 在线预览（RDPreviewController 等价）：
+//   直链 mp4/mov/m4a/mp3 → MediaElement 直接流播（不落盘，对齐 Mac「预览不落盘」语义）；
+//   HLS（含 AES-128）→ 随包 ffmpeg 抽前 10 秒解密成临时样本 → 本地播放；DRM 拒绝给可读理由。
+using System.Diagnostics;
+using System.IO;
+using System.Text.RegularExpressions;
+using Miliu.Download;
+using Miliu.Infra;
+using Miliu.Probe;
+
+namespace Miliu.Preview;
+
+public sealed record PreviewPlan(
+    bool Ok, string Kind, string? Source, string? Error, bool Encrypted, bool Drm);
+
+public static class PreviewService
+{
+    public static async Task<PreviewPlan> PrepareAsync(MediaCandidate c, string? referer, CancellationToken ct = default)
+    {
+        // 判定（RDPreviewEligibility 语义）：DRM/DASH/WebM 拒并给可读理由；直链与 HLS 放行
+        if (c.Kind == "Manifest" && c.Ext == "mpd")
+            return new PreviewPlan(false, "DASH", null, "DASH 清单暂不支持预览（下载不受影响）", false, c.Drm);
+        if (c.Drm)
+        {
+            return new PreviewPlan(false, "DRM", null, "DRM 保护：此流受版权技术保护（如 FairPlay），不提供预览", false, true);
+        }
+        if (c.Ext is "m3u8")
+        {
+            var ffmpeg = HlsDownloader.FfmpegPath;
+            if (ffmpeg == null) return new PreviewPlan(false, "hls", null, "ENVIRONMENT：ffmpeg 未就位", c.Encrypted, false);
+            var tmp = Path.Combine(@"D:\Projects\miliu-windows\build\tmp", "miliu-preview-" + Guid.NewGuid().ToString("N")[..8] + ".mp4");
+            Directory.CreateDirectory(Path.GetDirectoryName(tmp)!);
+            var args = $"-y -allowed_extensions ALL -protocol_whitelist file,http,https,tcp,tls,crypto " +
+                       (referer != null ? $"-headers \"Referer: {referer}\" " : "") +
+                       $"-i \"{c.Url}\" -t 10 -c copy -movflags +faststart \"{tmp}\"";
+            var (exit, err) = await RunFfmpeg(ffmpeg, args, ct);
+            if (exit != 0 || !File.Exists(tmp) || new FileInfo(tmp).Length == 0)
+            {
+                try { File.Delete(tmp); } catch { }
+                return new PreviewPlan(false, "hls", null, "HLS 抽样失败：" + Tail(err, 300), c.Encrypted, false);
+            }
+            return new PreviewPlan(true, "hls-sample", tmp, null, c.Encrypted, false);
+        }
+        if (MediaExt.IsVideo(c.Ext) || MediaExt.IsAudio(c.Ext))
+        {
+            // 直链：MediaElement 直接播 URL
+            return new PreviewPlan(true, "direct", c.Url, null, false, false);
+        }
+        return new PreviewPlan(false, "unknown", null, "该资源类型不支持预览", false, false);
+    }
+
+    private static async Task<(int exit, string stderr)> RunFfmpeg(string ffmpeg, string args, CancellationToken ct)
+    {
+        var psi = new ProcessStartInfo
+        {
+            FileName = ffmpeg, Arguments = args, UseShellExecute = false,
+            CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true,
+        };
+        using var p = Process.Start(psi)!;
+        var errTask = p.StandardError.ReadToEndAsync();
+        try { await p.WaitForExitAsync(ct); } catch (OperationCanceledException) { try { p.Kill(); } catch { } throw; }
+        return (p.ExitCode, await errTask);
+    }
+
+    private static string Tail(string s, int len)
+    {
+        s = (s ?? "").Trim();
+        return s.Length <= len ? s : s[^len..];
+    }
+
+    /// 缩略图（RDThumbnailGenerator 语义）：ffmpeg -ss 3 抽一帧；直链/HLS 都支持；失败返回 null。
+    public static async Task<string?> GenerateThumbnailAsync(MediaCandidate c, string? referer, CancellationToken ct = default)
+    {
+        var ffmpeg = HlsDownloader.FfmpegPath;
+        if (ffmpeg == null) return null;
+        var thumb = Path.Combine(@"D:\Projects\miliu-windows\build\tmp", "miliu-thumb-" + Guid.NewGuid().ToString("N")[..8] + ".jpg");
+        Directory.CreateDirectory(Path.GetDirectoryName(thumb)!);
+        var input = c.Ext == "m3u8"
+            ? c.Url
+            : c.Url;
+        var args = $"-y -ss 3 -allowed_extensions ALL -protocol_whitelist file,http,https,tcp,tls,crypto " +
+                   (referer != null ? $"-headers \"Referer: {referer}\" " : "") +
+                   $"-i \"{input}\" -frames:v 1 -vf scale=320:-2 -update 1 \"{thumb}\"";
+        var (exit, err) = await RunFfmpeg(ffmpeg, args, ct);
+        if (exit == 0 && File.Exists(thumb) && new FileInfo(thumb).Length > 500)
+        {
+            RdLog.Info("thumb", $"缩略图生成 {new FileInfo(thumb).Length}B :: {c.Url}");
+            return thumb;
+        }
+        RdLog.Warn("thumb", $"缩略图失败 exit={exit} :: {Tail(err, 200)} :: {c.Url}");
+        try { File.Delete(thumb); } catch { }
+        return null;
+    }
+}
