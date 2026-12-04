@@ -44,6 +44,12 @@ public partial class App : Application
             _ = RunAesTestAsync();
             return;
         }
+        if (e.Args.Length >= 1 && e.Args[0] == "thumbtest")
+        {
+            var thumbUrls = e.Args.Skip(1).Where(a => !a.StartsWith('-')).ToList();
+            _ = RunThumbTestAsync(thumbUrls);
+            return;
+        }
         if (e.Args.Length >= 1 && e.Args[0] == "probe-site")
         {
             var urls = e.Args.Skip(1).Where(a => !a.StartsWith('-')).ToList();
@@ -55,6 +61,46 @@ public partial class App : Application
         var win = new MainWindow();
         MainWindow = win;
         win.Show();
+    }
+
+    /// `Miliu thumbtest <页面URL>`：无头缩略图验证（探测 → 首个视频候选 → ffmpeg 抽帧 → 报告尺寸）。
+    private async Task RunThumbTestAsync(List<string> urls)
+    {
+        try
+        {
+            if (urls.Count == 0) { RdLog.Error("cli", "thumbtest 需要一个页面 URL"); Shutdown(2); return; }
+            using var dyn = new DynamicProbe();
+            dyn.Show();
+            await Task.Delay(500);
+            var svc = new ProbeService(dyn);
+            var r = await svc.ProbeAsync(urls[0], CancellationToken.None);
+            var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var ranked = ProbeService.RankForDownload(r, now).Take(3).ToList();
+            if (ranked.Count == 0) { RdLog.Error("cli", "无可下载视频候选"); Shutdown(1); return; }
+            var referer = string.IsNullOrEmpty(r.FinalUrl) ? null : r.FinalUrl;
+            string? thumb = null; MediaCandidate cand = ranked[0];
+            foreach (var c in ranked)
+            {
+                cand = c;
+                RdLog.Info("cli", $"候选 {cand.Kind}/{cand.Ext} [{string.Join(",", cand.Tiers)}] {cand.Url}");
+                thumb = await Miliu.Preview.PreviewService.GenerateThumbnailAsync(cand, referer);
+                if (thumb != null) break;
+            }
+            if (thumb != null)
+            {
+                var size = new FileInfo(thumb).Length;
+                var bytes = await File.ReadAllBytesAsync(thumb);
+                var isJpeg = bytes.Length > 2 && bytes[0] == 0xFF && bytes[1] == 0xD8;
+                RdLog.Info("cli", $"缩略图 {(isJpeg ? "OK(JPEG)" : "FAILED(非JPEG)")} {size} 字节 :: {thumb}");
+                Shutdown(isJpeg ? 0 : 1);
+            }
+            else
+            {
+                RdLog.Error("cli", "缩略图生成失败");
+                Shutdown(1);
+            }
+        }
+        catch (Exception ex) { RdLog.Error("cli", "thumbtest 异常: " + ex); Shutdown(1); }
     }
 
     /// `Miliu probe-site <url>...`：总站模式（首页双腿 + 同源子页/翻页静态扫描，跨页聚合）。
