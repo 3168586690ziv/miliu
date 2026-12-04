@@ -171,16 +171,27 @@ public static class Downloader
 
                 long? expected = resp.Content.Headers.ContentLength;
                 long written = 0;
-                await using (var src = await resp.Content.ReadAsStreamAsync(ct))
-                await using (var dst = new FileStream(partPath, resumed ? FileMode.Append : FileMode.Create, FileAccess.Write, FileShare.None, 64 * 1024, useAsync: true))
+                try
                 {
-                    var buf = new byte[256 * 1024];
-                    int n;
-                    while ((n = await src.ReadAsync(buf.AsMemory(0, buf.Length), ct)) > 0)
+                    await using (var src = await resp.Content.ReadAsStreamAsync(ct))
+                    await using (var dst = new FileStream(partPath, resumed ? FileMode.Append : FileMode.Create, FileAccess.Write, FileShare.None, 64 * 1024, useAsync: true))
                     {
-                        await dst.WriteAsync(buf.AsMemory(0, n), ct);
-                        written += n;
+                        var buf = new byte[256 * 1024];
+                        int n;
+                        while ((n = await src.ReadAsync(buf.AsMemory(0, buf.Length), ct)) > 0)
+                        {
+                            await dst.WriteAsync(buf.AsMemory(0, n), ct);
+                            written += n;
+                        }
                     }
+                }
+                catch (OperationCanceledException) { throw; }
+                catch (Exception ex)
+                {
+                    // 读流中断（EOF/连接重置）：按传输失败回退，保留已写字节供续传
+                    var inner = ex.InnerException?.Message ?? ex.Message;
+                    RdLog.Warn("download", $"读流中断 {current.AbsoluteUri} :: {inner}（已写 {written}）");
+                    return new DownloadOutcome(false, existing + written, partPath, "传输失败: " + inner);
                 }
                 var total = existing + written;
                 // 完整性校验：Content-Length 已知时必须一致（206 的长度是剩余部分）
