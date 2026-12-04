@@ -154,7 +154,7 @@ public sealed class ProbeService
     }
 
     /// 解析 master playlist / MPD：画质档位、AES-128、DRM（METHOD=NONE 不误报）。
-    private static void EnrichManifest(MediaCandidate man, string body, string manifestUrl)
+    public static void EnrichManifest(MediaCandidate man, string body, string manifestUrl)
     {
         if (man.Ext == "m3u8")
         {

@@ -110,6 +110,14 @@ public sealed partial class MainWindow : Window
         var wal = new QueueWal(@"D:\Projects\miliu-windows\build\state\queue.wal");
         wal.AppendEnqueued(new Dictionary<string, object?> { ["id"] = jobId, ["url"] = cand.Url, ["quality"] = cand.Tiers.LastOrDefault() ?? "" }, _downloadRows.Count - 1);
         wal.AppendStarted(jobId);
+        var connections = _prefs.PerformanceStandard ? 20 : 2;   // 性能档：省电 2 / 标准 20（对齐 Mac 版）
+        var progress = new Progress<(long Done, long? Total)>(p =>
+        {
+            var pct = p.Total.HasValue && p.Total.Value > 0 ? (double)p.Done / p.Total.Value * 100.0 : 0;
+            wal.AppendProgress(jobId, pct);   // WAL 内部 5% 步进节流
+            var text = pct > 0 ? $"下载中 {pct:F0}%" : "下载中";
+            _ = ReplaceRow(row, r => r with { State = text });
+        });
         await ReplaceRow(row, r => r with { State = "下载中" });
         try
         {
@@ -117,14 +125,14 @@ public sealed partial class MainWindow : Window
             if (cand.Ext == "m3u8")
             {
                 var tier = cand.Tiers.Count > 0 ? cand.Tiers.Max() : null;
-                var h = await HlsDownloader.DownloadAsync(cand.Url, referer, dest, name, tier, CancellationToken.None);
+                var h = await HlsDownloader.DownloadAsync(cand.Url, referer, dest, name, tier, CancellationToken.None, progress);
                 outcome = h.Ok
                     ? new DownloadOutcome(true, new FileInfo(h.FilePath).Length, h.FilePath, null, "hls")
                     : new DownloadOutcome(false, 0, "", h.Error, "hls");
             }
             else
             {
-                outcome = await Downloader.DownloadToFileAsync(cand.Url, referer, dest, name, CancellationToken.None);
+                outcome = await Downloader.DownloadToFileAsync(cand.Url, referer, dest, name, CancellationToken.None, progress, connections);
             }
             wal.AppendTerminal(jobId, outcome.Ok ? 0 : 1);
             wal.CompactIfNeeded();
