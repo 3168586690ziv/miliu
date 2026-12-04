@@ -1,0 +1,2096 @@
+[
+  {
+    "InputUrl": "https://www.bilibili.com/video/BV1GJ411x7h7/",
+    "FinalUrl": "https://www.bilibili.com/video/BV1GJ411x7h7/",
+    "Status": "OK",
+    "Reason": null,
+    "Candidates": [
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/f04cb129c990f7a911e81ad410bec7aef2950e0e.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/garb/item/33e2e72d9a0c855f036b4cb55448f44af67a0635.png@.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/b0433e71df7f856cf1a45a926361661eca28b8fb.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/static/jinkela/long/images/512.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/5341ff96168c4a9bc964548797bffd6b2dedc060.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/a23d9e4577669d4236363345f38a8ffbd467c511.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/797622f41524e4772e55070b68cad4c662291d5c.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/8339e4a40c1a10cfb0e0abe0bc4ef6ecbd61a45f.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/activity-plat/static/20251218/38aa8c2cd2ba5ac4bb1c348540c179e9/69SYFkklcz.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/e7c691cfa6d0bee65d3bddbc6f0f06a50ce7892c.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/face/6bc95d0670863d36bf9167a37b825c39ce258506.jpg@96w_96h_1c_1s_!web-avatar.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/8f6df824cf93756c1e523d50240807209086841f.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/sycp_brand/creative_img/202612/11028138dfe36e56900b904a6b4191a5.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/6c2fde0cffe400b97d0564f5daa939be582f53d6.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/5a13e7ca498f6802685b82a5af7d5eb7740ffa7c.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/static/jinkela/long/gif/loading-blue.gif",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/b41b177a3d31482935409a4c600c749cecd6e08b.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/35f832efec9ecce72dcbcf4262ae13830bc9768f.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/a11a01989dcf618bb76deabaa517c8c7df9a8875.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/7b9bd555ed88c9ff6ff746551ab49219ce2bf344.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i2.hdslb.com/bfs/face/6bc95d0670863d36bf9167a37b825c39ce258506.jpg@96w.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/cf68703a3be475ca6d511e11713b5b4baf55c291.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/d120c49474e07afff7c1ca2cd440170f125322f1.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/5242750857121e05146d5d5b13a47a2a6dd36e98.jpg@.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      }
+    ],
+    "StaticMs": 563,
+    "DynamicMs": 4413,
+    "Error": null,
+    "Title": "【官方 MV】Never Gonna Give You Up - Rick Astley_哔哩哔哩_bilibili"
+  },
+  {
+    "InputUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "FinalUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "Status": "OK",
+    "Reason": null,
+    "Candidates": [
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/jinkela/short/mini-login-v2/img/22_open.4ea5f239.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/jinkela/short/mini-login-v2/img/33_open.f7d7f655.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/jinkela/short/mini-login-v2/img/loadTV.99606e2e.gif",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      }
+    ],
+    "StaticMs": 42191,
+    "DynamicMs": 24932,
+    "Error": null
+  },
+  {
+    "InputUrl": "https://www.hanime2.org/watch?v=408297",
+    "FinalUrl": "https://www.hanime2.org/watch?v=408297",
+    "Status": "OK",
+    "Reason": null,
+    "Candidates": [
+      {
+        "Url": "https://www.hanime2.org/jmpres/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/408297-sc-720p.mp4",
+        "Kind": "Video",
+        "Ext": "mp4",
+        "Source": "static-attr(族2)",
+        "Tiers": [
+          "720p"
+        ],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://www.hanime2.org/jmpres/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/408297-sc-480p.mp4",
+        "Kind": "Video",
+        "Ext": "mp4",
+        "Source": "static-attr(族2)",
+        "Tiers": [
+          "480p"
+        ],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://www.hanime2.org/jmpres/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/408297-sc-1080p.mp4",
+        "Kind": "Video",
+        "Ext": "mp4",
+        "Source": "static-attr(族2)",
+        "Tiers": [
+          "1080p"
+        ],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://jre1igqaobqpgrl59r1w9grc.vcsheaye.cc/408297-sc-720p.mp4?secure=V2Lfi7S94ktt3rI8uu1X0w==,1796428860",
+        "Kind": "Video",
+        "Ext": "mp4",
+        "Source": "dyn",
+        "Tiers": [
+          "720p"
+        ],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://jre1igqaobqpgrl59r1w9grc.vcjuligi.com/408297-sc-720p.mp4?secure=V2Lfi7S94ktt3rI8uu1X0w==,1796428860",
+        "Kind": "Video",
+        "Ext": "mp4",
+        "Source": "dyn",
+        "Tiers": [
+          "720p"
+        ],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://z6v2p9a8.bkcdn.net/library/1015030/4c5f834a197f091705b4774f005e62e0cca7926b.mp4",
+        "Kind": "Video",
+        "Ext": "mp4",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/icon/loading.gif?secure=sZ6Qgx3HbAFf7be7yAIGVA==,4855472894",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://cdn.bncloudfl.com/bn/27d/284/fb2/27d284fb2277c9c275fd325787624a7c183d219f.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://cdn.bncloudfl.com/bn/6f2/f81/21d/6f2f8121dec3d61129c1e1ec8ca42ec6f0f14bb1.gif",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://adv.clickadu.tech/solid.gif?z=2032069&nojs=0&bavar=0&febuild=1.1.121-st&t=0&wcks=1&wgl=1&cnvs=1&os=-480&tz=Asia/Shanghai&ss=1&ls=1&bb=0&cti=2&fn=3&es=15&ge=2&th=5fxfBZ&pcs=2&plu=PDF%20Viewer::Chrome%20PDF%20Viewer::Chromium%20PDF%20Viewer::Microsoft%20Edge%20PDF%20Viewer::WebKit%20built-in%20PDF&lang=zh-CN&pf=Win32&cd=24&vcv=Google%20Inc.%20(NVIDIA)&vcn=ANGLE%20(NVIDIA,%20NVIDIA%20GeForce%20GTX%201660%20Ti%20with%20Max-Q%20Design%20(0x00002820)%20Direct3D11%20vs_5_0%20ps_5_0,%20D3D11)&ix=0&x=1264&y=761&md=0&psu=99lqHjhaHR0cHM6Ly93d3cuaGFuaW1lMi5vcmcvd2F0Y2g%2Fdj00MDgyOTc&afid=4902803106391552&dl=10&puid=16938826209077891296&tuid=7715454172223115476&caifrq=AECz5AAAAAAAAAABAEBFBgAAAAAAAAAC&mtifrq=AFRlAAAAAAAAAAABAFPk%2FQAAAAAAAAAC&eclog=0&snc=0&ssc=226&vp=0&pkw=4&pload=1490&rlp=%5B0%2C17.599999997764826%2C594.1000000014901%2C593.6999999992549%2C12615.199999976903%2C10278.10000000894%2C1228.5%2C10274.00000000745%2C0%5D&srw=3440&srh=1440&cs=2&im=0&cha=x86&chb=64&chbr=%22Microsoft%20Edge%22%3Bv%3D%22158%22%2C%20%22Chromium%22%3Bv%3D%22158%22%2C%20%22Not.A%2FBrand%22%3Bv%3D%2224%22%2C%20%22Microsoft%20Edge%20WebView2%22%3Bv%3D%22158%22&chf=%22Microsoft%20Edge%22%3Bv%3D%22158.0.4370.45%22%2C%20%22Chromium%22%3Bv%3D%22158.0.8127.89%22%2C%20%22Not.A%2FBrand%22%3Bv%3D%2224.0.0.0%22%2C%20%22Microsoft%20Edge%20WebView2%22%3Bv%3D%22158.0.4370.45%22&chm=false&chmd=&chp=Windows&chv=10.0.0&btl=1",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/thumbnail/407591l.jpg?secure=BTf_HK8_LtwHrY6x8t_1ZQ==,1797310236",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://adv1.clickadu.io/chicken.gif?z=2062499&pid=__clb-spot_2062499_soc_1&pb=bb068ed0f4aa71f62905a5c8209e7b9c1796401585&pbc=iuXD8_PPV0mx6RJr&pbi=M9WZzTuy8Kyx6RJr&pbu=spj3cMZf-ySx6RJr&psp=54b7rJM6rEPVd6qwC3kmkQLjFxuXawA3mBfGglS06d-r6Hd3Tfr3RT0khFgmXIzr_NVzP7IkWDNNtelFvLilMi29bhHoj5si8yvDSpEW5SYXO9z9pMqbaEXurQ1zJWYn3gP4Q7nepybSaw3NFWrn5bx5BSdxshRISiwmGzpBLfYz0iCj-3i-n8lLTxB-uSHH-5r2nY1RrFHJ9fbAJSkahaV0cyoX63FyHf-EQxxuYhBx-zbw2BX8iMu551mP8FZTPCvGVTtRQkXze1ncI526mu5VMQ92A1faA9_sGn6n64pEAd-Zb-792RJX2-DuVJCkf1iffcN_MQJS-LxnBqUs1qw_ZHzytqe4-TqAGCgBbaXtAY9KMYRrMITH7h3BAt5lLYJbmsD0HV1mCkewxUfV4lc9-kT0ev6OUs29jLUaXc6TKEwQ9tmglc5ZIhcbPSbQWBfLneT9iSbnK71qKah80EqmrWmlIYCbDRWmM34Vwx04uXEO6aIDtp79HgRN7hPeLN7iZr1niz8--yfr2izNXhl2scil4X15_E--H1z8_UjMvBzIyso2BxQrv381hfualvNQU6Iy27Yjzwl_ctQg_69NEffH1SpCvUVv8FjXl1CSvapH4rCI1kN71fBm2Q77V6NHvYYfZ314b0dO7kewODcPtL-TPMeKsYfvHNIclKulGMzS18KPQ9ygM4QLuG1iNz9yQKchIdRkPqM0fPYVMOBwef4lrN-OzVoMu36O1UDG4p9GrnLbXyHr5HHDnWhq8WYvVxXnBt20Zcz3rSTN1oUlQ2b-5upyeo5jLR3l51CKjUaZM-L_EQa9WOdV-c7rHLX2b5HExix792z-gIgeLiWJLu0dRKTtLYGMrJ88FurSTdrYebTIUAcXHTrpOUIGnbNQFqURFQgg8cfMuoFaApYuiw8vY-2b1KedQItJBzy1sThpIOyLSdkTsINAp8WuuouDo2WaEMZ4wLDPf6OjwkVN0x9MWNG-RPkOzHblL5z4MPLRBH1aPG5eQJK3vI28GLK6x2Llx_TujrDrp3NDrZdwmfXxN-OEJ6ZKgr-Gu1tMqIqKIsL8JOO5UrSEYNTnSEsgMbC2exncsLkYZA==&freq=0&nojs=0&bavar=0&febuild=1.1.121-st&t=0&wcks=1&wgl=1&cnvs=1&os=-480&tz=Asia/Shanghai&ss=1&ls=1&bb=0&cti=2&fn=3&es=15&ge=2&th=&pcs=2&plu=PDF%20Viewer::Chrome%20PDF%20Viewer::Chromium%20PDF%20Viewer::Microsoft%20Edge%20PDF%20Viewer::WebKit%20built-in%20PDF&lang=zh-CN&pf=Win32&cd=24&vcv=Google%20Inc.%20(NVIDIA)&vcn=ANGLE%20(NVIDIA,%20NVIDIA%20GeForce%20GTX%201660%20Ti%20with%20Max-Q%20Design%20(0x00002820)%20Direct3D11%20vs_5_0%20ps_5_0,%20D3D11)&psr=0DIKmlSaHR0cHM6Ly93d3cuaGFuaW1lMi5vcmcv&ix=0&x=801&y=801&md=0&psu=rPlrT7FaHR0cHM6Ly93d3cuaGFuaW1lMi5vcmcvaGVyZWJ5YWQz&afid=5465753060135936&dl=10&rtt=200&puid=16938826209077891296&tuid=7715454172223115476&caifrq=AECz5AAAAAAAAAABAECz3gAAAAAAAAACAEBFBgAAAAAAAAAD&mtifrq=AFRlAAAAAAAAAAABAFRk8wAAAAAAAAABAFRk8QAAAAAAAAABAFPk%2FQAAAAAAAAAD&eclog=0&snc=0&ssc=231&tp=0&vp=0&pkw=0&pload=6524&rlp=%5B0%2C12.100000001490116%2C915.8000000007451%2C333.6000000014901%2C16649.400000002235%2C17517.79999999702%2C8391.60000000149%2C17401.399999994785%2C0%5D&srw=3440&srh=1440&im=0&cha=x86&chb=64&chbr=%22Microsoft%20Edge%22%3Bv%3D%22158%22%2C%20%22Chromium%22%3Bv%3D%22158%22%2C%20%22Not.A%2FBrand%22%3Bv%3D%2224%22%2C%20%22Microsoft%20Edge%20WebView2%22%3Bv%3D%22158%22&chf=%22Microsoft%20Edge%22%3Bv%3D%22158.0.4370.45%22%2C%20%22Chromium%22%3Bv%3D%22158.0.8127.89%22%2C%20%22Not.A%2FBrand%22%3Bv%3D%2224.0.0.0%22%2C%20%22Microsoft%20Edge%20WebView2%22%3Bv%3D%22158.0.4370.45%22&chm=false&chmd=&chp=Windows&chv=10.0.0&cs=5&btl=1&clt=1&pload=2992&bp=0",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://z6v2p9a8.bkcdn.net/library/1015030/b53f309afe7284c9c6549ba98feffb8e323d877e.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://adv1.clickadu.io/chicken.gif?z=2066936&pid=__clb-spot_2066936_yvd_4&pb=bb068ed0f4aa71f62905a5c8209e7b9c1796401585&pbc=iuXD8_PPV0mx6RJr&pbi=M9WZzTuy8Kyx6RJr&pbu=spj3cMZf-ySx6RJr&psp=7yuP031VhTAtMcLgAPjfJUqzpxlsrHoFYE60bK8xAr4CaaVY_pP7WDjGcZTK_CNcTOiz_HmQ5DfxrSc6u0bqhTkEcor7z-6Zz4_tJCH_29PNfkA7bPz84sfZ5mJRumPSj5WgbtRECDo-RDdppJBOpoyP03_n0db-sn2bEas1f30JPYiNXvyZCKIfdLwR8MyTKWhhPsPbd9YDia6U2Bb02sLx5mQmKxy9FqWuEUkN7g_Ec3LYa-QUyLvbOddmoXfWNzy6R1Z2mMSftG7mHU1G7av9ScaeBXZZ603CfHQGwJh8bQVCGY_JT-cqw1c991cApxAR-Um1dlmOf_zJ2c9ZIb6UCtJ433sL0l3JjJDezQu93r3isdtJ4w7gOSHZ33dNDKeWXqVdoJjZ51FrKuGrgWnMRGYTW76igoNTl7G6f3MNr3462nRRMEqVQkh8erDC9IHklV7WN9H-i3a6-tWJ8wD4mMU1QClOgrAMUp4-DJFQnEicmaHvUb3zU14CwfmmjWvvgTFAhoXd9dz4dOqSEXvAjleOIQEzvrTvuJz8anjdYEWoKC52W1nKQzRvg6Uat8vEBhh2oq-Y-Flaq_QNSinzrouh5TUyqVPc8h56Z9YbuiCANxvRiwcWeaW90jUzLbsaS53FZok05kH3EUEFw1ZpIsIPRYxdAhqwUsrV-unNzn87mieW1m0EFnMX7F-kKNzlKT7yafmsvdUbBykwlh7h0mP5NrGQeYlKV-lm-muyMpKDHsrQ5HMaVDe_nnVFTg-Js2SAicOObuF4ATtN6jT_-pcek7EcTpFrh8ChhrXGJb7NQltA_isDC5a_4v0wPLhkNIdvl2Q8f-e0_Vmd3_xovm3wPFdI3gxjGXL2g9PToQompPELpJnXMVsKbQ47fzLhtrrpGKDGxomRVn8CUr074uTfg2E7Zk2tCgyCHhtb9lu41LmlQPgkz4i-zSbPAkzgWiN7M10XedNelu-CbkAfMeT4szjZ5Q2etBk9xSoM3NksxAWEE-RrNOmqMGdMNf8xOhzlMXAmgyzFS3I2NOeRWdjCgdNw7XV1mAxZfwBntwsB7E0PuAAOdVUWjwL1-EFkBN_YRwBZ3tRyRRZY4pBQoGiREYAG20BfRDRHYfZPhu4aACpYQQxwLNd3kgzgcetTWsdxJhIw&freq=0&nojs=0&bavar=0&febuild=1.1.121-st&t=0&wcks=1&wgl=1&cnvs=1&os=-480&tz=Asia/Shanghai&ss=1&ls=1&bb=0&cti=2&fn=3&es=15&ge=2&th=&pcs=2&plu=PDF%20Viewer::Chrome%20PDF%20Viewer::Chromium%20PDF%20Viewer::Microsoft%20Edge%20PDF%20Viewer::WebKit%20built-in%20PDF&lang=zh-CN&pf=Win32&cd=24&vcv=Google%20Inc.%20(NVIDIA)&vcn=ANGLE%20(NVIDIA,%20NVIDIA%20GeForce%20GTX%201660%20Ti%20with%20Max-Q%20Design%20(0x00002820)%20Direct3D11%20vs_5_0%20ps_5_0,%20D3D11)&psr=0DIKmlSaHR0cHM6Ly93d3cuaGFuaW1lMi5vcmcv&ix=0&x=801&y=801&md=0&psu=JNX5uglaHR0cHM6Ly93d3cuaGFuaW1lMi5vcmcvaGVyZWJ5YWQz&afid=6591652967004160&dl=10&rtt=200&puid=16938826209077891296&tuid=7715454172223115476&caifrq=AECz5AAAAAAAAAABAECz3gAAAAAAAAACAEBFBgAAAAAAAAAD&mtifrq=AFRlAAAAAAAAAAABAFRk8wAAAAAAAAABAFRk8QAAAAAAAAABAFPk%2FQAAAAAAAAAD&eclog=0&snc=0&ssc=231&tp=0&vp=0&pkw=0&pload=6426&rlp=%5B0%2C12.100000001490116%2C915.8000000007451%2C333.6000000014901%2C16649.400000002235%2C17517.79999999702%2C8391.60000000149%2C17401.399999994785%2C0%5D&srw=3440&srh=1440&im=0&cha=x86&chb=64&chbr=%22Microsoft%20Edge%22%3Bv%3D%22158%22%2C%20%22Chromium%22%3Bv%3D%22158%22%2C%20%22Not.A%2FBrand%22%3Bv%3D%2224%22%2C%20%22Microsoft%20Edge%20WebView2%22%3Bv%3D%22158%22&chf=%22Microsoft%20Edge%22%3Bv%3D%22158.0.4370.45%22%2C%20%22Chromium%22%3Bv%3D%22158.0.8127.89%22%2C%20%22Not.A%2FBrand%22%3Bv%3D%2224.0.0.0%22%2C%20%22Microsoft%20Edge%20WebView2%22%3Bv%3D%22158.0.4370.45%22&chm=false&chmd=&chp=Windows&chv=10.0.0&cs=5&btl=1&clt=1&pload=2893&bp=0",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://footbathmockerpurse.com/solid.gif?z=2098052&nojs=0&bavar=0&febuild=1.1.121&t=0&wcks=1&wgl=1&cnvs=1&os=-480&tz=Asia/Shanghai&ss=1&ls=1&bb=0&cti=2&fn=3&es=15&ge=2&th=&pcs=2&plu=PDF%20Viewer::Chrome%20PDF%20Viewer::Chromium%20PDF%20Viewer::Microsoft%20Edge%20PDF%20Viewer::WebKit%20built-in%20PDF&lang=zh-CN&pf=Win32&cd=24&vcv=Google%20Inc.%20(NVIDIA)&vcn=ANGLE%20(NVIDIA,%20NVIDIA%20GeForce%20GTX%201660%20Ti%20with%20Max-Q%20Design%20(0x00002820)%20Direct3D11%20vs_5_0%20ps_5_0,%20D3D11)&psr=c5b5YLPaHR0cHM6Ly93d3cuaGFuaW1lMi5vcmcv&ix=0&x=801&y=801&md=0&psu=3hm3LM3aHR0cHM6Ly93d3cuaGFuaW1lMi5vcmcvaGVyZWJ5YWQz&afid=117728502477824&dl=10&rtt=200&puid=16938826209077891296&tuid=7715454172223115476&caifrq=AECz5AAAAAAAAAABAECz3gAAAAAAAAACAEBFBgAAAAAAAAAD&mtifrq=AFRlAAAAAAAAAAABAFRk8wAAAAAAAAABAFRk8QAAAAAAAAABAFPk%2FQAAAAAAAAAD&eclog=0&snc=0&ssc=228&tp=0&vp=0&pkw=0&pload=3551&rlp=%5B0%2C0%2C0%2C0%2C3751.2000000029802%2C7683.699999999255%2C5188.800000000745%2C7567.29999999702%2C0%5D&srw=3440&srh=1440&cs=5&im=0&cha=x86&chb=64&chbr=%22Microsoft%20Edge%22%3Bv%3D%22158%22%2C%20%22Chromium%22%3Bv%3D%22158%22%2C%20%22Not.A%2FBrand%22%3Bv%3D%2224%22%2C%20%22Microsoft%20Edge%20WebView2%22%3Bv%3D%22158%22&chf=%22Microsoft%20Edge%22%3Bv%3D%22158.0.4370.45%22%2C%20%22Chromium%22%3Bv%3D%22158.0.8127.89%22%2C%20%22Not.A%2FBrand%22%3Bv%3D%2224.0.0.0%22%2C%20%22Microsoft%20Edge%20WebView2%22%3Bv%3D%22158.0.4370.45%22&chm=false&chmd=&chp=Windows&chv=10.0.0&btl=1",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/thumbnail/408297l.jpg?secure=v1MBI7PGZFbp3LmiQ-BlCA==,1797310236",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/cover/E9MgHAD.jpg?secure=aMWM_-dv5igUtrwTQUrS3g==,1797310333",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/icon/search_input_placeholder.png?secure=10N-U1uEz-5YMgWwuLCfPw==,4855472065",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/cover/vA1MiTL.jpg?secure=rahUM_YtBGYC3uklkeBK0g==,1797310224",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/cover/5MP9ooX.jpg?secure=Lyp7JBEm6m4-Uhj6FT-W1A==,1797310331",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/cover/94805.jpg?secure=e2KuqSAoOKJaaVUK-ciq3A==,1797310317",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/thumbnail/408297h.jpg?secure=hx8fVJQMJyFANGeiQYcGvQ==,1797310236",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/cover/ReQlLQi.jpg?secure=gLJf6OBN5FDEiCgfPXgc5A==,1797310193",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/cover/fYz73PM.jpg?secure=G5Cpk7U6rOwDWklb3WwsDA==,1797310226",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/cover/EL2hmAt.jpg?secure=1hQwuF-7kzzoipJWRwwENQ==,1797310184",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/cover/EHeN8ET.jpg?secure=6-A6WsFOB8zWgpRydnV12g==,1797310232",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/cover/ubd6WZT.jpg?secure=Fgsx-2KCbtQgtSjGyqp9Hg==,1797310245",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/cover/SBqpUgr.jpg?secure=NM1pVKGAiusVU2fk40HmSg==,1797310329",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/avatar/367300-tfW8ztQvedu9g87LPvZH.webp?secure=Ya2yNp4AWKvnkGOlohe9LA==,4928454049",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://cdn.bncloudfl.com/bn/e40/a84/f5d/e40a84f5d2e235c36c82b0b78729a91882165219.gif",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://picx.zhimg.com/80/v2-c96eb1c4bec87af8c2a6bab9afd816d5_720w.jpeg",
+        "Kind": "Image",
+        "Ext": "jpeg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://adv1.clickadu.io/chicken.gif?z=2066934&pid=__clb-spot_2066934_roc_1&pb=bb068ed0f4aa71f62905a5c8209e7b9c1796401585&pbc=iuXD8_PPV0mx6RJr&pbi=M9WZzTuy8Kyx6RJr&pbu=spj3cMZf-ySx6RJr&psp=SR3e1WNa5kQBe020QXyU38JMFRAkVL-RvlaEugrYjZ1fSoebozbmlEdNxsQLK8ufn72ReNfm0qK55Cy0K4ZhXVBTFdFUhs1XJezpbOLQHGEAwuJNc23j4ItQiETiYCYhDD1bEgMXuVJSjCdkZc3cWntlAmBYpN2P4_KWlQd0uqqOqiy1ow4Nct4Wge0SiTF7dHFm8VgYBYVOCcYJMyZHSfIN7u5zCH0aIsCV-YIZG97wNGEsbyOfyoB4wpZOOFasSokW3zKkCLVU5XN_djdkVarwzTiqoGR4iSyAub5nHC5jgHDtbI_0rb_zzwtDJg_06EqB0o56F1RMJ4DyV-WcUuU_xta52jjQNHEsq60Dwn8gFUTJViQy7tTvbb8-IWqeCANg1ZJsIffmTp-lo5djoFRRg0BAoC1GglfbpjTwouneIwGIHdxjf-7_u0LOg2BRmy4kJAI2sXdVJ9bsaE91orcOmyUPUcuYCX9_y5rs2-7ougIwz3s3tbKGBaLZER_joqN5misvQ_V6tsYBBukJJiWN2S_HicjzIrMf5a5HW6Z_7-QRcEW02m2oKDMW8LClhorAPF2G_Inqd0ZvziX6L_y4vtFm9Gae_NKnjHQef38L5iGYwc4Ild55SElsAZr82pHbOLkGt9dTr8X97bwl1wg8nHzBH37RdRdmeLb16ZGvjmGGor9Y9-ip0OtFaFAv6WlYLwr-qI4MTg-_1IW6JzQ1ScyKoDtczSbnGzys-ucusegbeQFKT-laedfdntnT3BqQyFGMgV25wEl7xP8Se-OU2Ngq56yprWJeKp6-h3S7oUO2M0IqreJv7dyoS-M_crgOKzQ_8AM9D7oNXHd6nDyQOw2EU7UFHWz0w4dw5QTV3xWH_c6BLZdKHLnk26P4etaM5cPkPLpIcOaP-_4vV7KH97WjDTtOrfekWqF8JseuPf_Bo4K-CaDz_-FfDzAZ3h0iuSU9P66ZBAXwc_L9sMlXWcApSSj6QLFBPQtvzi5lzAfdQRDcRrbiGA1e-4mTySJcTARd9ss2E_GGkfxvBx2r-1D2VZ7f7C5a9ipq5l0J8uE_NLxvXS5hx2pDj-RI8UTx1IufK5GDJEH9VD8KBUDtc6AaYDNAXMcx0ZRXOsgOPXwRBES3pqFHbacqFTud3tM2QO1Kz3h5UP_g7HA=&freq=0&nojs=0&bavar=0&febuild=1.1.121-st&t=0&wcks=1&wgl=1&cnvs=1&os=-480&tz=Asia/Shanghai&ss=1&ls=1&bb=0&cti=2&fn=3&es=15&ge=2&th=&pcs=2&plu=PDF%20Viewer::Chrome%20PDF%20Viewer::Chromium%20PDF%20Viewer::Microsoft%20Edge%20PDF%20Viewer::WebKit%20built-in%20PDF&lang=zh-CN&pf=Win32&cd=24&vcv=Google%20Inc.%20(NVIDIA)&vcn=ANGLE%20(NVIDIA,%20NVIDIA%20GeForce%20GTX%201660%20Ti%20with%20Max-Q%20Design%20(0x00002820)%20Direct3D11%20vs_5_0%20ps_5_0,%20D3D11)&psr=bInWPrPaHR0cHM6Ly93d3cuaGFuaW1lMi5vcmcv&ix=0&x=801&y=801&md=0&psu=pIDqkOiaHR0cHM6Ly93d3cuaGFuaW1lMi5vcmcvSGVyZUJ5QUQx&afid=3213953246419456&dl=10&rtt=200&puid=16938826209077891296&tuid=7715454172223115476&caifrq=AECz5AAAAAAAAAABAEBFBgAAAAAAAAAC&mtifrq=AFRlAAAAAAAAAAABAFPk%2FQAAAAAAAAAC&eclog=0&snc=0&ssc=230&tp=0&vp=0&pkw=0&pload=2688&rlp=%5B0%2C0%2C0%2C0%2C1465.1000000014901%2C3218.3000000044703%2C3199%2C2676.8000000044703%2C1%5D&srw=3440&srh=1440&im=0&cha=x86&chb=64&chbr=%22Microsoft%20Edge%22%3Bv%3D%22158%22%2C%20%22Chromium%22%3Bv%3D%22158%22%2C%20%22Not.A%2FBrand%22%3Bv%3D%2224%22%2C%20%22Microsoft%20Edge%20WebView2%22%3Bv%3D%22158%22&chf=%22Microsoft%20Edge%22%3Bv%3D%22158.0.4370.45%22%2C%20%22Chromium%22%3Bv%3D%22158.0.8127.89%22%2C%20%22Not.A%2FBrand%22%3Bv%3D%2224.0.0.0%22%2C%20%22Microsoft%20Edge%20WebView2%22%3Bv%3D%22158.0.4370.45%22&chm=false&chmd=&chp=Windows&chv=10.0.0&cs=5&btl=1&clt=1&pload=1310&bp=0",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://cdn.bncloudfl.com/bn/a1c/2df/e69/a1c2dfe69ce43fd390887613d158c44ce3051972.gif",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/cover/ty2H3p7.jpg?secure=kDr8JziyLi1HBG2mJgGP-w==,1797310220",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://z6v2p9a8.bkcdn.net/library/1015030/531e5018d1ca9579cfd20ee5753cc556a74359af.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/cover/ZWDPczy.jpg?secure=_YaJfO0rLY4e2LJ1k1nv2w==,1797310322",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://adv1.clickadu.io/chicken.gif?z=2059795&pid=__clb-spot_2059795_jmi_3&pb=bb068ed0f4aa71f62905a5c8209e7b9c1796401585&pbc=iuXD8_PPV0mx6RJr&pbi=M9WZzTuy8Kyx6RJr&pbu=spj3cMZf-ySx6RJr&psp=3P5zmV7eVG3NHPJn3WNzhdAGRyCJWiYVSLrqVtFIMyepVGGo08zTF5cZSHmevuvvlBkbAtB8cEk1qwXdyRyRXHVuCF_wlS-dvfkk_3GrbZRFrxIuHwuAvJSvtiNQtqIL8wZaPQn1vkwkI8dhqOnYdrquRmfTOkhmidpUuoFdeNTXKlmrnztmH5H9bNKJbVO0vqxzGq2F_DRJMarBoIEYZKZaM8pyLl7XYUXK676fXVaPWuHNiKQvolnhNs3wyLlUviRQd2B_dIW2cLZDYAhUEDM-6FFBR4PBoPHRc2w8wbL26ggRmkliM4vIiJ7doLRcI0Ag4R14tIwNgfqRrAGhu4cDthVYN3XdZAykHAyQoM8l_dYYVQQJWpf-_PAKOYQnOCXTtb0iV7Zv7WIjxCj7I3tT_BM78lgPKzYWiNnwOQ62cXw3srAKgAmuf-Zxx5TL6U1m49c76BRLUZ6wtvRD_lkI6dIevZ2N6LBKUAfkW8WI-qsRj8lbdP7InKNh3msfYa1H3vu0BaA42Pryasot0nmXhSfFQVAuP_ceyqR7z0iFVorcHvz-PHtPDgeXmEoqRYlrpu8KiEP6EhUWndTTPN8D2P-RhFRf8o1bZH23PjSjeAbFgFn2qD5kcnKCQiCHUicKc7ijvtgOyZTUC64WKbFkgD8M0J6mmtcP6caGD3IoG_95jlHQsbJ_o1A6M5Oab6hRRXEL_eHWjZRF94ALeB-rQN2dR3LhBRHJQ64EXzzy02jBjvvcYJkPmkxGBlgqNI6D2mLSwg-VYE5HL5pv-NB871xl6E1NSRlVklk66ktNpxiPpBdMVqH7TPgKmu9CoFKWv6RZQBZ4Q0ZI9I7VfrJoSUL7lUEjppGQnH4e9uHZBeCz0ngim47g20C_xMZlS--X4_baUj49wxB88KSLekN4Q7Blm74IaClzx4Q_VpYhP8P2R96G7ckevnDpF5CqFBuEUVZ7YfLvNqbLml9v-EIeNlp42Gfg7NUQswdgrIvpwDinSc-b0nONJDjxLXEvHJJX25dHCO7TMxQIikTHTAU_hMZegSVplbvnCc_asW75jy0j8Uo-tKVjurvW39n53XavNNe6pzVO0uObiw==&freq=0&nojs=0&bavar=0&febuild=1.1.121-st&t=0&wcks=1&wgl=1&cnvs=1&os=-480&tz=Asia/Shanghai&ss=1&ls=1&bb=0&cti=2&fn=3&es=15&ge=2&th=&pcs=2&plu=PDF%20Viewer::Chrome%20PDF%20Viewer::Chromium%20PDF%20Viewer::Microsoft%20Edge%20PDF%20Viewer::WebKit%20built-in%20PDF&lang=zh-CN&pf=Win32&cd=24&vcv=Google%20Inc.%20(NVIDIA)&vcn=ANGLE%20(NVIDIA,%20NVIDIA%20GeForce%20GTX%201660%20Ti%20with%20Max-Q%20Design%20(0x00002820)%20Direct3D11%20vs_5_0%20ps_5_0,%20D3D11)&psr=0DIKmlSaHR0cHM6Ly93d3cuaGFuaW1lMi5vcmcv&ix=0&x=801&y=801&md=0&psu=hCbImMjaHR0cHM6Ly93d3cuaGFuaW1lMi5vcmcvaGVyZWJ5YWQz&afid=6591652967033344&dl=10&rtt=200&puid=16938826209077891296&tuid=7715454172223115476&caifrq=AECz5AAAAAAAAAABAECz3gAAAAAAAAACAEBFBgAAAAAAAAAD&mtifrq=AFRlAAAAAAAAAAABAFRk8wAAAAAAAAABAFRk8QAAAAAAAAABAFPk%2FQAAAAAAAAAD&eclog=0&snc=0&ssc=232&tp=0&vp=0&pkw=0&pload=7373&rlp=%5B0%2C12.100000001490116%2C915.8000000007451%2C333.6000000014901%2C16650.10000000149%2C18055.19999999553%2C8926%2C17938.799999993294%2C0%5D&srw=3440&srh=1440&im=0&cha=x86&chb=64&chbr=%22Microsoft%20Edge%22%3Bv%3D%22158%22%2C%20%22Chromium%22%3Bv%3D%22158%22%2C%20%22Not.A%2FBrand%22%3Bv%3D%2224%22%2C%20%22Microsoft%20Edge%20WebView2%22%3Bv%3D%22158%22&chf=%22Microsoft%20Edge%22%3Bv%3D%22158.0.4370.45%22%2C%20%22Chromium%22%3Bv%3D%22158.0.8127.89%22%2C%20%22Not.A%2FBrand%22%3Bv%3D%2224.0.0.0%22%2C%20%22Microsoft%20Edge%20WebView2%22%3Bv%3D%22158.0.4370.45%22&chm=false&chmd=&chp=Windows&chv=10.0.0&cs=5&btl=1&clt=1&pload=3836&bp=0",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/cover/UxI0TbM.jpg?secure=ocBkWgPVpnR7MgypQP4nqQ==,1797310331",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://adv1.clickadu.io/chicken.gif?z=2059795&pid=__clb-spot_2059795_xey_2&pb=bb068ed0f4aa71f62905a5c8209e7b9c1796401585&pbc=iuXD8_PPV0mx6RJr&pbi=M9WZzTuy8Kyx6RJr&pbu=spj3cMZf-ySx6RJr&psp=SUyVx_tUzfDqHmRLZhwAPWnaKCXlDGZjmpi4byqSXTVJP0z4DKBlgynAa_WFJUf_4QSZeI8aQRJ7FxnuSNdxEpe9YwY22x-3nbZPFdVmfQpzx3prDz2GPFfpnzrYJMra14QqVnCaeTGGdkdV8Pcsus075z8ix539XJaxLY-8wcoyIBnoZP98IvRkyprz6-xWg28SFRsBJw2b7fQKGDQdPbgpYWmJm8WzQBYFtnsKTpuzuvRdnj4SXbrUfLt4lu2r4PSDol1ZpDUdqrHrhPiJpkw0-2tvMZ2q6yr2OqyqZN4vEuVVqBRJzugXY6FRZK8Ttc79RP3tcVghQtaRIUtc6-1MG7dNPtvpuf_cz7BBMpiE6oMBj630BtOyH3VnNsWTlVrmdEdX4HPSZoYPAB6PsdbJL36mkkSqWYRL8jMMIkYTdN0gyqW5rRA8mHcSnbWZIAG9nmAwkJBwCffqQTtKw-Q3wWtqG6kRqDZB44IIGBzOR91X2VPoloh_Pj1KmPlE59jmGKhXBNHDyGCdsn-KovP6n9zapMQ6H4bDXjseKrhniIecNrtBTaIhc1_OI-9pX14Der7_hYDNLOpB-hmGDBGTHb4UtiVlPQzDy0Gus3gO4pYiofXXBugP-sO1l7kzVx4wUUmkzg18Xd50TitKiLMVmUjeCukqL9QPSdiBPsp_KC0z1wyxpYI5tyF9m16xCpm-JZDkxC9I-kwRDET9FG9tDcdHVIQUQGUNVV1IyEwV0ZzXt3i8C3-Ko_na6DNLyktZG4gWAMLRI4y-M0amI_2Yxazqezfax6f6a1qibnvqNPr9MYogfTd73xcG87H-TrrY10G9ynxji80ui2ipxLZIsNA2wcSLSN4Xc4EAJas7-_MJd5NQPexm1HZFSNKkI-_uhbgAn5xLoybEoYxc1G0jxleMsJNqEMtmqWlh8sHehSrs9yeJtWbCeH6WcqBdO22kigkirOtBDCVCKVsMIJSf-1q30QqPXPQET451JZOLQHMDBreV0yq-cm-t9QmJYdOncXxKbhNFg7HdrO3wDnKTQPwopDLWWTP9YACFZtyAc5c7GeWh2dm4Iml07wSqA5jyv9lzyvyW0L_ZiQ==&freq=0&nojs=0&bavar=0&febuild=1.1.121-st&t=0&wcks=1&wgl=1&cnvs=1&os=-480&tz=Asia/Shanghai&ss=1&ls=1&bb=0&cti=2&fn=3&es=15&ge=2&th=&pcs=2&plu=PDF%20Viewer::Chrome%20PDF%20Viewer::Chromium%20PDF%20Viewer::Microsoft%20Edge%20PDF%20Viewer::WebKit%20built-in%20PDF&lang=zh-CN&pf=Win32&cd=24&vcv=Google%20Inc.%20(NVIDIA)&vcn=ANGLE%20(NVIDIA,%20NVIDIA%20GeForce%20GTX%201660%20Ti%20with%20Max-Q%20Design%20(0x00002820)%20Direct3D11%20vs_5_0%20ps_5_0,%20D3D11)&psr=0DIKmlSaHR0cHM6Ly93d3cuaGFuaW1lMi5vcmcv&ix=0&x=801&y=801&md=0&psu=8fHjqb9aHR0cHM6Ly93d3cuaGFuaW1lMi5vcmcvaGVyZWJ5YWQz&afid=7999027850542080&dl=10&rtt=200&puid=16938826209077891296&tuid=7715454172223115476&caifrq=AECz5AAAAAAAAAABAECz3gAAAAAAAAACAEBFBgAAAAAAAAAD&mtifrq=AFRlAAAAAAAAAAABAFRk8wAAAAAAAAABAFRk8QAAAAAAAAABAFPk%2FQAAAAAAAAAD&eclog=0&snc=0&ssc=231&tp=0&vp=0&pkw=0&pload=6422&rlp=%5B0%2C12.100000001490116%2C915.8000000007451%2C333.6000000014901%2C16649.400000002235%2C17517.79999999702%2C8391.60000000149%2C17401.399999994785%2C0%5D&srw=3440&srh=1440&im=0&cha=x86&chb=64&chbr=%22Microsoft%20Edge%22%3Bv%3D%22158%22%2C%20%22Chromium%22%3Bv%3D%22158%22%2C%20%22Not.A%2FBrand%22%3Bv%3D%2224%22%2C%20%22Microsoft%20Edge%20WebView2%22%3Bv%3D%22158%22&chf=%22Microsoft%20Edge%22%3Bv%3D%22158.0.4370.45%22%2C%20%22Chromium%22%3Bv%3D%22158.0.8127.89%22%2C%20%22Not.A%2FBrand%22%3Bv%3D%2224.0.0.0%22%2C%20%22Microsoft%20Edge%20WebView2%22%3Bv%3D%22158.0.4370.45%22&chm=false&chmd=&chp=Windows&chv=10.0.0&cs=5&btl=1&clt=1&pload=2890&bp=0",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/cover/FoBbZrC.jpg?secure=5xDrHtjPv9NC3_K5W1QBlA==,1797310228",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://cdn.bncloudfl.com/bn/506/425/00f/50642500f491e6526c41d961995b22c1115ba8ed.gif",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/cover/407591.jpg?secure=rqrhP5c2FWKtATBK4lAkyA==,1797310236",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/icon/artist_avatar_default.jpg?secure=BUqEU7lh8FuK_c2EdFM97g==,4899473824",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/thumbnail/114164l.jpg?secure=ES07rCOVAa8aazlJyG-oJg==,1797310335",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/cover/YvpuYlz.jpg?secure=VtYjHM2KebJaR_UmmPO0Bw==,1797310191",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/cover/YmsniI3.jpg?secure=lCbSNsiH1hL5VS5dcYaslg==,1797310218",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/cover/91786.jpg?secure=coCc1Ehcn8o0o4gNFLykWA==,1797310185",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://simg-165.vcwinford.cc/27,gmwsIWD8a25W2BtT_zDn0_QZLAg/image/cover/CmQ6aXO.jpg?secure=jKwNdGSzbKCnOZmwtp7dnw==,1797310232",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      }
+    ],
+    "StaticMs": 1633,
+    "DynamicMs": 51813,
+    "Error": null,
+    "Title": "小女ラムネ 第8話 リトルラバーズ [中文字幕]&nbsp;-&nbsp;H動漫/裏番/線上看&nbsp;-&nbsp;hanime2.org"
+  },
+  {
+    "InputUrl": "https://www.douyin.com/",
+    "FinalUrl": "https://www.douyin.com/",
+    "Status": "FAILED",
+    "Reason": "未发现媒体资源",
+    "Candidates": [],
+    "StaticMs": 138,
+    "DynamicMs": 50012,
+    "Error": null
+  },
+  {
+    "InputUrl": "https://www.ixigua.com/",
+    "FinalUrl": "https://www.ixigua.com/",
+    "Status": "OK",
+    "Reason": null,
+    "Candidates": [
+      {
+        "Url": "https://lf9-static.bytednsdoc.com/obj/eden-cn/hbnpe_lm_wpn/ljhwZthlaukjlkulzlp/xigua_pc/download/android_hd.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://lf3-static.bytednsdoc.com/obj/eden-cn/hbnpe_lm_wpn/ljhwZthlaukjlkulzlp/xigua_pc/download/android.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://lf26-static.bytednsdoc.com/obj/eden-cn/hbnpe_lm_wpn/ljhwZthlaukjlkulzlp/xigua_pc/download/ios_hd.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://lf3-cdn-tos.bdxiguastatic.com/obj/ixigua-static/xigua_fe/xigua_video_web_pc/static/media/android.476cd413.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://lf3-static.bytednsdoc.com/obj/eden-cn/hbnpe_lm_wpn/ljhwZthlaukjlkulzlp/xigua_pc/download/ios.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://lf3-static.bytednsdoc.com/obj/eden-cn/hbnpe_lm_wpn/ljhwZthlaukjlkulzlp/xigua_pc/xigua_ios_stroe.jpeg",
+        "Kind": "Image",
+        "Ext": "jpeg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://lf3-cdn-tos.bdxiguastatic.com/obj/ixigua-static/xigua_fe/xigua_video_web_pc/static/media/bg_white.6d698b30.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://lf3-static.bytednsdoc.com/obj/eden-cn/vhouhpqnuhbr/toutiao_ug/20260703-163613.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      }
+    ],
+    "StaticMs": 253,
+    "DynamicMs": 3498,
+    "Error": null
+  },
+  {
+    "InputUrl": "https://v.qq.com/",
+    "FinalUrl": "https://v.qq.com/",
+    "Status": "OK",
+    "Reason": null,
+    "Candidates": [
+      {
+        "Url": "https://a7e10c483a22be99c7f24af8fd5d1fd7.v.smtcdns.com/vhqts.tc.qq.com/Z_BWJzGRS1dEP1IFA38f3EMtzs2fDMKCUl2LhW5_W08py3QQyYU5p3HpdXnG9MYnEql1eiGzWX7-xkpfMwtSXk-wFba8ip-hzYvv7SWAwBh8IMpIvlLFd0FPpui2EwIIMiGqrxu6XK9jiG7dc9SV9yAA==/B_3k--xdVBUHYl1q0K2jODexKju-Q7DL8rpOHkUre5C6zbTzo-OH5gq8TiUtmrSmmjipFrHEdVhWWIgPl10n50Nkv_Cvrkkbp4Vy5Tk7Ufa5u5GQ1aFCdmJutUC-LOfqJ7mv99OFN_5fiegz0fRV7muQ/svp_50112/ugf6mjps2jVMffiAS9ilXfTf0q4ZfeO5cfWdhpJ9VX8xeIhodzd4WMDPdFAcd8B_RmUvmmIX-UWMq9OU6AqbAQttb1Iwi_a96OHvG3vfK8d-hDsYA6iyOdF8XzzmSZSSHTUbgHET4UPUP-FHqDDEnh64_nJvBQfmtP9LO8gcOjMNYZFzvMPiAc_Eef-mWMjp/01_gzc_1000102_0b534yafcaaabiad3cis55v4bzwdkglaavka.f323019.1.mp4?index=1&start=0&end=10000&brs=1762&bre=300255&ver=5&token=437d805aca4c0e0f7dddafc339a14516",
+        "Kind": "Video",
+        "Ext": "mp4",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://a7e10c483a22be99c7f24af8fd5d1fd7.v.smtcdns.com/vhqts.tc.qq.com/Z_BWJzGRS1dEP1IFA38f3EMtzs2fDMKCUl2LhW5_W08py3QQyYU5p3HpdXnG9MYnEql1eiGzWX7-xkpfMwtSXk-wFba8ip-hzYvv7SWAwBh8IMpIvlLFd0FPpui2EwIIMiGqrxu6XK9jiG7dc9SV9yAA==/B_3k--xdVBUHYl1q0K2jODexKju-Q7DL8rpOHkUre5C6zbTzo-OH5gq8TiUtmrSmmjipFrHEdVhWWIgPl10n50Nkv_Cvrkkbp4Vy5Tk7Ufa5u5GQ1aFCdmJutUC-LOfqJ7mv99OFN_5fiegz0fRV7muQ/svp_50112/ugf6mjps2jVMffiAS9ilXfTf0q4ZfeO5cfWdhpJ9VX8xeIhodzd4WMDPdFAcd8B_RmUvmmIX-UWMq9OU6AqbAQttb1Iwi_a96OHvG3vfK8d-hDsYA6iyOdF8XzzmSZSSHTUbgHET4UPUP-FHqDDEnh64_nJvBQfmtP9LO8gcOjMNYZFzvMPiAc_Eef-mWMjp/00_gzc_1000102_0b534yafcaaabiad3cis55v4bzwdkglaavka.f323019.1.mp4?index=0&start=0&end=0&brs=0&bre=1761&ver=5&sig=01070303a1&token=ae4541d85bc31bb50a91e6537db003ae",
+        "Kind": "Video",
+        "Ext": "mp4",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://a7e10c483a22be99c7f24af8fd5d1fd7.v.smtcdns.com/vhqts.tc.qq.com/Z_BWJzGRS1dEP1IFA38f3EMtzs2fDMKCUl2LhW5_W08py3QQyYU5p3HpdXnG9MYnEql1eiGzWX7-xkpfMwtSXk-wFba8ip-hzYvv7SWAwBh8IMpIvlLFd0FPpui2EwIIMiGqrxu6XK9jiG7dc9SV9yAA==/B_3k--xdVBUHYl1q0K2jODexKju-Q7DL8rpOHkUre5C6zbTzo-OH5gq8TiUtmrSmmjipFrHEdVhWWIgPl10n50Nkv_Cvrkkbp4Vy5Tk7Ufa5u5GQ1aFCdmJutUC-LOfqJ7mv99OFN_5fiegz0fRV7muQ/svp_50112/ugf6mjps2jVMffiAS9ilXfTf0q4ZfeO5cfWdhpJ9VX8xeIhodzd4WMDPdFAcd8B_RmUvmmIX-UWMq9OU6AqbAQttb1Iwi_a96OHvG3vfK8d-hDsYA6iyOdF8XzzmSZSSHTUbgHET4UPUP-FHqDDEnh64_nJvBQfmtP9LO8gcOjMNYZFzvMPiAc_Eef-mWMjp/02_gzc_1000102_0b534yafcaaabiad3cis55v4bzwdkglaavka.f323019.1.mp4?index=2&start=10000&end=19733&brs=300256&bre=696699&ver=5&token=7f696e367617ec5409dfb45e86089997",
+        "Kind": "Video",
+        "Ext": "mp4",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://a7e10c483a22be99c7f24af8fd5d1fd7.v.smtcdns.com/vhqts.tc.qq.com/Z_BWJzGRS1dEP1IFA38f3EMtzs2fDMKCUl2LhW5_W08py3QQyYU5p3HpdXnG9MYnEql1eiGzWX7-xkpfMwtSXk-wFba8ip-hzYvv7SWAwBh8IMpIvlLFd0FPpui2EwIIMiGqrxu6XK9jiG7dc9SV9yAA==/B_3k--xdVBUHYl1q0K2jODexKju-Q7DL8rpOHkUre5C6zbTzo-OH5gq8TiUtmrSmmjipFrHEdVhWWIgPl10n50Nkv_Cvrkkbp4Vy5Tk7Ufa5u5GQ1aFCdmJutUC-LOfqJ7mv99OFN_5fiegz0fRV7muQ/svp_50112/ugf6mjps2jVMffiAS9ilXfTf0q4ZfeO5cfWdhpJ9VX8xeIhodzd4WMDPdFAcd8B_RmUvmmIX-UWMq9OU6AqbAQttb1Iwi_a96OHvG3vfK8d-hDsYA6iyOdF8XzzmSZSSHTUbgHET4UPUP-FHqDDEnh64_nJvBQfmtP9LO8gcOjMNYZFzvMPiAc_Eef-mWMjp/03_gzc_1000102_0b534yafcaaabiad3cis55v4bzwdkglaavka.f323019.1.mp4?index=3&start=19733&end=29733&brs=696700&bre=1300756&ver=5&token=8f54e76ec48f3a6f9df25866979368e1",
+        "Kind": "Video",
+        "Ext": "mp4",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://a7e10c483a22be99c7f24af8fd5d1fd7.v.smtcdns.com/vhqts.tc.qq.com/Z_BWJzGRS1dEP1IFA38f3EMtzs2fDMKCUl2LhW5_W08py3QQyYU5p3HpdXnG9MYnEql1eiGzWX7-xkpfMwtSXk-wFba8ip-hzYvv7SWAwBh8IMpIvlLFd0FPpui2EwIIMiGqrxu6XK9jiG7dc9SV9yAA==/B_3k--xdVBUHYl1q0K2jODexKju-Q7DL8rpOHkUre5C6zbTzo-OH5gq8TiUtmrSmmjipFrHEdVhWWIgPl10n50Nkv_Cvrkkbp4Vy5Tk7Ufa5u5GQ1aFCdmJutUC-LOfqJ7mv99OFN_5fiegz0fRV7muQ/svp_50112/ugf6mjps2jVMffiAS9ilXfTf0q4ZfeO5cfWdhpJ9VX8xeIhodzd4WMDPdFAcd8B_RmUvmmIX-UWMq9OU6AqbAQttb1Iwi_a96OHvG3vfK8d-hDsYA6iyOdF8XzzmSZSSHTUbgHET4UPUP-FHqDDEnh64_nJvBQfmtP9LO8gcOjMNYZFzvMPiAc_Eef-mWMjp/04_gzc_1000102_0b534yafcaaabiad3cis55v4bzwdkglaavka.f323019.1.mp4?index=4&start=29733&end=39733&brs=1300757&bre=1794751&ver=5&token=ec43ce5554b633fe75d2ca7e441940dd",
+        "Kind": "Video",
+        "Ext": "mp4",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://vfiles.gtimg.cn/wuji_dashboard/xy/starter/icon_rank%403x.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://vfiles.gtimg.cn/wuji_dashboard/xy/starter/9ab9ca4e.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://vip.image.video.qpic.cn/vupload/20260303/4ae8da1772520551498.png?imageMogr2/thumbnail/400x",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://vfiles.gtimg.cn/wupload/new_year.newyear_test/20230310_0xq84p2vqk3lbmbgfxyuybvfx3u5l8u5.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://vfiles.gtimg.cn/wupload/wuji2_example.materials/d5798bf6_6R3qwX8JG3UdIsR6CwmU2fhPBHroKSrV.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://vfiles.gtimg.cn/wupload/data/pc_all_data_config/746220a0a40d090cbcd27dc83e73261b/06eba09e_hTETYDuL4NVLclk6nEIyKoYZ4DtvDug0.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://vfiles.gtimg.cn/wupload/xy/starter/45393c57.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://vip.image.video.qpic.cn/vupload/20260709/ea6a0e1783567703242.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://vfiles.gtimg.cn/wupload/data/pc_all_data_config/746220a0a40d090cbcd27dc83e73261b/06eba09e_YrFbmQl2HWwHHHRHMMJ4W6Q2krJapQlf.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://vfiles.gtimg.cn/wupload/wuji2_example.materials/d5798bf6_OwSOIRiDQDgPqhQtw7ai5N0kbgUBdrFA.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://wfiles.gtimg.cn/wupload/data/vg/4f2747b26d6880f944ba288856ef2028/6b236617_6sZZq_bqwx1ZGthb1vbcMz08-3bM-CdO.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://vfiles.gtimg.cn/wupload/data/pc_all_data_config/746220a0a40d090cbcd27dc83e73261b/06eba09e_wXN_j1GzbpJ4N3qT1wlYjbr3qhM9pRs-.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://vfiles.gtimg.cn/wupload/data/pc_all_data_config/746220a0a40d090cbcd27dc83e73261b/06eba09e_nowkfkb7OBJVnuxMUreVOzyRc_eBRsiB.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://vfiles.gtimg.cn/vupload/202005/1f68341597825237110.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://vfiles.gtimg.cn/wupload/wuji2_example.materials/d5798bf6_fI-YomzvYT87md28ZElIlH8gVNOOD3IR.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://vfiles.gtimg.cn/wupload/xy/starter/252c3ea3.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://adsmind.gdtimg.com/ads_svp_video__0bc3imbx6aadwuadvjbrnvvbsqyep5bqg72a.f1000_0.jpeg?dis_k=45f50c38ef19de029f5d1be1f78633e0&dis_t=1782807128&sha256=b527d53ea21a7cb25f42d7316711967940092358959e23815f14c291ce61805e&ck=28342ac73e9836bc3c8a5a33e626dde5&m=28342ac73e9836bc3c8a5a33e626dde5",
+        "Kind": "Image",
+        "Ext": "jpeg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://vfiles.gtimg.cn/wupload/data/pc_all_data_config/746220a0a40d090cbcd27dc83e73261b/06eba09e_65xIbi5NbjTxtld0lP4VszAaJxJgwu54.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://vfiles.gtimg.cn/wupload/data/pc_all_data_config/746220a0a40d090cbcd27dc83e73261b/06eba09e_-jJyBjS152DBUPld4WYcKYihyjst6iTC.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://vfiles.gtimg.cn/wupload/wuji2_example.materials/d5798bf6_fq7sAMEd2JVDop5vOfgFuJ1C7n2QIPqj.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://vfiles.gtimg.cn/wupload/wuji2_example.materials/d5798bf6_j4hQoPfLCpLOxacEt-spjdX0osu2Vtbg.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://vip.image.video.qpic.cn/vupload/20260713/b0a7b91783923652970.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://vfiles.gtimg.cn/vupload/202005/07_common_avatar.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://wfiles.gtimg.cn/wupload/data/vg/4f2747b26d6880f944ba288856ef2028/6b236617_CL_kJ63ha-iJSOdOiiHH9wbWJo9M1dJ3.png?max_age=7776000",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      }
+    ],
+    "StaticMs": 249,
+    "DynamicMs": 3470,
+    "Error": null,
+    "Title": "腾讯视频-中国领先的在线视频媒体平台，海量高清视频在线观看"
+  },
+  {
+    "InputUrl": "https://www.iqiyi.com/",
+    "FinalUrl": "https://www.iqiyi.com/",
+    "Status": "OK",
+    "Reason": null,
+    "Candidates": [
+      {
+        "Url": "https://pic2.iqiyipic.com/lequ/common/lego/20261203/d0df212fc3a4493c8f391b06f033456e.avif",
+        "Kind": "Image",
+        "Ext": "avif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic0.iqiyipic.com/jisu/20261117/d4/e2/1ac72acd110d1bda37d86776228c2a49_536_300.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic1.iqiyipic.com/image/20261204/b3/30/pv_10313454099_em_601.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic8.iqiyipic.com/image/20261104/c4/32/v_200795824_m_601_m3.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic2.iqiyipic.com/image/20260820/8c/d4/pv_10298046374_em_601.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=m&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=d71872ba634c43ce82eb11db6f68d658&ps=0&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=c64a93a4aef992d4e7709061adc8230d&rd=0&rc=-1&s=1796394492672&pl=0&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB&ltt=&h=0&n=&uvpt=0&tpt=0&blts=0&mvpt=0&m=&lgt=&w=&i=&o=&osv=10.0&l=MTgzLjU1LjE0MS4yNDc%3D&d=1200&pro=8644&city=864402&cou=86&gisp=8",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic1.iqiyipic.com/lequ/20221103/27b39b2228ef4758a70cae8a752a3c97.gif",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic8.iqiyipic.com/image/20261204/a7/e4/v_254170792_m_601_m2_284_160.avif",
+        "Kind": "Image",
+        "Ext": "avif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=i&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=bfde347ad152477daaca0e8c7a242caf&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=86b6a5a39e56567e31fa6ff526a1a2fb&ri=0%3An1%3A1000000016448%3A1000000000716%3B&oi=0%3An1%3A1000000016448%3A1000000000716%3B&di=&s=1796394492668&pl=0&d=1200&city=864402&cou=86&h=0&l=MTgzLjU1LjE0MS4yNDc%3D&w=&ltt=&osv=10.0&tpt=0&o=&uvpt=0&qxlc=0&qxcity=864402&gisp=8&qxprovince=8644&mvpt=0&qxcountry=86&ps=0&lgt=&i=&pro=8644&blts=0&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB%7C100418%3AB%7C100694%3AB%7C100452%3AB%7C100336%3AA%7C100275%3AF%7C101040%3AA%7C100296%3AC%7C100333%3AB%7C100693%3AB%7C53%3AE%7C100719%3AB%7C100695%3AB%7C100692%3AB%7C100916%3AB%7C100379%3AA%7C100396%3AD%7C101119%3AA%7C13%3AA%7C100273%3AA%7C100949%3AA%7C100899%3AA%7C100848%3AB%7C100826%3AA%7C100715%3AA%7C100633%3AA%7C100593%3AA%7C100865%3AD%7C100448%3AE%7C48%3AA%7C100586%3AA&m=&n=",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=m&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=f060b1a64e4945ffae2309ea40d3332f&ps=0&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=09d4dc38ce6f35688efc4e55baa5ce63&rd=0&rc=-1&s=1796394492666&pl=0&mvpt=0&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB&ltt=&blts=0&l=MTgzLjU1LjE0MS4yNDc%3D&lgt=&w=&n=&d=1200&tpt=0&o=&h=0&i=&pro=8644&city=864402&osv=10.0&m=&cou=86&gisp=8&uvpt=0",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=m&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=8e2f2b641ba94f9a955167e943ea4b37&ps=0&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=c16d8ee187d89db809250d7da7e6da8e&rd=0&rc=-1&s=1796394492669&pl=0&tpt=0&cou=86&qxlc=0&uvpt=0&ltt=&lgt=&w=&d=1200&qxcountry=86&l=MTgzLjU1LjE0MS4yNDc%3D&n=&qxcity=864402&m=&i=&qxprovince=8644&blts=0&o=&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB%7C100418%3AB%7C100694%3AB%7C100452%3AB%7C100336%3AA%7C100275%3AF%7C101040%3AA%7C100296%3AC%7C100333%3AB%7C100693%3AB%7C53%3AE%7C100719%3AB%7C100695%3AB%7C100692%3AB%7C100916%3AB%7C100379%3AA%7C100396%3AD%7C101119%3AA%7C13%3AA%7C100273%3AA%7C100949%3AA%7C100899%3AA%7C100848%3AB%7C100826%3AA%7C100715%3AA%7C100633%3AA%7C100593%3AA%7C100865%3AC%7C100448%3AE%7C48%3AA%7C100586%3AA&osv=10.0&pro=8644&city=864402&h=0&mvpt=0&gisp=8",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://www.iqiyipic.com/lequ/pc_imgs/20260107/icon.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic3.iqiyipic.com/image/20261201/9b/44/pv_10312794237_em_601.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic8.iqiyipic.com/image/20261127/10/c4/v_211275582_m_601_m3.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic3.iqiyipic.com/lequ/20250409/49271f99014043d488492a6ee7a8e8dc.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=i&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=f060b1a64e4945ffae2309ea40d3332f&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=09d4dc38ce6f35688efc4e55baa5ce63&ri=0%3An1%3A1000000016455%3A1000000000717%3B&oi=0%3An1%3A1000000016455%3A1000000000717%3B&di=0%3An1%2C98%2C7100000045397%2C%2C%3A1000000016455%3A1000000000717%3B&s=1796394492666&pl=0&mvpt=0&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB&ltt=&blts=0&l=MTgzLjU1LjE0MS4yNDc%3D&lgt=&w=&n=&d=1200&tpt=0&o=&ps=0&h=0&i=&pro=8644&city=864402&osv=10.0&m=&cou=86&gisp=8&uvpt=0",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic1.iqiyipic.com/image/20261130/27/ef/a_101682454_m_601_m9.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic6.iqiyipic.com/image/20251217/8a/e2/v_184540818_m_601_m4_592_333.avif",
+        "Kind": "Image",
+        "Ext": "avif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic2.iqiyipic.com/image/20250916/e7/39/a_100573392_m_601_m12_592_333.avif",
+        "Kind": "Image",
+        "Ext": "avif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=m&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=9334344cdac24e3a9b1a8f49b6b53477&ps=0&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=735048b37104a271335a549c07f20984&rd=0&rc=-1&s=1796394492671&pl=0&n=&city=864402&gisp=8&pro=8644&tpt=0&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB&m=&h=0&w=&d=1200&blts=0&osv=10.0&mvpt=0&uvpt=0&i=&o=&l=MTgzLjU1LjE0MS4yNDc%3D&cou=86&lgt=&ltt=",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic0.iqiyipic.com/lequ/20251222/6230b7036bdd472fa697a3c820be4552.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic2.iqiyipic.com/image/20261116/54/69/a_100441464_m_601_m7_592_333.avif",
+        "Kind": "Image",
+        "Ext": "avif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic7.iqiyipic.com/image/20220501/0d/f6/pv_10007235241_em_601.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=m&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=a1642f6bb05e4736a3b184b71c46d59e&ps=0&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=278edea18b0ac6c25518061209b21539&rd=0&rc=-1&s=1796394492663&pl=0&m=&qxlc=0&qxcity=864402&tpt=0&qxprovince=8644&ltt=&d=1200&w=&n=&uvpt=0&i=&gisp=8&pro=8644&osv=10.0&city=864402&cou=86&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB%7C100418%3AB%7C100694%3AB%7C100452%3AB%7C100336%3AA%7C100275%3AF%7C101040%3AA%7C100296%3AC%7C100333%3AB%7C100523%3AB%7C100693%3AB%7C53%3AE%7C100719%3AB%7C100695%3AB%7C100692%3AB%7C100916%3AB%7C100379%3AA%7C100396%3AD%7C101119%3AA%7C13%3AA%7C100273%3AA%7C100949%3AA%7C100899%3AA%7C100826%3AA%7C100715%3AA%7C100633%3AA%7C100593%3AA%7C100865%3AD%7C100448%3AE%7C48%3AA%7C100586%3AA&qxcountry=86&mvpt=0&blts=0&h=0&lgt=&l=MTgzLjU1LjE0MS4yNDc%3D&o=",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=i&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=233e31cf5ea54477a9dc2a738a1755f8&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=32fb4e03b105260c8420788a4d5e2b80&ri=0%3An4%3A1000000039861%3A1000000000822%3B&oi=0%3An4%3A1000000039861%3A1000000000822%3B&di=0%3An1%2C73%2C66029787846%2C1%2C10000001%3A1000000039861%3A1000000000822%3B0%3An1%2C73%2C66029487186%2C1%2C10000001%3A1000000039861%3A1000000000822%3B0%3An1%2C73%2C66029020890%2C1%2C10000000%3A1000000039861%3A1000000000822%3B0%3An1%2C73%2C66029816482%2C1%2C10000001%3A1000000039861%3A1000000000822%3B&s=1796394492676&pl=0&tpt=0&cou=86&qxlc=0&uvpt=0&ltt=&lgt=&w=&d=1200&qxcountry=86&l=MTgzLjU1LjE0MS4yNDc%3D&n=&qxcity=864402&m=&i=&qxprovince=8644&blts=0&o=&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1001%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB%7C100418%3AB%7C100694%3AB%7C100452%3AB%7C100336%3AA%7C100275%3AF%7C101040%3AA%7C100296%3AC%7C100333%3AB%7C100523%3AB%7C100693%3AB%7C53%3AE%7C100719%3AB%7C100283%3AB%7C100695%3AB%7C100692%3AB%7C100916%3AB%7C100379%3AA%7C100396%3AD%7C101119%3AA%7C13%3AA%7C100273%3AA%7C100949%3AA%7C100899%3AA%7C100848%3AB%7C100826%3AE%7C100715%3AA%7C100633%3AA%7C100593%3AA%7C100865%3AB%7C100448%3AE%7C48%3AA%7C100586%3AA&osv=10.0&pro=8644&city=864402&ps=0&h=0&mvpt=0&gisp=8",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic9.iqiyipic.com/image/20261118/ea/9d/a_100693385_m_601_m8_592_333.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=m&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=233e31cf5ea54477a9dc2a738a1755f8&ps=0&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=32fb4e03b105260c8420788a4d5e2b80&rd=0&rc=-1&s=1796394492676&pl=0&tpt=0&cou=86&qxlc=0&uvpt=0&ltt=&lgt=&w=&d=1200&qxcountry=86&l=MTgzLjU1LjE0MS4yNDc%3D&n=&qxcity=864402&m=&i=&qxprovince=8644&blts=0&o=&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1001%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB%7C100418%3AB%7C100694%3AB%7C100452%3AB%7C100336%3AA%7C100275%3AF%7C101040%3AA%7C100296%3AC%7C100333%3AB%7C100523%3AB%7C100693%3AB%7C53%3AE%7C100719%3AB%7C100283%3AB%7C100695%3AB%7C100692%3AB%7C100916%3AB%7C100379%3AA%7C100396%3AD%7C101119%3AA%7C13%3AA%7C100273%3AA%7C100949%3AA%7C100899%3AA%7C100848%3AB%7C100826%3AE%7C100715%3AA%7C100633%3AA%7C100593%3AA%7C100865%3AB%7C100448%3AE%7C48%3AA%7C100586%3AA&osv=10.0&pro=8644&city=864402&h=0&mvpt=0&gisp=8",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic3.iqiyipic.com/lequ/common/lego/20261204/6eedc83423404f2893f80e9d950fe87f.avif",
+        "Kind": "Image",
+        "Ext": "avif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=m&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=bfde347ad152477daaca0e8c7a242caf&ps=0&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=86b6a5a39e56567e31fa6ff526a1a2fb&rd=0&rc=-1&s=1796394492668&pl=0&d=1200&city=864402&cou=86&h=0&l=MTgzLjU1LjE0MS4yNDc%3D&w=&ltt=&osv=10.0&tpt=0&o=&uvpt=0&qxlc=0&qxcity=864402&gisp=8&qxprovince=8644&mvpt=0&qxcountry=86&lgt=&i=&pro=8644&blts=0&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB%7C100418%3AB%7C100694%3AB%7C100452%3AB%7C100336%3AA%7C100275%3AF%7C101040%3AA%7C100296%3AC%7C100333%3AB%7C100693%3AB%7C53%3AE%7C100719%3AB%7C100695%3AB%7C100692%3AB%7C100916%3AB%7C100379%3AA%7C100396%3AD%7C101119%3AA%7C13%3AA%7C100273%3AA%7C100949%3AA%7C100899%3AA%7C100848%3AB%7C100826%3AA%7C100715%3AA%7C100633%3AA%7C100593%3AA%7C100865%3AD%7C100448%3AE%7C48%3AA%7C100586%3AA&m=&n=",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://static-s.iqiyi.com/common/20260722/ADS/92/51/de98c17cfe.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic2.iqiyipic.com/image/20261201/f7/a8/a_100781861_m_601_m3_592_333.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic1.iqiyipic.com/qiyue2.0/20250620/20b58e8684603f31f3388ca2154d857d.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic5.iqiyipic.com/image/20260403/96/75/v_185154253_m_601_m4_592_333.avif",
+        "Kind": "Image",
+        "Ext": "avif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic2.iqiyipic.com/lequ/common/lego/20261005/64569faf0f0940d3b879d23a59588cac.avif",
+        "Kind": "Image",
+        "Ext": "avif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://static-s.iqiyi.com/common/20261120/ADS/eb/02/00c850549d.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://www.iqiyi.com/static/leftSideNormal.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic0.iqiyipic.com/lequ/20241112/d9051e5a5da04251907c96c13f0dda5d.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://www.iqiyi.com/static/rightSideBig.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic3.iqiyipic.com/image/20240820/86/46/a_50117380_m_601_m22_592_333.avif",
+        "Kind": "Image",
+        "Ext": "avif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=i&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=f69cd6ca9a68412a88d12b737e6812b9&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=747e1973f2b9ad2cfda53a234a65aad1&ri=0%3An1%3A1000000016449%3A1000000000715%3B&oi=0%3An1%3A1000000016449%3A1000000000715%3B&di=&s=1796394492272&pl=0&tpt=0&cou=86&qxlc=0&uvpt=0&ltt=&lgt=&w=&d=1200&qxcountry=86&l=MTgzLjU1LjE0MS4yNDc%3D&n=&qxcity=864402&m=&i=&qxprovince=8644&blts=0&o=&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB%7C100418%3AB%7C100694%3AB%7C100452%3AB%7C100336%3AA%7C100275%3AF%7C101040%3AA%7C100296%3AC%7C100333%3AB%7C100693%3AB%7C53%3AE%7C100719%3AB%7C100695%3AB%7C100692%3AB%7C100916%3AB%7C100379%3AA%7C100396%3AD%7C101119%3AA%7C13%3AA%7C100273%3AA%7C100949%3AA%7C100899%3AA%7C100848%3AB%7C100826%3AE%7C100715%3AA%7C100633%3AA%7C100593%3AA%7C100448%3AE%7C48%3AA%7C100586%3AA&osv=10.0&pro=8644&city=864402&ps=0&h=0&mvpt=0&gisp=8",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=i&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=a1642f6bb05e4736a3b184b71c46d59e&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=278edea18b0ac6c25518061209b21539&ri=0%3An1%3A1000000023176%3A1000000000406%3B0%3An1%3A1000000027512%3A1000000000936%3B0%3An1%3A1000000027792%3A1000000000947%3B&oi=0%3An1%3A1000000023176%3A1000000000406%3B0%3An1%3A1000000027512%3A1000000000936%3B0%3An1%3A1000000027792%3A1000000000947%3B&di=0%3An1%2C73%2C66029787916%2C1%2C10006000%3A1000000023176%3A1000000000406%3B0%3An1%2C73%2C66029802123%2C1%2C10006000%3A1000000027512%3A1000000000936%3B0%3An1%2C73%2C66029826148%2C1%2C10006000%3A1000000027792%3A1000000000947%3B&s=1796394492663&pl=0&m=&qxlc=0&qxcity=864402&tpt=0&qxprovince=8644&ltt=&d=1200&w=&n=&uvpt=0&i=&gisp=8&pro=8644&osv=10.0&ps=0&city=864402&cou=86&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB%7C100418%3AB%7C100694%3AB%7C100452%3AB%7C100336%3AA%7C100275%3AF%7C101040%3AA%7C100296%3AC%7C100333%3AB%7C100523%3AB%7C100693%3AB%7C53%3AE%7C100719%3AB%7C100695%3AB%7C100692%3AB%7C100916%3AB%7C100379%3AA%7C100396%3AD%7C101119%3AA%7C13%3AA%7C100273%3AA%7C100949%3AA%7C100899%3AA%7C100826%3AA%7C100715%3AA%7C100633%3AA%7C100593%3AA%7C100865%3AD%7C100448%3AE%7C48%3AA%7C100586%3AA&qxcountry=86&mvpt=0&blts=0&h=0&lgt=&l=MTgzLjU1LjE0MS4yNDc%3D&o=",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=m&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=a06af2d451084da8ab7d63708540d20c&ps=0&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=2e609dd391dad7d39fe49f0d62af4618&rd=0&rc=-1&s=1796394492671&pl=0&i=&o=&m=&city=864402&osv=10.0&d=1200&uvpt=0&mvpt=0&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB&blts=0&w=&pro=8644&l=MTgzLjU1LjE0MS4yNDc%3D&n=&lgt=&ltt=&cou=86&gisp=8&h=0&tpt=0",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=i&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=a06af2d451084da8ab7d63708540d20c&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=2e609dd391dad7d39fe49f0d62af4618&ri=0%3An1%3A1000000016455%3A1000000000717%3B&oi=0%3An1%3A1000000016455%3A1000000000717%3B&di=0%3An1%2C98%2C7100000045397%2C%2C%3A1000000016455%3A1000000000717%3B&s=1796394492671&pl=0&i=&o=&m=&city=864402&osv=10.0&d=1200&uvpt=0&mvpt=0&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB&blts=0&w=&pro=8644&ps=0&l=MTgzLjU1LjE0MS4yNDc%3D&n=&lgt=&ltt=&cou=86&gisp=8&h=0&tpt=0",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=i&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=3a2f67071675431db21ad50b3fee6b45&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=eb950fa153600ba36ef87f2c3f7e6911&ri=0%3An1%3A1000000022090%3A1000000000720%3B&oi=0%3An1%3A1000000022090%3A1000000000720%3B&di=0%3An1%2C98%2C7100000045398%2C%2C%3A1000000022090%3A1000000000720%3B&s=1796394492667&pl=0&i=&pro=8644&m=&uvpt=0&tpt=0&blts=0&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB&l=MTgzLjU1LjE0MS4yNDc%3D&ps=0&city=864402&cou=86&w=&n=&o=&d=1200&gisp=8&lgt=&ltt=&mvpt=0&h=0&osv=10.0",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic0.iqiyipic.com/lequ/common/lego/20261127/88809015aed24755980b519ec6b56841.avif",
+        "Kind": "Image",
+        "Ext": "avif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=m&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=f69cd6ca9a68412a88d12b737e6812b9&ps=0&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=747e1973f2b9ad2cfda53a234a65aad1&rd=0&rc=-1&s=1796394492272&pl=0&tpt=0&cou=86&qxlc=0&uvpt=0&ltt=&lgt=&w=&d=1200&qxcountry=86&l=MTgzLjU1LjE0MS4yNDc%3D&n=&qxcity=864402&m=&i=&qxprovince=8644&blts=0&o=&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB%7C100418%3AB%7C100694%3AB%7C100452%3AB%7C100336%3AA%7C100275%3AF%7C101040%3AA%7C100296%3AC%7C100333%3AB%7C100693%3AB%7C53%3AE%7C100719%3AB%7C100695%3AB%7C100692%3AB%7C100916%3AB%7C100379%3AA%7C100396%3AD%7C101119%3AA%7C13%3AA%7C100273%3AA%7C100949%3AA%7C100899%3AA%7C100848%3AB%7C100826%3AE%7C100715%3AA%7C100633%3AA%7C100593%3AA%7C100448%3AE%7C48%3AA%7C100586%3AA&osv=10.0&pro=8644&city=864402&h=0&mvpt=0&gisp=8",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://static-s.iqiyi.com/common/20261201/ADS/f2/90/175d46b5b7.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic8.iqiyipic.com/image/20261202/f1/b3/pv_10313068507_em_601.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic1.iqiyipic.com/jisu/20261127/6b/de/a67f062814ec6baf39474d2661d202ee_2260_744.avif",
+        "Kind": "Image",
+        "Ext": "avif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic2.iqiyipic.com/lequ/common/lego/20250306/15a3c18f25af40719e27edfb308a2ec1.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic2.iqiyipic.com/lequ/20261110/e8928ea572a84876bcbfb29d64ae565b.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic5.iqiyipic.com/image/20261128/b4/bc/a_101886687_m_601_m3.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://static-s.iqiyi.com/common/20261020/ADS/5f/b6/a2d204bbc0.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=i&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=d71872ba634c43ce82eb11db6f68d658&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=c64a93a4aef992d4e7709061adc8230d&ri=0%3An1%3A1000000022090%3A1000000000720%3B&oi=0%3An1%3A1000000022090%3A1000000000720%3B&di=0%3An1%2C98%2C7100000045398%2C%2C%3A1000000022090%3A1000000000720%3B&s=1796394492673&pl=0&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB&ltt=&h=0&n=&uvpt=0&tpt=0&blts=0&mvpt=0&m=&lgt=&w=&i=&ps=0&o=&osv=10.0&l=MTgzLjU1LjE0MS4yNDc%3D&d=1200&pro=8644&city=864402&cou=86&gisp=8",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic3.iqiyipic.com/lequ/20241127/5a1541d695d344aa91248da998ceb55c.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic2.iqiyipic.com/lequ/common/lego/20261124/0e1a448dda9f42ac87a592f8a08e3b58.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=m&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=2c79b23892d3431ebd691122f4aea6ec&ps=0&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=8eaf0c7591f24c023d82bc735316e6f5&rd=0&rc=-1&s=1796394492665&pl=0&h=0&i=&o=&lgt=&w=&m=&d=1200&city=864402&cou=86&gisp=8&uvpt=0&mvpt=0&ltt=&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB&osv=10.0&n=&pro=8644&l=MTgzLjU1LjE0MS4yNDc%3D&blts=0&tpt=0",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=i&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=9334344cdac24e3a9b1a8f49b6b53477&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=735048b37104a271335a549c07f20984&ri=0%3An7%3A1000000016451%3A1000000000719%3B&oi=0%3An7%3A1000000016451%3A1000000000719%3B&di=0%3An1%2C64%2C7100000083845%2C%2C%3A1000000016451%3A1000000000719%3B0%3An1%2C64%2C7100000083858%2C%2C%3A1000000016451%3A1000000000719%3B0%3An1%2C64%2C7100000083859%2C%2C%3A1000000016451%3A1000000000719%3B0%3An1%2C64%2C7100000083860%2C%2C%3A1000000016451%3A1000000000719%3B0%3An1%2C64%2C7100000083861%2C%2C%3A1000000016451%3A1000000000719%3B0%3An1%2C64%2C7100000083862%2C%2C%3A1000000016451%3A1000000000719%3B&s=1796394492671&pl=0&n=&city=864402&gisp=8&pro=8644&tpt=0&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB&m=&h=0&w=&d=1200&blts=0&osv=10.0&mvpt=0&uvpt=0&i=&o=&ps=0&l=MTgzLjU1LjE0MS4yNDc%3D&cou=86&lgt=&ltt=",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic0.iqiyipic.com/qiyue2.0/20261127/1714800927794f72a906e8c622067a25.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic8.iqiyipic.com/image/20261106/4d/10/a_100671203_m_601_m7_592_333.avif",
+        "Kind": "Image",
+        "Ext": "avif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic0.iqiyipic.com/lequ/common/lego/20261204/5590223729c847f1bd46d22530c278e0.avif",
+        "Kind": "Image",
+        "Ext": "avif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://www.iqiyi.com/static/rightSideMax.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=i&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=8e2f2b641ba94f9a955167e943ea4b37&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=c16d8ee187d89db809250d7da7e6da8e&ri=0%3An3%3A1000000028058%3A1000000000957%3B&oi=0%3An3%3A1000000028058%3A1000000000957%3B&di=0%3An1%2C73%2C66029787846%2C1%2C10000001%3A1000000028058%3A1000000000957%3B0%3An1%2C73%2C66029825986%2C1%2C10000001%3A1000000028058%3A1000000000957%3B0%3An1%2C73%2C66029718765%2C2024%2C10000001%3A1000000028058%3A1000000000957%3B&s=1796394492670&pl=0&tpt=0&cou=86&qxlc=0&uvpt=0&ltt=&lgt=&w=&d=1200&qxcountry=86&l=MTgzLjU1LjE0MS4yNDc%3D&n=&qxcity=864402&m=&i=&qxprovince=8644&blts=0&o=&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB%7C100418%3AB%7C100694%3AB%7C100452%3AB%7C100336%3AA%7C100275%3AF%7C101040%3AA%7C100296%3AC%7C100333%3AB%7C100693%3AB%7C53%3AE%7C100719%3AB%7C100695%3AB%7C100692%3AB%7C100916%3AB%7C100379%3AA%7C100396%3AD%7C101119%3AA%7C13%3AA%7C100273%3AA%7C100949%3AA%7C100899%3AA%7C100848%3AB%7C100826%3AA%7C100715%3AA%7C100633%3AA%7C100593%3AA%7C100865%3AC%7C100448%3AE%7C48%3AA%7C100586%3AA&osv=10.0&pro=8644&city=864402&ps=0&h=0&mvpt=0&gisp=8",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic0.iqiyipic.com/lequ/20251226/e486e5449ea74e19810bf838f58f1879.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic0.iqiyipic.com/lequ/common/lego/20261125/fb21227eb3164ed0bc1547038424eb44.avif",
+        "Kind": "Image",
+        "Ext": "avif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic1.iqiyipic.com/lequ/common/lego/20261114/d17f52185ead4ce9858bc6bb33f51dd3.avif",
+        "Kind": "Image",
+        "Ext": "avif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=t&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=f69cd6ca9a68412a88d12b737e6812b9&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=747e1973f2b9ad2cfda53a234a65aad1&rd=121&rc=-1&ai=%7C%7C%7C%7C%7C%7C%7C%7C&s=1796394492799&pl=0",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=m&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=3a2f67071675431db21ad50b3fee6b45&ps=0&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=eb950fa153600ba36ef87f2c3f7e6911&rd=0&rc=-1&s=1796394492667&pl=0&i=&pro=8644&m=&uvpt=0&tpt=0&blts=0&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB&l=MTgzLjU1LjE0MS4yNDc%3D&city=864402&cou=86&w=&n=&o=&d=1200&gisp=8&lgt=&ltt=&mvpt=0&h=0&osv=10.0",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic4.iqiyipic.com/image/20261204/ce/57/v_254493806_m_601_284_160.avif",
+        "Kind": "Image",
+        "Ext": "avif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic6.iqiyipic.com/image/20260129/6f/42/v_177791140_m_601_m8_592_333.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic9.iqiyipic.com/image/20261118/ea/9d/a_100693385_m_601_m8_284_160.avif",
+        "Kind": "Image",
+        "Ext": "avif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic3.iqiyipic.com/lequ/common/lego/20240627/b41c23909867470cb55c04f0e39919a9.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://msg.qy.net/cp2.gif?p=i&t=s&u=1dd8ea336159e2b10592d4e134097f9d&a=4a6c155676ae54009afd9ae35e7260b2&g=0&c=100&e=2c79b23892d3431ebd691122f4aea6ec&y=qc_100001_101737&av=3.1.4-ares6-pure&vv=17.121.27187&rid=8eaf0c7591f24c023d82bc735316e6f5&ri=0%3An7%3A1000000016451%3A1000000000719%3B&oi=0%3An7%3A1000000016451%3A1000000000719%3B&di=0%3An1%2C64%2C7100000083845%2C%2C%3A1000000016451%3A1000000000719%3B0%3An1%2C64%2C7100000083858%2C%2C%3A1000000016451%3A1000000000719%3B0%3An1%2C64%2C7100000083859%2C%2C%3A1000000016451%3A1000000000719%3B0%3An1%2C64%2C7100000083860%2C%2C%3A1000000016451%3A1000000000719%3B0%3An1%2C64%2C7100000083861%2C%2C%3A1000000016451%3A1000000000719%3B0%3An1%2C64%2C7100000083862%2C%2C%3A1000000016451%3A1000000000719%3B&s=1796394492666&pl=0&h=0&i=&o=&lgt=&w=&m=&d=1200&city=864402&ps=0&cou=86&gisp=8&uvpt=0&mvpt=0&ltt=&abtm=519%3Ab04%7C520%3Ab01%7C523%3Ab01%7C524%3Ab01%7C1017%3Ab03%7C1018%3Ab03%7C1019%3Ab03%7C1020%3Ab02%7C4884%3AC%7C4980%3AB%7C5112%3AA%7C6249%3AC%7C9082%3AB%7C10566%3AA%7C10633%3AB%7C10992%3AA%7C11299%3AC%7C11310%3AB%7C11313%3AB%7C11389%3AB%7C11393%3AA%7C11404%3AD%7C11556%3AA%7C11642%3AA%7C11866%3AB%7C11947%3AD%7C13240%3AB%7C13560%3AB%7C13602%3AB%7C13816%3AC%7C14772%3AA%7C15201%3AA%7C15213%3AA%7C15455%3AB%7C15595%3AA%7C15639%3AB%7C16170%3AB&osv=10.0&n=&pro=8644&l=MTgzLjU1LjE0MS4yNDc%3D&blts=0&tpt=0",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic9.iqiyipic.com/image/20261201/49/9a/a_100725716_m_601_m3.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic9.iqiyipic.com/image/20261118/ea/9d/a_100693385_m_601_m8.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://pic8.iqiyipic.com/image/20261127/10/c4/v_211275582_m_601_m3_284_160.avif",
+        "Kind": "Image",
+        "Ext": "avif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      }
+    ],
+    "StaticMs": 65,
+    "DynamicMs": 3654,
+    "Error": null,
+    "Title": "爱奇艺 iQIYI-热门独播剧集在线观看"
+  },
+  {
+    "InputUrl": "https://www.kuaishou.com/",
+    "FinalUrl": "https://www.kuaishou.com/new-reco",
+    "Status": "OK",
+    "Reason": null,
+    "Candidates": [
+      {
+        "Url": "https://p4-plat.wskwai.com/kos/nlav111422/ks-web/manifest.webm",
+        "Kind": "Video",
+        "Ext": "webm",
+        "Source": "static-scan",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://v23-3.kwaicdn.com/upic/2026/11/14/15/BMjAyNjExMTQxNTI1MTlfMzk0MTEzNjcwMF8yMTU2ODI4Nzk0NjFfMl8z_b_Bf961876ef398a3d9130ffc874e6e3e36.mp4?pkey=AAVFa6OKygbDIIIK5Y-jf46LCMbDRInUmuQAbxEkE1LSbi5NhJT7B_bWkWTGKFOeayJ7OLY8R8t-UTGwyAp9E1nlXNzcPZjYwQc-aP5mZa2zo9ToK08ohpXghr0Oa2G-D44&tag=1-1796394498-unknown-0-v1bksd3vqo-4b026e98d24f5361&clientCacheKey=3xrza3k2fxvdpk2_b.mp4&di=b7378df7&bp=14944&kwai-not-alloc=1&tt=b&ss=vpm",
+        "Kind": "Video",
+        "Ext": "mp4",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://v23-3.kwaicdn.com/upic/2026/10/22/21/BMjAyNjEwMjIyMTMxNTZfMjAzMTk5MTYzMl8yMTMwODgzNzExNTFfMF8z_b_B74e4fe18a4e4b33091f354b0781b6e92.mp4?pkey=AAWzHDROPu03xWyrKsvPXnVc6mehuLiq6dG1RJBYi59Ze1wMDQdWSjI-apn0gAYuLNymUhL8AHD1naC0gqdL1cedTKCcg_LLtgNchdIvUC3XPOpFkLF5lKdinfJvjk9fBp4&tag=1-1796394498-unknown-0-rkdw8syail-c847dea3f101eab7&clientCacheKey=3xhdq6mdb6gs3vk_b.mp4&di=b7378df7&bp=14944&kwai-not-alloc=1&tt=b&ss=vpm",
+        "Kind": "Video",
+        "Ext": "mp4",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://p23.a.yximgs.com/upic/2026/11/14/15/BMjAyNjExMTQxNTI1MTlfMzk0MTEzNjcwMF8yMTU2ODI4Nzk0NjFfMl8z_Be2809cca6627797eee2a2fb0353f0be0.jpg?tag=1-1796394498-unknown-0-iyvxrett0v-d4747dd0ddb1c1a5&clientCacheKey=3xrza3k2fxvdpk2.jpg&di=b7378df7&bp=14944",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://p2.a.yximgs.com/upic/2026/10/22/21/BMjAyNjEwMjIyMTMxNTZfMjAzMTk5MTYzMl8yMTMwODgzNzExNTFfMF8z_B168254ba798220ea8d39106e9de57a53.jpg?tag=1-1796394498-unknown-0-o8w7q8vlpd-6907cedcaf0388a2&clientCacheKey=3xhdq6mdb6gs3vk.jpg&di=b7378df7&bp=14944",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://p66.a.kwimgs.com/uhead/AB/2026/07/29/14/BMjAyNjA3MjkxNDI1NDdfMzk0MTEzNjcwMF8yX2hkMzYzXzc4OA==_s.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      }
+    ],
+    "StaticMs": 813,
+    "DynamicMs": 3823,
+    "Error": null,
+    "Title": "快手"
+  },
+  {
+    "InputUrl": "https://v.163.com/",
+    "FinalUrl": "https://v.163.com/",
+    "Status": "OK",
+    "Reason": null,
+    "Candidates": [
+      {
+        "Url": "https://static.ws.126.net/f2e/include/common_nav/images/topapp.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://static.ws.126.net/163/f2e/video/liveindex2022/img/loading.de125ec.gif",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://static.ws.126.net/163/f2e/commonnav2019/images/nav_sprite_v42.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      }
+    ],
+    "StaticMs": 239,
+    "DynamicMs": 3886,
+    "Error": null,
+    "Title": "网易视频"
+  },
+  {
+    "InputUrl": "https://www.pornhub.com/",
+    "FinalUrl": "",
+    "Status": "FAILED",
+    "Reason": "未发现媒体资源",
+    "Candidates": [],
+    "StaticMs": 1402,
+    "DynamicMs": 4407,
+    "Error": null
+  }
+]

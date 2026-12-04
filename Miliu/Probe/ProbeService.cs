@@ -129,6 +129,9 @@ public sealed class ProbeService
             }
         }
 
+        // ── 分片收口与同族聚合（对齐 Mac 版 segment-filter 语义）──
+        merged = AggregateFamilies(merged);
+
         merged = merged
             .OrderByDescending(c => c.Tiers.Count)
             .ThenByDescending(c => c.Kind == "Manifest" ? 2 : c.Kind == "Video" ? 1 : 0)
@@ -221,4 +224,83 @@ public sealed class ProbeService
         >= 450 => "480p",
         _ => "360p",
     };
+
+    // ---- 分片收口 / 同族聚合 / 链接签名新鲜度（移植 Mac 版 segment-filter 与第 41 轮 RDLinkExpiryEpoch）----
+
+    /// 链接过期时刻：只认 expires/expire/expiry/exp 四键，以及 token/secure/signature/sig
+    /// 逗号后的纯十进制尾缀（9–12 位、>1e9）；解析不出一律 0（Unknown），绝不猜。
+    public static long LinkExpiryEpoch(string url)
+    {
+        var m = Regex.Match(url, @"[?&](?:expires|expire|expiry|exp)=(\d{9,12})\b", RegexOptions.IgnoreCase);
+        if (m.Success && long.TryParse(m.Groups[1].Value, out var e1) && e1 > 1_000_000_000) return e1;
+        m = Regex.Match(url, @"[?&](?:token|secure|signature|sig)=[^&=]+,(\d{9,12})\b", RegexOptions.IgnoreCase);
+        if (m.Success && long.TryParse(m.Groups[1].Value, out var e2) && e2 > 1_000_000_000) return e2;
+        return 0;
+    }
+
+    private static long RangeEnd(string url)
+    {
+        var m = Regex.Match(url, @"[?&](?:end|bre)=(\d{1,15})\b", RegexOptions.IgnoreCase);
+        return m.Success && long.TryParse(m.Groups[1].Value, out var v) ? v : 0;
+    }
+
+    /// 直链文件名里的画质段（-720p. / -1080p. 等）→ 六档之一。
+    public static string? TierFromUrl(string url)
+    {
+        var m = Regex.Match(url, @"-(\d{3,4})p\.(?:mp4|m4v|mov|webm|ts|m3u8)", RegexOptions.IgnoreCase);
+        return m.Success ? TierOf(int.Parse(m.Groups[1].Value)) : null;
+    }
+
+    private static readonly string[] IdentityStripKeys =
+        { "secure", "token", "signature", "sig", "expires", "expire", "expiry", "exp",
+          "index", "start", "end", "brs", "bre" };
+
+    /// 资源身份键：去掉签名/会话/分片范围参数后的 URL（同一视频的多分片/多签名归为一族）。
+    public static string IdentityKey(string url)
+    {
+        try
+        {
+            var u = new Uri(url);
+            var kept = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var qs = u.Query.StartsWith('?') ? u.Query[1..] : "";
+            foreach (var kv in qs.Split('&', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var eq = kv.IndexOf('=');
+                var k = eq >= 0 ? kv[..eq] : kv;
+                if (Array.IndexOf(IdentityStripKeys, k.ToLowerInvariant()) >= 0) continue;
+                kept[k] = eq >= 0 ? kv[(eq + 1)..] : "";
+            }
+            var rebuilt = string.Join("&", kept.Select(p => $"{p.Key}={p.Value}"));
+            return $"{u.Scheme}://{u.Host}{u.AbsolutePath}" + (rebuilt.Length > 0 ? "?" + rebuilt : "");
+        }
+        catch { return url; }
+    }
+
+    private static List<MediaCandidate> AggregateFamilies(List<MediaCandidate> list)
+    {
+        var outList = new List<MediaCandidate>();
+        foreach (var g in list.GroupBy(c => IdentityKey(c.Url)))
+        {
+            var items = g.ToList();
+            if (items.Count == 1)
+            {
+                var solo = items[0];
+                var t = TierFromUrl(solo.Url);
+                if (t != null && solo.Tiers.Count == 0) solo.Tiers.Add(t);
+                outList.Add(solo);
+                continue;
+            }
+            // 代表选取：新鲜签名优先（RDLinkExpiryEpoch 大者），其次分片范围终点大者
+            var best = items
+                .OrderByDescending(c => LinkExpiryEpoch(c.Url))
+                .ThenByDescending(c => RangeEnd(c.Url))
+                .First();
+            var t2 = TierFromUrl(best.Url);
+            if (t2 != null && best.Tiers.Count == 0) best.Tiers.Add(t2);
+            var freshCount = items.Count(c => LinkExpiryEpoch(c.Url) > 0);
+            best.Source = items[0].Source + $"(族{items.Count}" + (freshCount > 0 ? $"·新签{freshCount}" : "") + ")";
+            outList.Add(best);
+        }
+        return outList;
+    }
 }
