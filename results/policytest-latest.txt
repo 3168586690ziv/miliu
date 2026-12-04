@@ -1,0 +1,76 @@
+﻿TEST_RESULT stage=ip-v4-loopback status=PASS reason=127.0.0.1 �� Loopback
+TEST_RESULT stage=ip-v4-loopback-end status=PASS reason=127.255.255.254 �� Loopback
+TEST_RESULT stage=ip-v4-zero status=PASS reason=0.0.0.0 �� Reserved
+TEST_RESULT stage=ip-v4-10 status=PASS reason=10.0.0.5 �� Private
+TEST_RESULT stage=ip-v4-172-16 status=PASS reason=172.16.0.1 �� Private
+TEST_RESULT stage=ip-v4-172-31 status=PASS reason=172.31.255.255 �� Private
+TEST_RESULT stage=ip-v4-172-32-public status=PASS reason=172.32.0.1 �� Public
+TEST_RESULT stage=ip-v4-192-168 status=PASS reason=192.168.1.1 �� Private
+TEST_RESULT stage=ip-v4-metadata status=PASS reason=169.254.169.254 �� LinkLocal
+TEST_RESULT stage=ip-v4-cgnat status=PASS reason=100.64.0.1 �� Private
+TEST_RESULT stage=ip-v4-multicast status=PASS reason=224.0.0.1 �� Reserved
+TEST_RESULT stage=ip-v4-reserved status=PASS reason=240.0.0.1 �� Reserved
+TEST_RESULT stage=ip-v4-broadcast status=PASS reason=255.255.255.255 �� Reserved
+TEST_RESULT stage=ip-v4-192-0-0 status=PASS reason=192.0.0.1 �� Reserved
+TEST_RESULT stage=ip-v4-doc-192-0-2 status=PASS reason=192.0.2.9 �� Reserved
+TEST_RESULT stage=ip-v4-bench-198-18 status=PASS reason=198.18.0.6 �� Reserved
+TEST_RESULT stage=ip-v4-bench-198-19 status=PASS reason=198.19.255.255 �� Reserved
+TEST_RESULT stage=ip-v4-198-20-public status=PASS reason=198.20.0.1 �� Public
+TEST_RESULT stage=ip-v4-doc-203 status=PASS reason=203.0.113.7 �� Reserved
+TEST_RESULT stage=ip-v4-public status=PASS reason=8.8.8.8 �� Public
+TEST_RESULT stage=ip-malformed-short status=PASS reason=1.2.3 �� Reserved
+TEST_RESULT stage=ip-malformed-octet status=PASS reason=1.2.3.256 �� Reserved
+TEST_RESULT stage=ip-v6-unspecified status=PASS reason=:: �� Reserved
+TEST_RESULT stage=ip-v6-loopback status=PASS reason=::1 �� Loopback
+TEST_RESULT stage=ip-v6-linklocal status=PASS reason=fe80::1 �� LinkLocal
+TEST_RESULT stage=ip-v6-sitelocal status=PASS reason=fec0::1 �� Reserved
+TEST_RESULT stage=ip-v6-ula status=PASS reason=fc00::1 �� Private
+TEST_RESULT stage=ip-v6-ula-fd status=PASS reason=fd12::1 �� Private
+TEST_RESULT stage=ip-v6-multicast status=PASS reason=ff02::1 �� Reserved
+TEST_RESULT stage=ip-v6-doc status=PASS reason=2001:db8::1 �� Reserved
+TEST_RESULT stage=ip-v6-6to4 status=PASS reason=2002::1 �� Reserved
+TEST_RESULT stage=ip-v6-teredo status=PASS reason=2001:0000::1 �� Reserved
+TEST_RESULT stage=ip-v6-mapped-loopback status=PASS reason=::ffff:127.0.0.1 �� Loopback
+TEST_RESULT stage=ip-v6-mapped-public status=PASS reason=::ffff:8.8.8.8 �� Public
+TEST_RESULT stage=url-https-allow status=PASS reason=verdict=Allowed
+TEST_RESULT stage=url-public-ip-allow status=PASS reason=verdict=Allowed
+TEST_RESULT stage=url-file-blocked status=PASS reason=verdict=BlockedScheme
+TEST_RESULT stage=url-ftp-blocked status=PASS reason=verdict=BlockedCustomScheme
+TEST_RESULT stage=url-js-blocked status=PASS reason=verdict=BlockedCustomScheme
+TEST_RESULT stage=url-empty-userinfo status=PASS reason=verdict=BlockedReserved
+TEST_RESULT stage=url-credentials status=PASS reason=verdict=BlockedReserved
+TEST_RESULT stage=url-localhost status=PASS reason=verdict=BlockedLoopback
+TEST_RESULT stage=url-localhost-sub status=PASS reason=verdict=BlockedLoopback
+TEST_RESULT stage=url-ip-loopback status=PASS reason=verdict=BlockedLoopback
+TEST_RESULT stage=url-ip-private status=PASS reason=verdict=BlockedPrivate
+TEST_RESULT stage=url-ip-metadata status=PASS reason=verdict=BlockedLinkLocal
+TEST_RESULT stage=url-ip6-loopback status=PASS reason=verdict=BlockedLoopback
+TEST_RESULT stage=url-ip-zero status=PASS reason=verdict=BlockedReserved
+TEST_RESULT stage=url-garbage status=PASS reason=verdict=BlockedCustomScheme
+TEST_RESULT stage=url-empty status=PASS reason=verdict=BlockedReserved
+TEST_RESULT stage=url-fakeip-no-proxy status=PASS reason=verdict=BlockedReserved
+TEST_RESULT stage=url-fakeip-proxy-on status=PASS reason=��������ʱ����
+TEST_RESULT stage=url-fakeip-boundary status=PASS reason=198.17 ������ʶ��շ��У��� Mac proxy-fakeip.sh һ�£�
+TEST_RESULT stage=url-fakeip-boundary2 status=PASS reason=198.20 ������ʶ��շ���
+[Warn/probe] �ض��򱻰�ȫ������ֹ ԭ��=HTTPS ������ HTTP host=example.com
+TEST_RESULT stage=redirect-downgrade status=PASS reason=HTTPS��HTTP �ܾ�
+TEST_RESULT stage=redirect-upgrade status=PASS reason=HTTP��HTTPS ����
+[Warn/probe] �ض��򱻰�ȫ������ֹ verdict=BlockedLoopback host=127.0.0.1 ԭ��=��ַ����ȫ������ֹ�����ػػ���ַ����̽��
+TEST_RESULT stage=redirect-loopback status=PASS reason=�ض��򵽻ػ��ܾ�
+TEST_RESULT stage=redirect-other-host status=PASS reason=�������ض��򱾽׶η��У�IP У���ڽ�����
+TEST_RESULT stage=t60-fresh status=PASS reason=δ���� = Fresh
+TEST_RESULT stage=t60-expired status=PASS reason=��ȥ�� = Expired
+TEST_RESULT stage=t60-expires status=PASS reason=expires ��
+TEST_RESULT stage=t60-token status=PASS reason=token ������β׺
+TEST_RESULT stage=t60-nondecimal status=PASS reason=��ʮ���� = Unknown
+TEST_RESULT stage=t60-short status=PASS reason=�������� = Unknown
+TEST_RESULT stage=t60-1e9 status=PASS reason=��ѧ���� = Unknown
+TEST_RESULT stage=t60-none status=PASS reason=�޹���ʱ�� = Unknown��������
+TEST_RESULT stage=family-segments status=PASS reason=ͬ·����ͬ��Ƭ/ǩ�� �� ͬ��
+TEST_RESULT stage=family-distinct status=PASS reason=��ͬ·����ͬ��
+TEST_RESULT stage=tier-from-url status=PASS reason=�ļ�������ʶ��
+TEST_RESULT stage=tier-map status=PASS reason=����ӳ��߽�
+TEST_RESULT stage=manifest-none status=PASS reason=METHOD=NONE ���� DRM/����
+TEST_RESULT stage=manifest-aes128 status=PASS reason=AES-128 ��Ǽ���
+TEST_RESULT stage=manifest-fairplay status=PASS reason=SAMPLE-AES/FairPlay ��� DRM
+[Info/policytest] 73/73 ͨ��
