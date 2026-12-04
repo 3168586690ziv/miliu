@@ -31,6 +31,7 @@ public static class PreviewService
             var tmp = Path.Combine(@"D:\Projects\miliu-windows\build\tmp", "miliu-preview-" + Guid.NewGuid().ToString("N")[..8] + ".mp4");
             Directory.CreateDirectory(Path.GetDirectoryName(tmp)!);
             var args = $"-y -allowed_extensions ALL -protocol_whitelist file,http,https,tcp,tls,crypto " +
+                       "-user_agent \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36\" " +
                        (referer != null ? $"-headers \"Referer: {referer}\" " : "") +
                        $"-i \"{c.Url}\" -t 10 -c copy -movflags +faststart \"{tmp}\"";
             var (exit, err) = await RunFfmpeg(ffmpeg, args, ct);
@@ -49,7 +50,7 @@ public static class PreviewService
         return new PreviewPlan(false, "unknown", null, "该资源类型不支持预览", false, false);
     }
 
-    private static async Task<(int exit, string stderr)> RunFfmpeg(string ffmpeg, string args, CancellationToken ct)
+    private static async Task<(int exit, string stderr)> RunFfmpeg(string ffmpeg, string args, CancellationToken ct, TimeSpan? timeout = null)
     {
         var psi = new ProcessStartInfo
         {
@@ -58,7 +59,14 @@ public static class PreviewService
         };
         using var p = Process.Start(psi)!;
         var errTask = p.StandardError.ReadToEndAsync();
-        try { await p.WaitForExitAsync(ct); } catch (OperationCanceledException) { try { p.Kill(); } catch { } throw; }
+        var timeoutTask = Task.Delay(timeout ?? TimeSpan.FromMinutes(3), CancellationToken.None);
+        var done = await Task.WhenAny(p.WaitForExitAsync(ct), timeoutTask);
+        if (done == timeoutTask)
+        {
+            RdLog.Warn("preview", $"ffmpeg 超时强杀（{(timeout ?? TimeSpan.FromMinutes(3)).TotalSeconds}s）");
+            try { p.Kill(true); } catch { }
+            return (-999, "ffmpeg 超时");
+        }
         return (p.ExitCode, await errTask);
     }
 
@@ -78,10 +86,11 @@ public static class PreviewService
         var input = c.Ext == "m3u8"
             ? c.Url
             : c.Url;
-        var args = $"-y -ss 3 -allowed_extensions ALL -protocol_whitelist file,http,https,tcp,tls,crypto " +
+        var args = $"-y -ss 3 -protocol_whitelist file,http,https,tcp,tls,crypto " +
+                   "-user_agent \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36\" " +
                    (referer != null ? $"-headers \"Referer: {referer}\" " : "") +
                    $"-i \"{input}\" -frames:v 1 -vf scale=320:-2 -update 1 \"{thumb}\"";
-        var (exit, err) = await RunFfmpeg(ffmpeg, args, ct);
+        var (exit, err) = await RunFfmpeg(ffmpeg, args, ct, TimeSpan.FromSeconds(30));
         if (exit == 0 && File.Exists(thumb) && new FileInfo(thumb).Length > 500)
         {
             RdLog.Info("thumb", $"缩略图生成 {new FileInfo(thumb).Length}B :: {c.Url}");
