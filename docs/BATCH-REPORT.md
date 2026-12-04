@@ -14,7 +14,8 @@
 
 - OS：Windows 10.0.19045 x64；.NET SDK/Runtime 10.0.404（D:\Tools\dotnet）。
 - WebView2：1.0.4370.26，离屏动态腿，全程静音；4 个独立 profile 目录（wv2-w1..w4）并发隔离。
-- 程序版本：v4446.（构建期 count-code-lines.ps1 生成，fixRound=48 续计，未重置）。
+- 程序版本：v4902.48（构建期 count-code-lines.ps1 生成，fixRound=48 续计，未重置）。
+- **版本号口径修正登记（2026-12-05）**：count-code-lines.ps1 此前存在两个缺陷——① PROJECT_VERSION.json 无 BOM，PS 5.1 按 GBK 误读导致 ConvertFrom-Json 失败、fixRound 为空（版本号曾写成残缺的 "v4446."）；② 计数用 Measure-Object -Line（不数空行）且 GBK 误读会吞行边界，偏离脚本声明的「物理行数（含空行注释）」与 Mac 版 count-code-lines.py 的字节级语义。本轮修复为字节级物理行数 + 显式 UTF-8 读 fixRound + 解析失败即终止构建。历史版本号（v3922.48 / v4709.48）系缺陷状态下生成，跨口径不可比，特此登记。
 - 网络：进程级代理 MILIU_PROXY=http://127.0.0.1:7897，经 HttpClient（代理参数）/curl 回退栈（-x）/WebView2（--proxy-server）三层注入；**未修改系统代理设置**。已实测直连 google/facebook/wikipedia 不通、经该代理可达，故采用进程级代理。
 - 榜单：Tranco daily top-1m（2026-12-05 下载，build/sitelist/top-1m.csv，100 万行），取前 3000 个唯一主域名分 4 片（各 750）。
 - 关键程序支撑：ProbeResult 增加 StaticOk/DynamicOk 分类字段；DynamicProbe profile 可配置；probebatch CLI（读清单/断点续跑/增量 JSONL/https→http 回退）；断点续跑路径已实测验证（预置 2 条记录 + 3 域名清单 → 正确跳过已完成项）。
