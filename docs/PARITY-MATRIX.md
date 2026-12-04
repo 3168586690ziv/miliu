@@ -17,7 +17,7 @@
 | download-e2e.sh | 受控下载行级 | 真实下载实证（直链 89.3MB / 多连接 96s / HLS 162MB+402MB / AES 解密） | 🟡 | 结果文件+日志；夹具化 E2E 待建 |
 | real-site.sh | 真网址现场复现 | 10 URL × 3 轮实测报告 | ✅ | results/probe-*.json+md |
 | tls-trust.sh（37 项纯逻辑） | 证书吊销窄容错 | TlsTrust.ClassifyChain 纯函数（10 项断言）+ Validate 回调接入静态腿/下载链 | 🟡 | 判据全 PASS（吊销不可得唯一容错分支）；真站吊销端到端待遇 |
-| tls-trust-real-site.sh | 真实吊销站 | ⬜ | ⬜ | — |
+| tls-trust-real-site.sh | 真实吊销站 | `Miliu probe revoked.badssl.com` 实测 | ❌ | **已吊销证书被放行**（静态腿 200 backend=http）；expired 正确拒绝；同机 curl/Schannel 正确拒绝。根因：HttpClientHandler 未开 CheckCertificateRevocationList + Validate 在 errors==None 时早退 → 待修 |
 | curl-privacy.sh / mutations | curl 认证边界 | curl 回退栈实现含敏感头边界；等价断言 ⬜ | ⬜ | — |
 | curl-proxy.sh | 系统代理参数组装 | 二段回退（代理→直连）实测 | 🟡 | mux.dev 案例 ✓ |
 | adaptive-transport.sh | 指纹拦截回退栈 | 同上 | 🟡 | — |
@@ -30,7 +30,7 @@
 | phase-one.sh / failure-precision / preview-lifecycle | WAL 尾部恢复等 | waltest tail 用例 | 🟡 | — |
 | cookie-import.sh / cdp-cookie-import.sh | 登录态导入 | CdpClient（WebSocket）+ cookieexport/cookieimport CLI 双向实测（导出 24 条→注入 24/24→document.cookie 命中） | 🟡 | 双向 ✓；注意：Windows 版 Chrome 127+ App-Bound Encryption 使「直解浏览器 cookie 库」路径受限，采用 CDP 通道（与 Mac cdp-cookie-import 同语义）；直解差异如实登记 |
 | thumbnail.sh | 缩略图 | PreviewService.GenerateThumbnailAsync（ffmpeg 抽帧） | 🟡 | 代码就绪；UI 已挂 |
-| ui-experience.sh / unified-presentation.sh / download-page / download-list-ui / settings 探针 | UI 几何回归 | WPF UI + UIAutomation 冒烟 | 🟡 | 冒烟 ✓；几何套件待建 |
+| ui-experience.sh / unified-presentation.sh / download-page / download-list-ui / settings 探针 | UI 几何回归 | `Miliu.exe uigeomtest`（UIAutomation 驱动真实主窗口，零人工点击，64 项） | ✅ | 64/64 PASS：最小窗口 760×438 钳制 / 三页切换 / 版本控件小字浅灰不可交互 / 详情标题不截断不重叠 / 设置页几何；与 Mac 两处差异已登记 |
 | verify.sh | 已移除功能回归防护 | ⬜（Windows 版无该历史包袱） | ✅(N/A) | — |
 | bug16.sh / fix-chain.sh / audit.sh / repair.sh / suite-runner.sh 等 | Mac 历史回归 | ⬜（Mac 特定历史，Windows 不适用） | ✅(N/A) | — |
 | WebSocket 扫描（real-websocket-scan） | ws 帧媒体 URL | DynamicProbe CDP webSocketFrameReceived | 🟡 | live.bilibili 实测无崩溃；正例断言待补 |
@@ -38,8 +38,9 @@
 
 ## 当前量化
 
-- 等价断言已通过：**110 项**（policytest 87 + waltest 10 + aestest 9 + integtest 4）全绿，
+- 等价断言已通过：**192 项**（policytest 97 + waltest 16 + aestest 9 + integtest 6 + uigeomtest 64）全绿，
   **边界类 0 失败**。
-- 真实站点功能实证：三轮 10 URL（9/10 OK 稳定）、8 个真实下载产物
-  （直链单连接×2 / 直链多连接×1 / HLS 合流×3 / AES 解密×1 / 缩略图 JPEG×1）。
-- 状态结论：**M5 进行中，无任何边界类失败；误差预算尚未被消耗。**
+- 真实站点功能实证：三轮 10 URL（9/10 OK 稳定）；`downloads/` 现存 5 个真实产物
+  （直链 89.3MB×2 / HLS 合流 162MB×1 + 402MB×2）。
+- 状态结论：**边界类无失败、误差预算未消耗；但真站 TLS 吊销端到端未通过（功能缺陷，已定位根因，待修）。**
+  完整差异与缺口清单见 `docs/CONSISTENCY-REPORT.md`。
