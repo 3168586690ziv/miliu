@@ -133,12 +133,15 @@ public static class Downloader
         {
             var d = UrlPolicy.EvaluateTextUrl(current.AbsoluteUri);
             if (!d.Allowed) return new DownloadOutcome(false, 0, partPath, d.UserMessage);
+            var existing = File.Exists(partPath) ? new FileInfo(partPath).Length : 0;
             HttpResponseMessage resp;
             try
             {
                 using var req = new HttpRequestMessage(HttpMethod.Get, current);
                 if (!string.IsNullOrEmpty(referer))
                     req.Headers.TryAddWithoutValidation("Referer", referer);
+                if (existing > 0)
+                    req.Headers.TryAddWithoutValidation("Range", $"bytes={existing}-");   // 断点续传
                 resp = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
             }
             catch (Exception ex)
@@ -159,13 +162,17 @@ public static class Downloader
                     current = target;
                     continue;
                 }
-                if (!resp.IsSuccessStatusCode)
+                if (!resp.IsSuccessStatusCode && (int)resp.StatusCode != 206)
                     return new DownloadOutcome(false, 0, partPath, $"HTTP {(int)resp.StatusCode} {resp.StatusCode}");
+                var resumed = (int)resp.StatusCode == 206 && existing > 0;
+                if ((int)resp.StatusCode == 200 && existing > 0)
+                    resumed = false;   // 服务器不支持续传：从头重来
+                if (!resumed) existing = 0;
 
                 long? expected = resp.Content.Headers.ContentLength;
                 long written = 0;
                 await using (var src = await resp.Content.ReadAsStreamAsync(ct))
-                await using (var dst = new FileStream(partPath, FileMode.Create, FileAccess.Write, FileShare.None, 64 * 1024, useAsync: true))
+                await using (var dst = new FileStream(partPath, resumed ? FileMode.Append : FileMode.Create, FileAccess.Write, FileShare.None, 64 * 1024, useAsync: true))
                 {
                     var buf = new byte[256 * 1024];
                     int n;
@@ -175,14 +182,15 @@ public static class Downloader
                         written += n;
                     }
                 }
-                // 完整性校验：Content-Length 已知时必须一致（Mac 版 download-integrity 语义）
-                if (expected.HasValue && expected.Value != written)
+                var total = existing + written;
+                // 完整性校验：Content-Length 已知时必须一致（206 的长度是剩余部分）
+                if (expected.HasValue && expected.Value != (resumed ? written : total))
                 {
-                    RdLog.Warn("download", $"完整性校验失败 期望 {expected.Value} 实际 {written}");
-                    return new DownloadOutcome(false, written, partPath, $"完整性校验失败：期望 {expected.Value} 字节，实际 {written}");
+                    RdLog.Warn("download", $"完整性校验失败 期望 {expected.Value} 实际 {(resumed ? written : total)}");
+                    return new DownloadOutcome(false, total, partPath, $"完整性校验失败：期望 {expected.Value} 字节，实际 {(resumed ? written : total)}");
                 }
-                RdLog.Info("download", $"下载完成 backend=http bytes={written} -> {partPath}");
-                return new DownloadOutcome(true, written, partPath, null, "http");
+                RdLog.Info("download", $"下载完成 backend=http bytes={total}{(resumed ? " (续传)" : "")} -> {partPath}");
+                return new DownloadOutcome(true, total, partPath, null, "http");
             }
         }
         return new DownloadOutcome(false, 0, partPath, "重定向超过 8 跳");
