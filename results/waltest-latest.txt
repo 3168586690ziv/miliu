@@ -1,0 +1,11 @@
+﻿TEST_RESULT stage=wal-roundtrip status=PASS reason=��¼ 4 ������ 0
+TEST_RESULT stage=wal-replay status=PASS reason=�ط�˳��/����/����̬
+TEST_RESULT stage=wal-terminal status=PASS reason=��̬����ռλ
+TEST_RESULT stage=wal-throttle status=PASS reason=5% ����������0��5��10 ����һ�Σ�
+TEST_RESULT stage=wal-tail status=PASS reason=˺��β�б��ձ�/�ضϣ���ǰ��¼����
+TEST_RESULT stage=wal-compact-rule-lines status=PASS reason=>200 ����ѹ��
+TEST_RESULT stage=wal-compact-rule-terminal status=PASS reason=41 �� / 5 �� > 4*5+20 ��ѹ��
+TEST_RESULT stage=wal-compact-rule-no status=PASS reason=40 �� / 5 �� = �߽粻ѹ������ Mac ��һ�£�
+TEST_RESULT stage=wal-compact-rule-no2 status=PASS reason=40 �� / 8 �ѹ��
+TEST_RESULT stage=wal-compact-atomic status=PASS reason=ȫ��̬ѹ����Ϊ����־
+[Info/waltest] ALL WAL CHECKS PASSED

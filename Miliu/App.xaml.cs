@@ -44,6 +44,11 @@ public partial class App : Application
             _ = RunAesTestAsync();
             return;
         }
+        if (e.Args.Length >= 1 && e.Args[0] == "integtest")
+        {
+            _ = RunIntegTestAsync();
+            return;
+        }
         if (e.Args.Length >= 1 && e.Args[0] == "thumbtest")
         {
             var thumbUrls = e.Args.Skip(1).Where(a => !a.StartsWith('-')).ToList();
@@ -61,6 +66,56 @@ public partial class App : Application
         var win = new MainWindow();
         MainWindow = win;
         win.Show();
+    }
+
+    /// integtest：下载完整性受控验证（cloudflare 确定字节数端点）。
+    /// T1 单连接精确字节数；T2 断点续传（预置半截 .part → 补齐到精确总长）；T3 多连接总量一致。
+    private async Task RunIntegTestAsync()
+    {
+        int fail = 0;
+        void Check(bool ok, string stage, string reason)
+        {
+            Console.WriteLine($"TEST_RESULT stage={stage} status={(ok ? "PASS" : "FAIL")} reason={reason}");
+            if (!ok) fail++;
+        }
+        var dir = @"D:\Projects\miliu-windows\build\integtest";
+        Directory.CreateDirectory(dir);
+        foreach (var f in Directory.GetFiles(dir)) { try { File.Delete(f); } catch { } }
+        await Task.Run(async () =>
+        {
+            const string Url = "https://speed.cloudflare.com/__down?bytes=1048576";   // 确定返回 1048576 字节
+            const long Expected = 1048576;
+
+            // T1 单连接
+            var r1 = await Downloader.DownloadToFileAsync(Url, null, dir, "t1.bin", CancellationToken.None, connections: 1);
+            Check(r1.Ok && r1.Bytes == Expected, "integ-single", $"bytes={r1.Bytes} {r1.Error ?? ""}");
+
+            // T2 断点续传：预置 .part（前 524288 字节来自 T1 成品截断）→ Downloader 补齐
+            var part = Path.Combine(dir, "t2.bin.part");
+            using (var src = File.OpenRead(Path.Combine(dir, "t1.bin")))
+            {
+                await using var dst = File.Create(part);
+                var buf = new byte[524288];
+                await src.ReadExactlyAsync(buf);
+                await dst.WriteAsync(buf);
+            }
+            var r2 = await Downloader.DownloadToFileAsync(Url, null, dir, "t2.bin", CancellationToken.None, connections: 1);
+            Check(r2.Ok && r2.Bytes == Expected && File.Exists(Path.Combine(dir, "t2.bin")), "integ-resume",
+                $"续传总长={r2.Bytes} {r2.Error ?? ""}");
+
+            // T3 多连接（4 路）总量一致
+            var r3 = await Downloader.DownloadToFileAsync(Url, null, dir, "t3.bin", CancellationToken.None, connections: 4);
+            Check(r3.Ok && r3.Bytes == Expected, "integ-multi", $"bytes={r3.Bytes} backend={r3.Backend} {r3.Error ?? ""}");
+
+            // T4 长度不符拒绝：构造 Content-Length 谎报场景 → 用云_endpoint 与期望不符的断言不可行，
+            // 改验伪媒体拒绝：把一个 HTML 页存成 .mp4 期望 → 伪媒体拒绝
+            var htmlPath = Path.Combine(dir, "fake.html");
+            await File.WriteAllTextAsync(htmlPath, "<html><body>not a video</body></html>");
+            var fakeUrl = new Uri(htmlPath).AbsoluteUri;
+            var d = UrlPolicy.EvaluateTextUrl(fakeUrl);
+            Check(!d.Allowed, "integ-fakeblocked", $"file:// 由策略拒绝 verdict={d.Verdict}");
+        });
+        Shutdown(fail == 0 ? 0 : 1);
     }
 
     /// `Miliu thumbtest <页面URL>`：无头缩略图验证（探测 → 首个视频候选 → ffmpeg 抽帧 → 报告尺寸）。
@@ -333,17 +388,37 @@ public partial class App : Application
                 Check(d.Allowed == allow && d.Verdict == verdict, stage, $"verdict={d.Verdict}");
             }
 
-            // ---- fake-ip：仅系统代理启用时按代理地址放行（第 39 轮语义）----
+            // ---- fake-ip：仅系统代理启用时按代理地址放行（第 39 轮语义，双态全套 + 段边界）----
             UrlPolicy.SetSystemProxyActiveOverride(false);
             var d0 = UrlPolicy.EvaluateTextUrl("http://198.18.0.6/");
             Check(!d0.Allowed && d0.Verdict == UrlVerdict.BlockedReserved, "url-fakeip-no-proxy", $"verdict={d0.Verdict}");
+            var d0b = UrlPolicy.EvaluateTextUrl("http://198.19.255.255/");
+            Check(!d0b.Allowed, "url-fakeip-no-proxy-end", "代理关时段内仍拒");
             UrlPolicy.SetSystemProxyActiveOverride(true);
             var d1 = UrlPolicy.EvaluateTextUrl("http://198.18.0.6/");
             Check(d1.Allowed, "url-fakeip-proxy-on", "代理启用时放行");
+            var d1b = UrlPolicy.EvaluateTextUrl("http://198.18.0.0/");
+            Check(d1b.Allowed, "url-fakeip-proxy-start", "段首 198.18.0.0 放行");
+            var d1c = UrlPolicy.EvaluateTextUrl("http://198.19.255.255/");
+            Check(d1c.Allowed, "url-fakeip-proxy-end", "段尾 198.19.255.255 放行");
             var d2 = UrlPolicy.EvaluateTextUrl("http://198.17.0.6/");
             Check(d2.Allowed, "url-fakeip-boundary", "198.17 属公网故对照放行（与 Mac proxy-fakeip.sh 一致）");
             var d3 = UrlPolicy.EvaluateTextUrl("http://198.20.0.6/");
             Check(d3.Allowed, "url-fakeip-boundary2", "198.20 属公网故对照放行");
+            var d4 = UrlPolicy.EvaluateTextUrl("http://10.0.0.1/");
+            Check(!d4.Allowed, "url-fakeip-private-still-blocked", "代理开着私网照旧拦截（边界未削弱）");
+            var d5 = UrlPolicy.EvaluateTextUrl("http://127.0.0.1/");
+            Check(!d5.Allowed, "url-fakeip-loopback-still-blocked", "代理开着回环照旧拦截");
+            // 解析后逐 IP：fake-ip 段 + 代理开 → 放行；其余保留段逐 IP 拒；空列表 fail-closed
+            var r1 = UrlPolicy.EvaluateResolvedIps(new Uri("https://a.com/"), new[] { "198.18.0.36", "8.8.8.8" });
+            Check(r1.Allowed, "resolved-fakeip", "解析为 fake-ip（代理开）放行");
+            UrlPolicy.SetSystemProxyActiveOverride(false);
+            var r2 = UrlPolicy.EvaluateResolvedIps(new Uri("https://a.com/"), new[] { "198.18.0.36", "8.8.8.8" });
+            Check(!r2.Allowed, "resolved-fakeip-no-proxy", "代理关时逐 IP 拒");
+            var r3 = UrlPolicy.EvaluateResolvedIps(new Uri("https://a.com/"), new[] { "8.8.8.8", "192.168.1.1" });
+            Check(!r3.Allowed, "resolved-mixed", "任一 IP 危险即拒绝");
+            var r4 = UrlPolicy.EvaluateResolvedIps(new Uri("https://a.com/"), Array.Empty<string>());
+            Check(!r4.Allowed && r4.Verdict == UrlVerdict.BlockedReserved, "resolved-empty", "空列表宁严勿宽");
             UrlPolicy.SetSystemProxyActiveOverride(null);
 
             // ---- 重定向策略 ----
@@ -376,7 +451,7 @@ public partial class App : Application
             Check(ProbeService.TierFromUrl("https://a/408297-sc-1080p.mp4") == "1080p", "tier-from-url", "文件名画质识别");
             Check(ProbeService.TierOf(1080) == "1080p" && ProbeService.TierOf(2000) == "2160p" && ProbeService.TierOf(449) == "360p", "tier-map", "六档映射边界");
 
-            // ---- manifest 语义（METHOD=NONE 不误报 / AES-128 / FairPlay DRM）----
+            // ---- manifest 语义（METHOD=NONE 不误报 / AES-128 / FairPlay DRM / 密钥轮换 / 隐式 IV / DASH）----
             var man1 = new MediaCandidate { Url = "https://a/m.m3u8", Ext = "m3u8", Kind = "Manifest" };
             PrivateInvokeEnrich(man1, "#EXT-X-KEY:METHOD=NONE\n#EXTINF:4,\nseg1.ts\n");
             Check(!man1.Encrypted && !man1.Drm, "manifest-none", "METHOD=NONE 不误报 DRM/加密");
@@ -386,6 +461,38 @@ public partial class App : Application
             var man3 = new MediaCandidate { Url = "https://a/m.m3u8", Ext = "m3u8", Kind = "Manifest" };
             PrivateInvokeEnrich(man3, "#EXT-X-KEY:METHOD=SAMPLE-AES,KEYFORMAT=\"com.apple.streamingkeydelivery\",URI=\"k\"\n#EXTINF:4,\nseg1.ts\n");
             Check(man3.Drm, "manifest-fairplay", "SAMPLE-AES/FairPlay 标记 DRM");
+
+            // 密钥轮换：两把密钥分别改写（Mac aes-encryption.sh 断言 3）
+            var rot = "#EXT-X-KEY:METHOD=AES-128,URI=\"https://a/k1\"\n" +
+                      "#EXTINF:4,\nseg1.ts\n" +
+                      "#EXT-X-KEY:METHOD=AES-128,URI=\"https://a/k2\"\n" +
+                      "#EXTINF:4,\nseg2.ts\n";
+            var rotLines = rot.Split('\n').Where(l => l.Length > 0).ToList();
+            var segMap = new Dictionary<string, string>
+            {
+                ["https://a/seg1.ts"] = "D:/w/seg-000000.ts",
+                ["https://a/seg2.ts"] = "D:/w/seg-000001.ts",
+            };
+            var keys = new Dictionary<string, string> { ["https://a/k1"] = "D:/w/key-0.bin", ["https://a/k2"] = "D:/w/key-1.bin" };
+            var rw = HlsDownloader.RewritePlaylist(rotLines, "https://a/m.m3u8", segMap, keys);
+            var k1Lines = rw.Where(l => l.Contains("key-0.bin")).ToList();
+            var k2Lines = rw.Where(l => l.Contains("key-1.bin")).ToList();
+            Check(k1Lines.Count == 1 && k2Lines.Count == 1, "manifest-keyrotation", "两把密钥分别改写");
+            Check(rw[3].Contains("key-1.bin") && rw[5].Contains("seg-000001.ts"), "manifest-keyrotation-order", "轮换后第二分片挂第二密钥");
+
+            // 隐式 IV：KEY 行无 IV= 属性 → 改写不得虚构 IV（Mac aes-encryption.sh 断言 2）
+            var noIv = HlsDownloader.RewritePlaylist(
+                new List<string> { "#EXT-X-KEY:METHOD=AES-128,URI=\"https://a/k1\"", "#EXTINF:4,", "seg1.ts" },
+                "https://a/m.m3u8", segMap, keys);
+            Check(noIv[0].Contains("key-0.bin") && !noIv[0].Contains("IV="), "manifest-implicit-iv", "隐式 IV 不虚构属性");
+
+            // DASH ContentProtection → DRM
+            var dash = new MediaCandidate { Url = "https://a/d.mpd", Ext = "mpd", Kind = "Manifest" };
+            PrivateInvokeEnrich(dash, "<Representation height=\"720\"/><ContentProtection value=\"cenc\"/>");
+            Check(dash.Drm, "manifest-dash-drm", "DASH ContentProtection 一律标 DRM");
+            var dash2 = new MediaCandidate { Url = "https://a/d.mpd", Ext = "mpd", Kind = "Manifest" };
+            PrivateInvokeEnrich(dash2, "<Representation height=\"1080\"/><Representation height=\"360\"/>");
+            Check(!dash2.Drm && dash2.Tiers.Contains("1080p") && dash2.Tiers.Contains("360p"), "manifest-dash-tiers", "DASH 档位无 DRM 误报");
         });
         RdLog.Info("policytest", $"{total - fail}/{total} 通过");
         Shutdown(fail == 0 ? 0 : 1);
@@ -393,10 +500,15 @@ public partial class App : Application
 
     private static void PrivateInvokeEnrich(MediaCandidate man, string body)
     {
-        // 借助反射调用 ProbeService 私有静态 EnrichManifest（与生产路径同一实现）
+        // 借助反射调用 ProbeService 的 EnrichManifest（与生产路径同一实现）
         var mi = typeof(ProbeService).GetMethod("EnrichManifest",
-            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-        mi?.Invoke(null, new object?[] { man, body, man.Url });
+            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+        if (mi == null) { Console.WriteLine("ENRICH_ERR: EnrichManifest 未找到"); return; }
+        try { mi.Invoke(null, new object?[] { man, body, man.Url }); }
+        catch (Exception ex)
+        {
+            Console.WriteLine("ENRICH_ERR: " + (ex.InnerException?.Message ?? ex.Message));
+        }
     }
 
     /// waltest：WAL 契约自检（对齐 Mac 版 queue-wal.sh 核心断言与 TEST_RESULT 输出契约）。

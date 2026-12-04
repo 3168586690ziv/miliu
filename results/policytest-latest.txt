@@ -49,9 +49,18 @@ TEST_RESULT stage=url-ip-zero status=PASS reason=verdict=BlockedReserved
 TEST_RESULT stage=url-garbage status=PASS reason=verdict=BlockedCustomScheme
 TEST_RESULT stage=url-empty status=PASS reason=verdict=BlockedReserved
 TEST_RESULT stage=url-fakeip-no-proxy status=PASS reason=verdict=BlockedReserved
+TEST_RESULT stage=url-fakeip-no-proxy-end status=PASS reason=�����ʱ�����Ծ�
 TEST_RESULT stage=url-fakeip-proxy-on status=PASS reason=��������ʱ����
+TEST_RESULT stage=url-fakeip-proxy-start status=PASS reason=���� 198.18.0.0 ����
+TEST_RESULT stage=url-fakeip-proxy-end status=PASS reason=��β 198.19.255.255 ����
 TEST_RESULT stage=url-fakeip-boundary status=PASS reason=198.17 ������ʶ��շ��У��� Mac proxy-fakeip.sh һ�£�
 TEST_RESULT stage=url-fakeip-boundary2 status=PASS reason=198.20 ������ʶ��շ���
+TEST_RESULT stage=url-fakeip-private-still-blocked status=PASS reason=�������˽���վ����أ��߽�δ������
+TEST_RESULT stage=url-fakeip-loopback-still-blocked status=PASS reason=������Żػ��վ�����
+TEST_RESULT stage=resolved-fakeip status=PASS reason=����Ϊ fake-ip�������������
+TEST_RESULT stage=resolved-fakeip-no-proxy status=PASS reason=�����ʱ�� IP ��
+TEST_RESULT stage=resolved-mixed status=PASS reason=��һ IP Σ�ռ��ܾ�
+TEST_RESULT stage=resolved-empty status=PASS reason=���б��������
 [Warn/probe] �ض��򱻰�ȫ������ֹ ԭ��=HTTPS ������ HTTP host=example.com
 TEST_RESULT stage=redirect-downgrade status=PASS reason=HTTPS��HTTP �ܾ�
 TEST_RESULT stage=redirect-upgrade status=PASS reason=HTTP��HTTPS ����
@@ -73,4 +82,9 @@ TEST_RESULT stage=tier-map status=PASS reason=����ӳ��߽�
 TEST_RESULT stage=manifest-none status=PASS reason=METHOD=NONE ���� DRM/����
 TEST_RESULT stage=manifest-aes128 status=PASS reason=AES-128 ��Ǽ���
 TEST_RESULT stage=manifest-fairplay status=PASS reason=SAMPLE-AES/FairPlay ��� DRM
-[Info/policytest] 73/73 ͨ��
+TEST_RESULT stage=manifest-keyrotation status=PASS reason=������Կ�ֱ��д
+TEST_RESULT stage=manifest-keyrotation-order status=PASS reason=�ֻ���ڶ���Ƭ�ҵڶ���Կ
+TEST_RESULT stage=manifest-implicit-iv status=PASS reason=��ʽ IV ���鹹����
+TEST_RESULT stage=manifest-dash-drm status=PASS reason=DASH ContentProtection һ�ɱ� DRM
+TEST_RESULT stage=manifest-dash-tiers status=PASS reason=DASH ��λ�� DRM ��
+[Info/policytest] 87/87 ͨ��

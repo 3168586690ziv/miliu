@@ -1,0 +1,7 @@
+﻿[Info/download] ������� backend=http bytes=1048576 -> D:\Projects\miliu-windows\build\integtest\t1.bin.part
+TEST_RESULT stage=integ-single status=PASS reason=bytes=1048576 
+[Info/download] ������� backend=http bytes=1048576 -> D:\Projects\miliu-windows\build\integtest\t2.bin.part
+TEST_RESULT stage=integ-resume status=PASS reason=�����ܳ�=1048576 
+[Info/download] ������� backend=http bytes=1048576 -> D:\Projects\miliu-windows\build\integtest\t3.bin.part
+TEST_RESULT stage=integ-multi status=PASS reason=bytes=1048576 backend=http 
+TEST_RESULT stage=integ-fakeblocked status=PASS reason=file:// �ɲ��Ծܾ� verdict=BlockedScheme

@@ -1,0 +1,10 @@
+﻿TEST_RESULT stage=aes-fixture status=PASS reason=���� fixture ����
+TEST_RESULT stage=aes-manifest-detect status=PASS reason=�嵥�� METHOD=AES-128
+TEST_RESULT stage=aes-enrich status=PASS reason=RDManifestParser �ȼ��ж� Encrypted=true / DRM=false
+TEST_RESULT stage=aes-rewrite-key status=PASS reason=KEY URI ��ָ���أ���б�ܣ�
+TEST_RESULT stage=aes-rewrite-segs status=PASS reason=��Ƭȫ����ָ����
+TEST_RESULT stage=aes-merge status=PASS reason=���ܺ��� 417755 �ֽ�
+TEST_RESULT stage=aes-duration status=PASS reason=ʱ�� 6.0s > 5s
+TEST_RESULT stage=aes-codec status=PASS reason=codec=h264
+TEST_RESULT stage=aes-plain-no-false-positive status=PASS reason=�����嵥����
+[Info/aestest] ALL AES CHECKS PASSED
