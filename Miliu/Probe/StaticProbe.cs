@@ -60,6 +60,7 @@ public sealed class StaticProbe
         // curl 回退条件：传输层失败（SSL/连接被重置等）或 403/429/503（指纹拦截语义，对齐 Mac 版）
         bool worthCurl = first.Error != null &&
                          (first.FinalUrl == null ||
+                          first.Error.StartsWith("传输失败", StringComparison.Ordinal) ||
                           Regex.IsMatch(first.Error, @"HTTP (403|429|503)\b"));
         if (!worthCurl) return first;
         RdLog.Warn("static", $"HttpClient 失败（{first.Error}），curl 回退 {url}");
