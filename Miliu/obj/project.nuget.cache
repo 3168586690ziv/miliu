@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "jt2helWz6TQ=",
+  "success": true,
+  "projectFilePath": "D:\\Projects\\miliu-windows\\Miliu\\Miliu.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\31685\\.nuget\\packages\\microsoft.web.webview2\\1.0.4370.26\\microsoft.web.webview2.1.0.4370.26.nupkg.sha512"
+  ],
+  "logs": []
+}
