@@ -265,7 +265,7 @@ public sealed class StaticProbe
             var noFrag = abs.Split('#')[0];
             if (!seen.Add(noFrag)) continue;
             var ext = PathExtensionOf(noFrag);
-            if (ext.Length == 0 || KindOf(ext) == "Unknown") continue;   // 只保留已知媒体类型
+            if (ext.Length == 0 || MediaExt.KindOf(ext) == "Unknown") continue;   // 只保留已知媒体类型
             outList.Add(new MediaCandidate
             {
                 Url = noFrag,
