@@ -468,6 +468,35 @@ public partial class App : Application
             Check(ProbeService.TierFromUrl("https://a/408297-sc-1080p.mp4") == "1080p", "tier-from-url", "文件名画质识别");
             Check(ProbeService.TierOf(1080) == "1080p" && ProbeService.TierOf(2000) == "2160p" && ProbeService.TierOf(449) == "360p", "tier-map", "六档映射边界");
 
+            // ---- TLS 信任窄容错（RDTLSTrust 判据纯函数：吊销不可得是唯一容错分支）----
+            Check(TlsTrust.ClassifyChain(System.Security.Cryptography.X509Certificates.X509ChainStatusFlags.NoError)
+                  == TlsVerdict.Trust, "tls-clean", "无错 = 信任");
+            Check(TlsTrust.ClassifyChain(System.Security.Cryptography.X509Certificates.X509ChainStatusFlags.Revoked)
+                  == TlsVerdict.RejectRevoked, "tls-revoked", "已吊销 = 拒");
+            Check(TlsTrust.ClassifyChain(
+                      System.Security.Cryptography.X509Certificates.X509ChainStatusFlags.Revoked |
+                      System.Security.Cryptography.X509Certificates.X509ChainStatusFlags.RevocationStatusUnknown)
+                  == TlsVerdict.RejectRevoked, "tls-revoked-strict", "吊销 + 状态未知并存仍拒（宁严勿宽）");
+            Check(TlsTrust.ClassifyChain(System.Security.Cryptography.X509Certificates.X509ChainStatusFlags.OfflineRevocation)
+                  == TlsVerdict.TolerateRevocationUnknown, "tls-offline", "吊销离线 = 唯一容错分支");
+            Check(TlsTrust.ClassifyChain(System.Security.Cryptography.X509Certificates.X509ChainStatusFlags.RevocationStatusUnknown)
+                  == TlsVerdict.TolerateRevocationUnknown, "tls-unknown", "吊销状态未知 = 容错");
+            Check(TlsTrust.ClassifyChain(
+                      System.Security.Cryptography.X509Certificates.X509ChainStatusFlags.OfflineRevocation |
+                      System.Security.Cryptography.X509Certificates.X509ChainStatusFlags.PartialChain)
+                  == TlsVerdict.TolerateRevocationUnknown, "tls-offline-partial", "离线导致 PartialChain 容错");
+            Check(TlsTrust.ClassifyChain(System.Security.Cryptography.X509Certificates.X509ChainStatusFlags.UntrustedRoot)
+                  == TlsVerdict.RejectUntrusted, "tls-untrusted", "不受信根 = 拒");
+            Check(TlsTrust.ClassifyChain(
+                      System.Security.Cryptography.X509Certificates.X509ChainStatusFlags.OfflineRevocation |
+                      System.Security.Cryptography.X509Certificates.X509ChainStatusFlags.NotTimeValid)
+                  == TlsVerdict.RejectUntrusted, "tls-offline-expired", "离线 + 过期并存仍拒");
+            Check(TlsTrust.ClassifyChain(System.Security.Cryptography.X509Certificates.X509ChainStatusFlags.PartialChain)
+                  == TlsVerdict.RejectOther, "tls-partial", "无离线解释的 PartialChain = 拒");
+            Check(TlsTrust.ClassifyChain(
+                      System.Security.Cryptography.X509Certificates.X509ChainStatusFlags.NotSignatureValid)
+                  == TlsVerdict.RejectUntrusted, "tls-badsig", "签名无效 = 拒");
+
             // ---- manifest 语义（METHOD=NONE 不误报 / AES-128 / FairPlay DRM / 密钥轮换 / 隐式 IV / DASH）----
             var man1 = new MediaCandidate { Url = "https://a/m.m3u8", Ext = "m3u8", Kind = "Manifest" };
             PrivateInvokeEnrich(man1, "#EXT-X-KEY:METHOD=NONE\n#EXTINF:4,\nseg1.ts\n");
