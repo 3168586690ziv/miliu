@@ -201,8 +201,9 @@ public sealed class ProbeService
         else if (man.Ext == "mpd")
         {
             var variants = new List<QualityVariant>();
+            // 同时支持自闭合 <Representation .../> 与配对 <Representation ...>...</Representation>
             foreach (Match m in Regex.Matches(body,
-                @"<Representation\b[^>]*>(?:(?!</Representation>).)*?</Representation>",
+                @"<Representation\b[^>]*?(?:/>|>(?:(?!</Representation>).)*?</Representation>)",
                 RegexOptions.IgnoreCase | RegexOptions.Singleline))
             {
                 var seg = m.Value;

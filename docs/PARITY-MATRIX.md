@@ -8,8 +8,8 @@
 |---|---|---|---|---|
 | version.sh | 版本号规则 | 构建目标 GenerateVersion + scripts/count-code-lines.ps1（v3922.48，fixRound=48 续计） | 🟡 | 构建日志三行 ✓；递增禁令/同轮识别未单测 |
 | queue-wal.sh | WAL 54→99 项 | waltest（9 项核心契约） | 🟡 | 9/9 PASS；T60a-j 多实例崩溃恢复待补 |
-| aes-encryption.sh | 加密流 27 项 | aestest（9 项端到端） | 🟡 | 9/9 PASS；密钥轮换/隐式 IV 细项待补 |
-| proxy-fakeip.sh | fake-ip 34 项 | policytest url-fakeip-*（3 项） | 🟡 | PASS；开/关双态全套 34 项待补 |
+| aes-encryption.sh | 加密流 27 项 | aestest（9 项端到端）+ policytest manifest-*（密钥轮换/隐式 IV/DASH DRM） | 🟡 | 全 PASS；真站加密流实测待遇 |
+| proxy-fakeip.sh | fake-ip 34 项 | policytest url-fakeip-*（13 项：开关双态/段首尾/段边界/私网回环仍拦/解析后逐 IP/空列表 fail-closed） | 🟡 | 全 PASS；项目内其它细项待补 |
 | redirect-policy.sh | 重定向三档 | policytest redirect-*（4 项）+ UrlPolicy.EvaluateRedirect | 🟡 | 降级拒绝 ✓；Referer 三档待测 |
 | media-discovery.sh | 抓取面专项 | 静态腿 og/JSON-LD/全文兜底 + body-scan（真实站点实证 bilibili 94 候选） | 🟡 | 实测通过；同族画质聚合细项待单测 |
 | segment-filter.sh | 分片收口 | policytest family-*（2 项）+ AggregateFamilies | 🟡 | PASS；.ts 整段保留待单测 |
@@ -25,7 +25,7 @@
 | pagination-zero-regression.sh | 逐字基线对照 | ⬜（基线仓库在 Mac 版） | ⬜ | — |
 | dns-bound.sh / peer-binding-unit.sh | DNS/对端绑定 | DNS 预检语义在 UrlPolicy；连接级绑定 ⬜ | 🟡 | — |
 | rdlog.sh | 统一日志回归 | RdLog 移植 + 日志文件实测 | 🟡 | build/logs ✓；轮转/崩溃处理待补 |
-| download-integrity.sh | 下载完整性 421 项 | Content-Length 校验 + 完整性拒绝实测 | 🟡 | 伪媒体/长度校验 ✓；全套 421 项待补 |
+| download-integrity.sh | 下载完整性 421 项 | integtest（单连接精确字节数/断点续传补齐/多连接总量一致/伪媒体拒绝）+ 长度校验 | 🟡 | 4/4 PASS；全套 421 项夹具化待补 |
 | preview-playback.sh | 预览端到端 | PreviewService（直链流播/HLS 抽样/DRM 拒） | 🟡 | 代码就绪；自动化断言待补 |
 | phase-one.sh / failure-precision / preview-lifecycle | WAL 尾部恢复等 | waltest tail 用例 | 🟡 | — |
 | cookie-import.sh / cdp-cookie-import.sh | 登录态导入 | ⬜（WebView2 CDP 可用，未接） | ⬜ | — |
@@ -38,6 +38,8 @@
 
 ## 当前量化
 
-- 等价断言已通过：**91 项**（policytest 73 + waltest 9 + aestest 9）全绿，边界类 0 失败。
-- 真实站点功能实证：三轮 10 URL（9/10 OK 稳定）、6 个真实下载产物（直链×2 / HLS×3 / AES×1）。
-- 状态结论：**M5 进行中，无任何边界类失败；误差预算尚未被消耗**。
+- 等价断言已通过：**110 项**（policytest 87 + waltest 10 + aestest 9 + integtest 4）全绿，
+  **边界类 0 失败**。
+- 真实站点功能实证：三轮 10 URL（9/10 OK 稳定）、8 个真实下载产物
+  （直链单连接×2 / 直链多连接×1 / HLS 合流×3 / AES 解密×1 / 缩略图 JPEG×1）。
+- 状态结论：**M5 进行中，无任何边界类失败；误差预算尚未被消耗。**
