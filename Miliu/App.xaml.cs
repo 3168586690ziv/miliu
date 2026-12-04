@@ -92,6 +92,11 @@ public partial class App : Application
             _ = RunProbeSiteCliAsync(urls);
             return;
         }
+        if (e.Args.Length >= 1 && e.Args[0] == "probebatch")
+        {
+            _ = RunProbeBatchAsync(e.Args.ToList());
+            return;
+        }
         if (e.Args.Length >= 1 && e.Args[0] == "tlstest")
         {
             _ = RunTlsTestAsync();
@@ -1368,5 +1373,94 @@ public partial class App : Application
         }
         Console.WriteLine($"[Info/tlstest] {total - fail}/{total} 通过");
         Shutdown(fail == 0 ? 0 : 1);
+    }
+
+    /// probebatch：批量真实站点探测（目标：3000+ 唯一主域名，双失败率统计）。
+    ///   用法：Miliu probebatch --list <域名清单> --out <逐站 JSONL> [--limit N]
+    /// 逐站口径：先探 https://<域名>/；抓取层失败则回退 http://<域名>/（同一站同一页，仅协议不同）。
+    /// 三类互斥结果：OK（拿到页面且候选≥1）/ NO_CANDIDATE（拿到页面但候选 0）/ FETCH_FAIL（两腿都没拿到页面，含策略 BLOCKED）。
+    /// 增量写 JSONL + 启动时跳过已完成域名 → 断点续跑。
+    private async Task RunProbeBatchAsync(List<string> args)
+    {
+        string GetOpt(string name, string def = "") =>
+            args.SkipWhile(a => a != name).Skip(1).FirstOrDefault() ?? def;
+
+        var listPath = GetOpt("--list");
+        var outPath = GetOpt("--out");
+        var limit = int.TryParse(GetOpt("--limit", "0"), out var lim) ? lim : 0;
+        if (string.IsNullOrEmpty(listPath) || string.IsNullOrEmpty(outPath))
+        {
+            RdLog.Error("batch", "用法：Miliu probebatch --list <域名清单> --out <jsonl> [--limit N]");
+            Shutdown(2);
+            return;
+        }
+        if (Environment.GetEnvironmentVariable("MILIU_LOG_DIR") is { Length: > 0 } logDir)
+            RdLog.LogDir = logDir;
+
+        var domains = File.ReadAllLines(listPath)
+            .Select(l => l.Trim())
+            .Where(l => l.Length > 0 && !l.StartsWith('#'))
+            .ToList();
+        if (limit > 0) domains = domains.Take(limit).ToList();
+
+        var done = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (File.Exists(outPath))
+            foreach (var line in File.ReadLines(outPath))
+            {
+                try
+                {
+                    using var doc = JsonDocument.Parse(line);
+                    if (doc.RootElement.TryGetProperty("domain", out var d) && d.GetString() is { Length: > 0 } s)
+                        done.Add(s);
+                }
+                catch { /* 损坏行忽略 */ }
+            }
+        var todo = domains.Where(d => !done.Contains(d)).ToList();
+        Console.WriteLine($"[Info/batch] 清单 {domains.Count} / 已完成 {done.Count} / 本轮 {todo.Count}");
+
+        Directory.CreateDirectory(Path.GetDirectoryName(outPath)!);
+        using var dyn = new DynamicProbe();
+        dyn.Show();
+        await Task.Delay(500);
+        var svc = new ProbeService(dyn);
+
+        int ok = 0, noCand = 0, fetchFail = 0, n = 0;
+        var opts = new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+        foreach (var domain in todo)
+        {
+            n++;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            string outcome = "FETCH_FAIL", scheme = "https", reason = "", err = "";
+            int candidates = 0;
+            bool staticOk = false, dynamicOk = false;
+            string finalUrl = "";
+            try
+            {
+                var r = await svc.ProbeAsync("https://" + domain + "/", CancellationToken.None);
+                if (r.Status != "BLOCKED" && !r.StaticOk && !r.DynamicOk)
+                {
+                    var r2 = await svc.ProbeAsync("http://" + domain + "/", CancellationToken.None);
+                    if (r2.StaticOk || r2.DynamicOk) { scheme = "http"; r = r2; }
+                    else { reason = "https 与 http 均未取得页面"; err = (r.Error ?? r.Reason ?? "") + " | http: " + (r2.Error ?? r2.Reason ?? ""); }
+                }
+                staticOk = r.StaticOk; dynamicOk = r.DynamicOk;
+                candidates = r.Candidates.Count;
+                finalUrl = r.FinalUrl ?? "";
+                if (r.Status == "BLOCKED") { outcome = "FETCH_FAIL"; reason = "策略 BLOCKED: " + (r.Reason ?? ""); err = r.Reason ?? ""; }
+                else if (!staticOk && !dynamicOk) { outcome = "FETCH_FAIL"; if (reason.Length == 0) { reason = "未取得页面"; err = r.Error ?? r.Reason ?? ""; } }
+                else if (candidates == 0) { outcome = "NO_CANDIDATE"; reason = r.Reason ?? "未发现媒体资源"; }
+                else { outcome = "OK"; reason = ""; }
+            }
+            catch (Exception ex) { outcome = "FETCH_FAIL"; reason = "异常 " + ex.GetType().Name; err = ex.Message; }
+            sw.Stop();
+            if (outcome == "OK") ok++; else if (outcome == "NO_CANDIDATE") noCand++; else fetchFail++;
+
+            var rec = new { domain, scheme, outcome, candidates, staticOk, dynamicOk, finalUrl, reason, error = err, ms = sw.ElapsedMilliseconds, ts = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") };
+            await File.AppendAllTextAsync(outPath, JsonSerializer.Serialize(rec, opts) + "\n");
+            if (n % 25 == 0 || n == todo.Count)
+                Console.WriteLine($"[Info/batch] {n}/{todo.Count} OK={ok} 无候选={noCand} 抓取失败={fetchFail}");
+        }
+        Console.WriteLine($"[Info/batch] 完成 OK={ok} 无候选={noCand} 抓取失败={fetchFail}");
+        Shutdown(0);
     }
 }
