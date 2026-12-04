@@ -36,10 +36,29 @@ public static class Downloader
         Http.Timeout = TimeSpan.FromMinutes(10);
     }
 
+    /// 空间预检（Mac 版语义：本批在途总量 + 保底水位 1GB，拒绝理由带具体数字）。
+    public static DownloadOutcome? SpacePrecheck(string destDir, long inFlightBytes)
+    {
+        try
+        {
+            var drive = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(destDir))!);
+            var free = drive.AvailableFreeSpace;
+            var need = inFlightBytes + 1024L * 1024 * 1024;   // 保底水位 1GB
+            if (free < need)
+                return new DownloadOutcome(false, 0, "",
+                    $"目标卷剩余空间不足：剩余 {free / 1024 / 1024}MB，本批在途需 {inFlightBytes / 1024 / 1024}MB + 保底 1024MB");
+            return null;
+        }
+        catch { return null; }   // 判不了空间不阻塞下载
+    }
+
     public static async Task<DownloadOutcome> DownloadToFileAsync(
         string url, string? referer, string destDir, string? suggestedName, CancellationToken ct,
         IProgress<(long Done, long? Total)>? progress = null, int connections = 4)
     {
+        // 空间预检在入队前由调用方执行（携带本批在途总量）；此处兜底单任务水位
+        var spaceIssue = SpacePrecheck(destDir, 0);
+        if (spaceIssue != null) return spaceIssue;
         // 多连接（性能档语义：省电 2 / 标准 20，对齐 Mac 版 AdaptiveTransferScheduler）：
         // 大文件 + 服务器支持 Range 才分片；其余走单连接。
         if (connections >= 2)

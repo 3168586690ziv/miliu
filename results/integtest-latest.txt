@@ -5,3 +5,5 @@ TEST_RESULT stage=integ-resume status=PASS reason=�����ܳ�=1048576
 [Info/download] ������� backend=http bytes=1048576 -> D:\Projects\miliu-windows\build\integtest\t3.bin.part
 TEST_RESULT stage=integ-multi status=PASS reason=bytes=1048576 backend=http 
 TEST_RESULT stage=integ-fakeblocked status=PASS reason=file:// �ɲ��Ծܾ� verdict=BlockedScheme
+TEST_RESULT stage=integ-space-precheck-over status=PASS reason=Ŀ���ʣ��ռ䲻�㣺ʣ�� 2631018MB��������;�� 4398046511103MB + ���� 1024MB
+TEST_RESULT stage=integ-space-precheck-ok status=PASS reason=�����������

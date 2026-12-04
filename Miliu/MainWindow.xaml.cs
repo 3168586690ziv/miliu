@@ -51,8 +51,14 @@ public sealed partial class MainWindow : Window
     // ---- 探测 ----
     private async void OnProbe(object sender, RoutedEventArgs e)
     {
-        var url = UrlInput.Text.Trim();
-        if (string.IsNullOrWhiteSpace(url)) { ProbeStatus.Text = "请输入网址"; return; }
+        // 批量探测（Mac 版语义：一次粘贴多个网址，≤20 个，排队串行，结果跨网址按资源身份去重聚合）
+        var urls = UrlInput.Text
+            .Split(new[] { '\r', '\n', ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries)
+            .Where(s => s.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Take(20)
+            .ToList();
+        if (urls.Count == 0) { ProbeStatus.Text = "请输入网址"; return; }
         if (_dyn == null)
         {
             _dyn = new DynamicProbe();
@@ -61,15 +67,34 @@ public sealed partial class MainWindow : Window
         }
         _svc ??= new ProbeService(_dyn);
         ProbeBtn.IsEnabled = false;
-        ProbeStatus.Text = "探测中…";
+        ProbeStatus.Text = $"探测中…（{urls.Count} 个网址）";
         try
         {
             var site = ModeCombo.SelectedIndex == 1;
-            var r = site ? await _svc.ProbeSiteAsync(url) : await _svc.ProbeAsync(url, CancellationToken.None);
-            _lastProbe = r;
-            CandidateList.ItemsSource = r.Candidates;
-            ProbeStatus.Text = $"{r.Status}　候选 {r.Candidates.Count}　{(site ? "总站" : "当前页")}"
-                             + (r.Title != null ? "　" + r.Title : "");
+            ProbeResult merged = new() { InputUrl = string.Join(" | ", urls), Status = "OK" };
+            var seenIds = new HashSet<string>(StringComparer.Ordinal);
+            var done = 0;
+            foreach (var url in urls)
+            {
+                ProbeResult r;
+                try { r = site ? await _svc.ProbeSiteAsync(url) : await _svc.ProbeAsync(url, CancellationToken.None); }
+                catch (Exception ex) { r = new ProbeResult { InputUrl = url, Status = "FAILED", Error = ex.Message }; }
+                done++;
+                if (string.IsNullOrEmpty(merged.FinalUrl)) merged.FinalUrl = r.FinalUrl;
+                merged.Title ??= r.Title;
+                foreach (var c in r.Candidates)
+                    if (seenIds.Add(ProbeService.IdentityKey(c.Url)))
+                        merged.Candidates.Add(c);
+                ProbeStatus.Text = $"探测中…（{done}/{urls.Count}）　累计候选 {merged.Candidates.Count}";
+            }
+            merged.Candidates = merged.Candidates
+                .OrderByDescending(c => c.Tiers.Count)
+                .ThenByDescending(c => c.Kind == "Manifest" ? 2 : c.Kind == "Video" ? 1 : 0)
+                .ToList();
+            _lastProbe = merged;
+            CandidateList.ItemsSource = merged.Candidates;
+            ProbeStatus.Text = $"OK　候选 {merged.Candidates.Count}（{urls.Count} 个网址去重后）"
+                             + (merged.Title != null ? "　" + merged.Title : "");
         }
         catch (Exception ex)
         {
