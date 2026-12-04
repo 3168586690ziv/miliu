@@ -1,4 +1,4 @@
-// App.xaml.cs — 入口：`Miliu probe <url>...` = 无窗口批量探测 CLI；无参数 = 图形界面（M4 里程碑补齐）
+﻿// App.xaml.cs — 入口：`Miliu probe <url>...` = 无窗口批量探测 CLI；无参数 = 图形界面（M4 里程碑补齐）
 using System.IO;
 using System.Text;
 using System.Text.Json;
@@ -33,11 +33,161 @@ public partial class App : Application
             _ = RunWalTestAsync();
             return;
         }
+        if (e.Args.Length >= 1 && e.Args[0] == "policytest")
+        {
+            _ = RunPolicyTestAsync();
+            return;
+        }
         // 图形界面模式（M4 前占位）
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         var win = new MainWindow();
         MainWindow = win;
         win.Show();
+    }
+
+    /// policytest：边界等价套件（Mac 版 IPAddressPolicy/URLPolicy/redirect-policy/T60 核心断言）。
+    private async Task RunPolicyTestAsync()
+    {
+        int fail = 0, total = 0;
+        void Check(bool ok, string stage, string reason)
+        {
+            total++;
+            Console.WriteLine($"TEST_RESULT stage={stage} status={(ok ? "PASS" : "FAIL")} reason={reason}");
+            if (!ok) fail++;
+        }
+        await Task.Run(() =>
+        {
+            // ---- IP 分类（IPACategoryForIPv4/IPv6 逐条对齐）----
+            (string ip, IpCategory cat, string stage)[] ipCases =
+            {
+                ("127.0.0.1", IpCategory.Loopback, "ip-v4-loopback"),
+                ("127.255.255.254", IpCategory.Loopback, "ip-v4-loopback-end"),
+                ("0.0.0.0", IpCategory.Reserved, "ip-v4-zero"),
+                ("10.0.0.5", IpCategory.Private, "ip-v4-10"),
+                ("172.16.0.1", IpCategory.Private, "ip-v4-172-16"),
+                ("172.31.255.255", IpCategory.Private, "ip-v4-172-31"),
+                ("172.32.0.1", IpCategory.Public, "ip-v4-172-32-public"),
+                ("192.168.1.1", IpCategory.Private, "ip-v4-192-168"),
+                ("169.254.169.254", IpCategory.LinkLocal, "ip-v4-metadata"),
+                ("100.64.0.1", IpCategory.Private, "ip-v4-cgnat"),
+                ("224.0.0.1", IpCategory.Reserved, "ip-v4-multicast"),
+                ("240.0.0.1", IpCategory.Reserved, "ip-v4-reserved"),
+                ("255.255.255.255", IpCategory.Reserved, "ip-v4-broadcast"),
+                ("192.0.0.1", IpCategory.Reserved, "ip-v4-192-0-0"),
+                ("192.0.2.9", IpCategory.Reserved, "ip-v4-doc-192-0-2"),
+                ("198.18.0.6", IpCategory.Reserved, "ip-v4-bench-198-18"),
+                ("198.19.255.255", IpCategory.Reserved, "ip-v4-bench-198-19"),
+                ("198.20.0.1", IpCategory.Public, "ip-v4-198-20-public"),
+                ("203.0.113.7", IpCategory.Reserved, "ip-v4-doc-203"),
+                ("8.8.8.8", IpCategory.Public, "ip-v4-public"),
+                ("1.2.3", IpCategory.Reserved, "ip-malformed-short"),
+                ("1.2.3.256", IpCategory.Reserved, "ip-malformed-octet"),
+                ("::", IpCategory.Reserved, "ip-v6-unspecified"),
+                ("::1", IpCategory.Loopback, "ip-v6-loopback"),
+                ("fe80::1", IpCategory.LinkLocal, "ip-v6-linklocal"),
+                ("fec0::1", IpCategory.Reserved, "ip-v6-sitelocal"),
+                ("fc00::1", IpCategory.Private, "ip-v6-ula"),
+                ("fd12::1", IpCategory.Private, "ip-v6-ula-fd"),
+                ("ff02::1", IpCategory.Reserved, "ip-v6-multicast"),
+                ("2001:db8::1", IpCategory.Reserved, "ip-v6-doc"),
+                ("2002::1", IpCategory.Reserved, "ip-v6-6to4"),
+                ("2001:0000::1", IpCategory.Reserved, "ip-v6-teredo"),
+                ("::ffff:127.0.0.1", IpCategory.Loopback, "ip-v6-mapped-loopback"),
+                ("::ffff:8.8.8.8", IpCategory.Public, "ip-v6-mapped-public"),
+            };
+            foreach (var (ip, cat, stage) in ipCases)
+                Check(IpPolicy.CategoryForIpString(ip) == cat, stage, $"{ip} → {cat}");
+
+            // ---- URL 文本策略（URLPolicy evaluateTextURL 逐条对齐）----
+            (string url, bool allow, UrlVerdict verdict, string stage)[] textCases =
+            {
+                ("https://example.com/", true, UrlVerdict.Allowed, "url-https-allow"),
+                ("http://8.8.8.8/", true, UrlVerdict.Allowed, "url-public-ip-allow"),
+                ("file:///C:/x.txt", false, UrlVerdict.BlockedScheme, "url-file-blocked"),
+                ("ftp://example.com/", false, UrlVerdict.BlockedCustomScheme, "url-ftp-blocked"),
+                ("javascript:alert(1)", false, UrlVerdict.BlockedCustomScheme, "url-js-blocked"),
+                ("https://@example.com/", false, UrlVerdict.BlockedReserved, "url-empty-userinfo"),
+                ("https://user:pw@example.com/", false, UrlVerdict.BlockedReserved, "url-credentials"),
+                ("http://localhost/", false, UrlVerdict.BlockedLoopback, "url-localhost"),
+                ("http://sub.localhost/", false, UrlVerdict.BlockedLoopback, "url-localhost-sub"),
+                ("http://127.0.0.1/", false, UrlVerdict.BlockedLoopback, "url-ip-loopback"),
+                ("http://192.168.1.1/", false, UrlVerdict.BlockedPrivate, "url-ip-private"),
+                ("http://169.254.169.254/latest/meta-data/", false, UrlVerdict.BlockedLinkLocal, "url-ip-metadata"),
+                ("http://[::1]/", false, UrlVerdict.BlockedLoopback, "url-ip6-loopback"),
+                ("http://0.0.0.0/", false, UrlVerdict.BlockedReserved, "url-ip-zero"),
+                ("not a url", false, UrlVerdict.BlockedCustomScheme, "url-garbage"),
+                ("", false, UrlVerdict.BlockedReserved, "url-empty"),
+            };
+            foreach (var (url, allow, verdict, stage) in textCases)
+            {
+                var d = UrlPolicy.EvaluateTextUrl(url);
+                Check(d.Allowed == allow && d.Verdict == verdict, stage, $"verdict={d.Verdict}");
+            }
+
+            // ---- fake-ip：仅系统代理启用时按代理地址放行（第 39 轮语义）----
+            UrlPolicy.SetSystemProxyActiveOverride(false);
+            var d0 = UrlPolicy.EvaluateTextUrl("http://198.18.0.6/");
+            Check(!d0.Allowed && d0.Verdict == UrlVerdict.BlockedReserved, "url-fakeip-no-proxy", $"verdict={d0.Verdict}");
+            UrlPolicy.SetSystemProxyActiveOverride(true);
+            var d1 = UrlPolicy.EvaluateTextUrl("http://198.18.0.6/");
+            Check(d1.Allowed, "url-fakeip-proxy-on", "代理启用时放行");
+            var d2 = UrlPolicy.EvaluateTextUrl("http://198.17.0.6/");
+            Check(d2.Allowed, "url-fakeip-boundary", "198.17 属公网故对照放行（与 Mac proxy-fakeip.sh 一致）");
+            var d3 = UrlPolicy.EvaluateTextUrl("http://198.20.0.6/");
+            Check(d3.Allowed, "url-fakeip-boundary2", "198.20 属公网故对照放行");
+            UrlPolicy.SetSystemProxyActiveOverride(null);
+
+            // ---- 重定向策略 ----
+            var rr = UrlPolicy.EvaluateRedirect(new Uri("http://example.com/"), new Uri("https://example.com/"));
+            Check(!rr.Allowed && rr.Verdict == UrlVerdict.BlockedScheme, "redirect-downgrade", "HTTPS→HTTP 拒绝");
+            var rr2 = UrlPolicy.EvaluateRedirect(new Uri("https://example.com/"), new Uri("http://example.com/"));
+            Check(rr2.Allowed, "redirect-upgrade", "HTTP→HTTPS 放行");
+            var rr3 = UrlPolicy.EvaluateRedirect(new Uri("http://127.0.0.1/"), new Uri("https://example.com/"));
+            Check(!rr3.Allowed, "redirect-loopback", "重定向到回环拒绝");
+            var rr4 = UrlPolicy.EvaluateRedirect(new Uri("https://evil.com/"), new Uri("https://example.com/"));
+            Check(rr4.Allowed, "redirect-other-host", "跨域公网重定向本阶段放行（IP 校验在解析后）");
+
+            // ---- 链接签名新鲜度（T60 语义）----
+            long now = 1_800_000_000;
+            long E(string u) => ProbeService.LinkExpiryEpoch(u);
+            Check(E("https://a/f.mp4?secure=AAAA,1811111111") > now, "t60-fresh", "未来秒 = Fresh");
+            Check(E("https://a/f.mp4?secure=AAAA,1790000000") > 0 && E("https://a/f.mp4?secure=AAAA,1790000000") < now, "t60-expired", "过去秒 = Expired");
+            Check(E("https://a/f.mp4?expires=1811111111") > now, "t60-expires", "expires 键");
+            Check(E("https://a/f.mp4?token=xyz,1811111111") > now, "t60-token", "token 键逗号尾缀");
+            Check(E("https://a/f.mp4?secure=AAAA,0x1F") == 0, "t60-nondecimal", "非十进制 = Unknown");
+            Check(E("https://a/f.mp4?secure=AAAA,42") == 0, "t60-short", "过短数字 = Unknown");
+            Check(E("https://a/f.mp4?sig=1e9") == 0, "t60-1e9", "科学计数 = Unknown");
+            Check(E("https://a/f.mp4") == 0, "t60-none", "无过期时刻 = Unknown，绝不猜");
+
+            // ---- 分片收口/同族身份（segment-filter 语义）----
+            var k1 = ProbeService.IdentityKey("https://h/v/01_x.mp4?index=0&start=0&end=100&brs=1&bre=2&token=a,1811111111");
+            var k2 = ProbeService.IdentityKey("https://h/v/01_x.mp4?index=1&start=100&end=200&brs=3&bre=4&token=b,1791111111");
+            Check(k1 == k2, "family-segments", "同路径不同分片/签名 → 同族");
+            Check(ProbeService.IdentityKey("https://h/v/01_x.mp4?param=keep") != ProbeService.IdentityKey("https://h/v/02_x.mp4?param=keep"), "family-distinct", "不同路径不同族");
+            Check(ProbeService.TierFromUrl("https://a/408297-sc-1080p.mp4") == "1080p", "tier-from-url", "文件名画质识别");
+            Check(ProbeService.TierOf(1080) == "1080p" && ProbeService.TierOf(2000) == "2160p" && ProbeService.TierOf(449) == "360p", "tier-map", "六档映射边界");
+
+            // ---- manifest 语义（METHOD=NONE 不误报 / AES-128 / FairPlay DRM）----
+            var man1 = new MediaCandidate { Url = "https://a/m.m3u8", Ext = "m3u8", Kind = "Manifest" };
+            PrivateInvokeEnrich(man1, "#EXT-X-KEY:METHOD=NONE\n#EXTINF:4,\nseg1.ts\n");
+            Check(!man1.Encrypted && !man1.Drm, "manifest-none", "METHOD=NONE 不误报 DRM/加密");
+            var man2 = new MediaCandidate { Url = "https://a/m.m3u8", Ext = "m3u8", Kind = "Manifest" };
+            PrivateInvokeEnrich(man2, "#EXT-X-KEY:METHOD=AES-128,URI=\"k\"\n#EXTINF:4,\nseg1.ts\n");
+            Check(man2.Encrypted && !man2.Drm, "manifest-aes128", "AES-128 标记加密");
+            var man3 = new MediaCandidate { Url = "https://a/m.m3u8", Ext = "m3u8", Kind = "Manifest" };
+            PrivateInvokeEnrich(man3, "#EXT-X-KEY:METHOD=SAMPLE-AES,KEYFORMAT=\"com.apple.streamingkeydelivery\",URI=\"k\"\n#EXTINF:4,\nseg1.ts\n");
+            Check(man3.Drm, "manifest-fairplay", "SAMPLE-AES/FairPlay 标记 DRM");
+        });
+        RdLog.Info("policytest", $"{total - fail}/{total} 通过");
+        Shutdown(fail == 0 ? 0 : 1);
+    }
+
+    private static void PrivateInvokeEnrich(MediaCandidate man, string body)
+    {
+        // 借助反射调用 ProbeService 私有静态 EnrichManifest（与生产路径同一实现）
+        var mi = typeof(ProbeService).GetMethod("EnrichManifest",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+        mi?.Invoke(null, new object?[] { man, body, man.Url });
     }
 
     /// waltest：WAL 契约自检（对齐 Mac 版 queue-wal.sh 核心断言与 TEST_RESULT 输出契约）。

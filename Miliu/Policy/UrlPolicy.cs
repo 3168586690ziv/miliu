@@ -1,5 +1,6 @@
-// UrlPolicy.cs — 模块 17｜URL 安全策略（逐字移植自 src/Features/ResourceDetector/URLPolicy.m）
+﻿// UrlPolicy.cs — 模块 17｜URL 安全策略（逐字移植自 src/Features/ResourceDetector/URLPolicy.m）
 using Microsoft.Win32;
+using System.Text.RegularExpressions;
 using Miliu.Infra;
 
 namespace Miliu.Policy;
@@ -128,8 +129,11 @@ public static class UrlPolicy
         if (scheme != "http" && scheme != "https")
             return Block(scheme == "file" ? UrlVerdict.BlockedScheme : UrlVerdict.BlockedCustomScheme);
         var host = url.Host;
-        // 拒绝任何形式的 URL 内嵌凭据（含空 userinfo https://@host）
-        if (string.IsNullOrEmpty(host) || !string.IsNullOrEmpty(url.UserInfo))
+        // 拒绝任何形式的 URL 内嵌凭据（含空 userinfo https://@host —— NSURL 的
+        // user != nil 连空 userinfo 都算，.NET 的 UserInfo 是空串，需查原文）。
+        bool hasUserinfo = Regex.IsMatch(urlString.Trim(),
+            @"^[A-Za-z][A-Za-z0-9+.\-]*://[^/?#]*@");
+        if (string.IsNullOrEmpty(host) || hasUserinfo)
             return Block(UrlVerdict.BlockedReserved);
         if (IsLocalhostHost(host)) return Block(UrlVerdict.BlockedLoopback);
         if (IsIpLiteral(host) && !ShouldTreatAsProxyFakeIp(host))
