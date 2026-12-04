@@ -1,0 +1,12 @@
+[
+  {
+    "InputUrl": "https://www.hanime2.org/",
+    "FinalUrl": "",
+    "Status": "FAILED",
+    "Reason": "未发现媒体资源",
+    "Candidates": [],
+    "StaticMs": 31010,
+    "DynamicMs": 4237,
+    "Error": null
+  }
+]

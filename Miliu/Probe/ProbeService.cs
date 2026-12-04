@@ -232,6 +232,63 @@ public sealed class ProbeService
         _ => "360p",
     };
 
+    /// 总站模式（MultiPageResourceProbe 语义）：首页双腿 → 提取同源子页 + 翻页形态
+    /// → 静态扫描每个子页（动态腿仅首页，控制时长）→ 跨页按资源身份去重聚合。
+    public async Task<ProbeResult> ProbeSiteAsync(string url, int maxSubPages = 6, CancellationToken ct = default)
+    {
+        var result = await ProbeAsync(url, ct);
+        if (result.Status == "BLOCKED") return result;
+
+        var baseUrl = string.IsNullOrEmpty(result.FinalUrl) ? url : result.FinalUrl;
+        var seenIds = result.Candidates.Select(c => IdentityKey(c.Url)).ToHashSet(StringComparer.Ordinal);
+        var sourcePages = 1;
+
+        try
+        {
+            var st = await _static.FetchWithPolicyAsync(url, ct);
+            if (!st.Ok || st.Html == null) return result;
+            var links = SubpageLinks.Extract(st.Html, baseUrl);
+            var pages = new List<string>();
+            pages.AddRange(links);
+            foreach (var p in SubpageLinks.PaginationCandidates(baseUrl)) pages.Add(p);
+            var uniq = pages.Distinct().Take(maxSubPages).ToList();
+            RdLog.Info("probe", $"总站模式 {url}：候选子页 {links.Count} + 翻页 {pages.Count - links.Count}，实取 {uniq.Count}");
+
+            foreach (var page in uniq)
+            {
+                try
+                {
+                    var ps = await _static.FetchWithPolicyAsync(page, ct);
+                    if (!ps.Ok || ps.Html == null) continue;
+                    var pageCands = _static.Scan(ps.Html, ps.FinalUrl!, ps.FinalUrl!);
+                    var fresh = 0;
+                    foreach (var c in pageCands)
+                    {
+                        var id = IdentityKey(c.Url);
+                        if (!seenIds.Add(id)) continue;
+                        result.Candidates.Add(c);
+                        fresh++;
+                    }
+                    if (fresh > 0) sourcePages++;
+                }
+                catch (Exception ex)
+                {
+                    RdLog.Warn("probe", $"子页扫描失败 {page} :: {ex.Message}");
+                }
+            }
+            result.Candidates = result.Candidates
+                .OrderByDescending(c => c.Tiers.Count)
+                .ThenByDescending(c => c.Kind == "Manifest" ? 2 : c.Kind == "Video" ? 1 : 0)
+                .ToList();
+            RdLog.Info("probe", $"总站完成 {url}：{result.Candidates.Count} 候选，跨 {sourcePages} 页");
+        }
+        catch (Exception ex)
+        {
+            RdLog.Warn("probe", $"总站模式异常 {url} :: {ex.Message}");
+        }
+        return result;
+    }
+
     /// 下载用候选排名（Mac 版 DownloadLinkRefresher 语义）：
     /// 新鲜签名 > 未知 > 过期；同档位内档位多者优先、最高档大者优先、直链优先。
     public static IEnumerable<MediaCandidate> RankForDownload(ProbeResult r, long now)

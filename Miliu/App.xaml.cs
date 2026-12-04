@@ -44,11 +44,48 @@ public partial class App : Application
             _ = RunAesTestAsync();
             return;
         }
+        if (e.Args.Length >= 1 && e.Args[0] == "probe-site")
+        {
+            var urls = e.Args.Skip(1).Where(a => !a.StartsWith('-')).ToList();
+            _ = RunProbeSiteCliAsync(urls);
+            return;
+        }
         // 图形界面模式（M4 前占位）
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         var win = new MainWindow();
         MainWindow = win;
         win.Show();
+    }
+
+    /// `Miliu probe-site <url>...`：总站模式（首页双腿 + 同源子页/翻页静态扫描，跨页聚合）。
+    private async Task RunProbeSiteCliAsync(List<string> urls)
+    {
+        try
+        {
+            if (urls.Count == 0) { RdLog.Error("cli", "probe-site 需要至少一个 URL"); Shutdown(2); return; }
+            using var dyn = new DynamicProbe();
+            dyn.Show();
+            await Task.Delay(500);
+            var svc = new ProbeService(dyn);
+            var results = new List<ProbeResult>();
+            foreach (var url in urls)
+            {
+                var r = await svc.ProbeSiteAsync(url);
+                results.Add(r);
+                RdLog.Info("cli", $"[站点] {r.Status} 候选={r.Candidates.Count} :: {url}");
+            }
+            var opts = new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+            };
+            var ts = DateTime.Now.ToString("yyyyMMdd-HHmmss");
+            var outDir = @"D:\Projects\miliu-windows\results";
+            Directory.CreateDirectory(outDir);
+            await File.WriteAllTextAsync(Path.Combine(outDir, $"probe-site-{ts}.json"), JsonSerializer.Serialize(results, opts));
+            Shutdown(results.Any(r => r.Status == "OK") ? 0 : 1);
+        }
+        catch (Exception ex) { RdLog.Error("cli", "probe-site 异常: " + ex); Shutdown(1); }
     }
 
     /// aestest：AES-128 加密流端到端（Mac 版 aes-encryption.sh 语义）：
@@ -441,7 +478,8 @@ public partial class App : Application
                     summary.AppendLine($"## {url}\n- 未发现可下载视频候选（候选 {r.Candidates.Count}）");
                     continue;
                 }
-                // 候选逐个重试：403/伪媒体/传输失败即换下一个（Mac 版 DownloadLinkRefresher 语义）
+                // 候选逐个重试：403/伪媒体/传输失败即换下一个（Mac 版 DownloadLinkRefresher 语义）；
+                // 全军覆没时整页重探一次拿新鲜签名（Mac 第 41 轮：410 后自动刷新不再白刷）
                 DownloadOutcome outcome = new(false, 0, "", "未尝试");
                 MediaCandidate pick = ranked[0];
                 var jobId = Guid.NewGuid().ToString("N")[..12];
@@ -450,30 +488,42 @@ public partial class App : Application
                     ["id"] = jobId,
                     ["url"] = url,
                     ["quality"] = ranked[0].Tiers.Count > 0 ? ranked[0].Tiers.Max() : "",
-                }, urls.IndexOf(url) < 0 ? 0 : urls.IndexOf(url));
+                }, Math.Max(urls.IndexOf(url), 0));
                 wal.AppendStarted(jobId);
-                foreach (var cand in ranked)
+                for (int pass = 0; pass < 2 && !outcome.Ok; pass++)
                 {
-                    pick = cand;
-                    var name = Downloader.FileNameFrom(pick.Url,
-                        string.IsNullOrEmpty(r.Title) ? null : r.Title + PickExt(pick));
-                    RdLog.Info("cli", $"尝试候选 {pick.Kind}/{pick.Ext} [{string.Join(",", pick.Tiers)}] expiry={ProbeService.LinkExpiryEpoch(pick.Url)} {pick.Url}");
-                    if (pick.Ext == "m3u8")
+                    var round = ranked;
+                    if (pass == 1)
                     {
-                        var tier = pick.Tiers.Count > 0 ? pick.Tiers.Max() : null;
-                        var h = await HlsDownloader.DownloadAsync(pick.Url,
-                            string.IsNullOrEmpty(r.FinalUrl) ? null : r.FinalUrl, dest, name, tier, CancellationToken.None);
-                        outcome = h.Ok
-                            ? new DownloadOutcome(true, new FileInfo(h.FilePath).Length, h.FilePath, null, "hls")
-                            : new DownloadOutcome(false, 0, "", h.Error, "hls");
+                        RdLog.Warn("cli", $"首轮 {ranked.Count} 候选全部失败，整页重探刷新签名 {url}");
+                        var r2 = await svc.ProbeAsync(url, CancellationToken.None);
+                        if (r2.Status != "OK" || r2.Candidates.Count == 0) break;
+                        round = ProbeService.RankForDownload(r2, DateTimeOffset.UtcNow.ToUnixTimeSeconds()).Take(5).ToList();
+                        if (round.Count == 0) break;
                     }
-                    else
+                    foreach (var cand in round)
                     {
-                        outcome = await Downloader.DownloadToFileAsync(pick.Url,
-                            string.IsNullOrEmpty(r.FinalUrl) ? null : r.FinalUrl, dest, name, CancellationToken.None);
+                        pick = cand;
+                        var name = Downloader.FileNameFrom(pick.Url,
+                            string.IsNullOrEmpty(r.Title) ? null : r.Title + PickExt(pick));
+                        RdLog.Info("cli", $"尝试候选(第{pass + 1}轮) {pick.Kind}/{pick.Ext} [{string.Join(",", pick.Tiers)}] expiry={ProbeService.LinkExpiryEpoch(pick.Url)} {pick.Url}");
+                        if (pick.Ext == "m3u8")
+                        {
+                            var tier = pick.Tiers.Count > 0 ? pick.Tiers.Max() : null;
+                            var h = await HlsDownloader.DownloadAsync(pick.Url,
+                                string.IsNullOrEmpty(r.FinalUrl) ? null : r.FinalUrl, dest, name, tier, CancellationToken.None);
+                            outcome = h.Ok
+                                ? new DownloadOutcome(true, new FileInfo(h.FilePath).Length, h.FilePath, null, "hls")
+                                : new DownloadOutcome(false, 0, "", h.Error, "hls");
+                        }
+                        else
+                        {
+                            outcome = await Downloader.DownloadToFileAsync(pick.Url,
+                                string.IsNullOrEmpty(r.FinalUrl) ? null : r.FinalUrl, dest, name, CancellationToken.None);
+                        }
+                        RdLog.Info("cli", $"结果 {(outcome.Ok ? "OK" : "FAILED")} bytes={outcome.Bytes} backend={outcome.Backend} :: {outcome.Error ?? ""}");
+                        if (outcome.Ok) break;
                     }
-                    RdLog.Info("cli", $"结果 {(outcome.Ok ? "OK" : "FAILED")} bytes={outcome.Bytes} backend={outcome.Backend} :: {outcome.Error ?? ""}");
-                    if (outcome.Ok) break;
                 }
                 wal.AppendTerminal(jobId, outcome.Ok ? 0 : 1);
                 wal.CompactIfNeeded();
