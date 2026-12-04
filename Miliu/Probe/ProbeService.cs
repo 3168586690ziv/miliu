@@ -52,6 +52,8 @@ public sealed class ProbeService
         {
             var st = await _static.FetchWithPolicyAsync(url, ct);
             result.StaticMs = sw.ElapsedMilliseconds;
+            result.StaticOk = st.Ok;
+            if (!st.Ok) result.Error = st.Error;
             if (st.Ok)
             {
                 baseUrl = st.FinalUrl!;
@@ -80,6 +82,8 @@ public sealed class ProbeService
                 dyn = await _dynamic.ProbeAsync(url, ct);
             }
             result.DynamicMs = dyn.NavMs;
+            result.DynamicOk = dyn.Ok;
+            if (!dyn.Ok && result.Error == null) result.Error = dyn.Error;
             if (dyn.Ok)
             {
                 if (string.IsNullOrEmpty(result.FinalUrl)) result.FinalUrl = dyn.FinalUrl ?? "";

@@ -31,6 +31,10 @@ public sealed class ProbeResult
     public double StaticMs { get; set; }
     public double DynamicMs { get; set; }
     public string? Error { get; set; }
+    /// 抓取层事实：静态腿是否拿到页面 / 动态腿导航是否成功。
+    /// 用于区分「抓取层失败」（两者皆否）与「无候选」（拿到页面但候选 0）——两者此前都记为 FAILED。
+    public bool StaticOk { get; set; }
+    public bool DynamicOk { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Title { get; set; }
 }

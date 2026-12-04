@@ -46,6 +46,8 @@ public sealed class DynamicProbe : IDisposable
 
     private readonly Window _win;
     private readonly WebView2 _wv;
+    private readonly string _profileDir;
+    private bool _envReady;
 
     /// 供 cookie 导入等外部接线使用的 CoreWebView2（EnsureReady 之后有效）。
     public CoreWebView2? Core => _wv.CoreWebView2;
@@ -69,11 +71,15 @@ public sealed class DynamicProbe : IDisposable
             Left = -32000,
             Top = -32000,
         };
+        _profileDir = Environment.GetEnvironmentVariable("MILIU_WV2_PROFILE") is { Length: > 0 } wvProfile
+            ? wvProfile
+            : @"D:\Projects\miliu-windows\build\wv2data";
         _wv = new WebView2
         {
             CreationProperties = new CoreWebView2CreationProperties
             {
-                UserDataFolder = @"D:\Projects\miliu-windows\build\wv2data",
+                // 并发批量探测时每个进程必须用独立 profile：WebView2 不允许多进程共享同一 UserDataFolder
+                UserDataFolder = _profileDir,
             },
         };
         _win.Content = new Grid { Children = { _wv } };
@@ -165,7 +171,22 @@ public sealed class DynamicProbe : IDisposable
     public async Task EnsureReadyAsync(CancellationToken ct)
     {
         _win.Show();
-        await _wv.EnsureCoreWebView2Async();
+        if (!_envReady)
+        {
+            // 进程级代理（环境变量 MILIU_PROXY）：经自定义环境注入 --proxy-server，不改系统设置
+            var proxy = Environment.GetEnvironmentVariable("MILIU_PROXY");
+            if (proxy is { Length: > 0 })
+            {
+                var env = await CoreWebView2Environment.CreateAsync(null, _profileDir,
+                    new CoreWebView2EnvironmentOptions { AdditionalBrowserArguments = "--proxy-server=" + proxy });
+                await _wv.EnsureCoreWebView2Async(env);
+            }
+            else
+            {
+                await _wv.EnsureCoreWebView2Async();
+            }
+            _envReady = true;
+        }
         await _ready.Task.WaitAsync(ct);
         RdLog.Info("dyn", "WebView2 ready, wired=" + _wired);
     }

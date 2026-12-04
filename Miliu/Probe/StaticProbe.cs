@@ -31,6 +31,10 @@ public sealed record StaticResult(bool Ok, string? FinalUrl, string? Html, strin
 
 public sealed class StaticProbe
 {
+    /// 进程级代理（环境变量 MILIU_PROXY）：批量实测用，不改系统设置；未设置时沿用系统代理行为。
+    internal static string? ForcedProxy =>
+        Environment.GetEnvironmentVariable("MILIU_PROXY") is { Length: > 0 } p ? p : null;
+
     private static readonly HttpClient Http = new(new HttpClientHandler
     {
         AllowAutoRedirect = false,      // 重定向逐跳过安全策略（对齐 Mac 版语义）
@@ -38,6 +42,7 @@ public sealed class StaticProbe
         SslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls13,
         UseProxy = true,                // 跟随系统代理
         CheckCertificateRevocationList = true,   // 平台层吊销检查（.NET 默认 false → 已吊销证书曾被放行）
+        Proxy = ForcedProxy != null ? new WebProxy(ForcedProxy) : null,   // 进程级代理（未设置则用系统代理）
         ServerCertificateCustomValidationCallback = (_, cert, chain, errors) =>
         {
             var ok = Miliu.Policy.TlsTrust.Validate(cert, chain, errors, out var verdict, out var reason);
@@ -133,6 +138,7 @@ public sealed class StaticProbe
 
     private static string? SystemProxyArg()
     {
+        if (ForcedProxy != null) return "-x " + ForcedProxy;   // 进程级代理优先（批量实测）
         if (!UrlPolicy.SystemProxyIsActive()) return null;
         try
         {
