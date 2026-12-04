@@ -46,6 +46,9 @@ public sealed class DynamicProbe : IDisposable
 
     private readonly Window _win;
     private readonly WebView2 _wv;
+
+    /// 供 cookie 导入等外部接线使用的 CoreWebView2（EnsureReady 之后有效）。
+    public CoreWebView2? Core => _wv.CoreWebView2;
     private readonly TaskCompletionSource<bool> _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly ConcurrentDictionary<string, byte> _netUrls = new();
     private readonly object _bodiesGate = new();
@@ -159,7 +162,7 @@ public sealed class DynamicProbe : IDisposable
 
     public void Show() => _win.Show();
 
-    private async Task EnsureReadyAsync(CancellationToken ct)
+    public async Task EnsureReadyAsync(CancellationToken ct)
     {
         _win.Show();
         await _wv.EnsureCoreWebView2Async();

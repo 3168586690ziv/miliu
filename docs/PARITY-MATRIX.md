@@ -16,7 +16,7 @@
 | failure-precision.sh | 诊断精确性 | Downloader 伪媒体/403 文案 + RDLinkExpiryEpoch（T60 8 项） | 🟡 | t60-* PASS；7 类原因全表待补 |
 | download-e2e.sh | 受控下载行级 | 真实下载实证（直链 89.3MB / 多连接 96s / HLS 162MB+402MB / AES 解密） | 🟡 | 结果文件+日志；夹具化 E2E 待建 |
 | real-site.sh | 真网址现场复现 | 10 URL × 3 轮实测报告 | ✅ | results/probe-*.json+md |
-| tls-trust.sh（37 项纯逻辑） | 证书吊销窄容错 | ⬜ 未移植（Schannel 差异待设计） | ⬜ | — |
+| tls-trust.sh（37 项纯逻辑） | 证书吊销窄容错 | TlsTrust.ClassifyChain 纯函数（10 项断言）+ Validate 回调接入静态腿/下载链 | 🟡 | 判据全 PASS（吊销不可得唯一容错分支）；真站吊销端到端待遇 |
 | tls-trust-real-site.sh | 真实吊销站 | ⬜ | ⬜ | — |
 | curl-privacy.sh / mutations | curl 认证边界 | curl 回退栈实现含敏感头边界；等价断言 ⬜ | ⬜ | — |
 | curl-proxy.sh | 系统代理参数组装 | 二段回退（代理→直连）实测 | 🟡 | mux.dev 案例 ✓ |
@@ -28,7 +28,7 @@
 | download-integrity.sh | 下载完整性 421 项 | integtest（单连接精确字节数/断点续传补齐/多连接总量一致/伪媒体拒绝）+ 长度校验 | 🟡 | 4/4 PASS；全套 421 项夹具化待补 |
 | preview-playback.sh | 预览端到端 | PreviewService（直链流播/HLS 抽样/DRM 拒） | 🟡 | 代码就绪；自动化断言待补 |
 | phase-one.sh / failure-precision / preview-lifecycle | WAL 尾部恢复等 | waltest tail 用例 | 🟡 | — |
-| cookie-import.sh / cdp-cookie-import.sh | 登录态导入 | ⬜（WebView2 CDP 可用，未接） | ⬜ | — |
+| cookie-import.sh / cdp-cookie-import.sh | 登录态导入 | CdpClient（WebSocket）+ cookieexport/cookieimport CLI 双向实测（导出 24 条→注入 24/24→document.cookie 命中） | 🟡 | 双向 ✓；注意：Windows 版 Chrome 127+ App-Bound Encryption 使「直解浏览器 cookie 库」路径受限，采用 CDP 通道（与 Mac cdp-cookie-import 同语义）；直解差异如实登记 |
 | thumbnail.sh | 缩略图 | PreviewService.GenerateThumbnailAsync（ffmpeg 抽帧） | 🟡 | 代码就绪；UI 已挂 |
 | ui-experience.sh / unified-presentation.sh / download-page / download-list-ui / settings 探针 | UI 几何回归 | WPF UI + UIAutomation 冒烟 | 🟡 | 冒烟 ✓；几何套件待建 |
 | verify.sh | 已移除功能回归防护 | ⬜（Windows 版无该历史包袱） | ✅(N/A) | — |

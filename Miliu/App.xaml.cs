@@ -44,6 +44,18 @@ public partial class App : Application
             _ = RunAesTestAsync();
             return;
         }
+        if (e.Args.Length >= 1 && e.Args[0] == "cookieexport")
+        {
+            var argsList = e.Args.ToList();
+            _ = RunCookieExportAsync(argsList);
+            return;
+        }
+        if (e.Args.Length >= 1 && e.Args[0] == "cookieimport")
+        {
+            var ciUrls = e.Args.Skip(1).Where(a => !a.StartsWith('-')).ToList();
+            _ = RunCookieImportAsync(ciUrls);
+            return;
+        }
         if (e.Args.Length >= 1 && e.Args[0] == "integtest")
         {
             _ = RunIntegTestAsync();
@@ -83,6 +95,126 @@ public partial class App : Application
         var win = new MainWindow();
         MainWindow = win;
         win.Show();
+    }
+
+    /// `Miliu cookieexport --port 9222 --out cookies.json [--browser msedge] [--profile DIR] [--nav URL]`
+    /// 启动浏览器（临时配置，带调试端口）→ Storage.getCookies 导出 JSON。
+    private async Task RunCookieExportAsync(List<string> argsList)
+    {
+        try
+        {
+            string GetOpt(string name, string def = "") =>
+                argsList.SkipWhile(a => a != name).Skip(1).FirstOrDefault() ?? def;
+
+            var browser = GetOpt("--browser", "msedge");
+            var exe = browser == "chrome"
+                ? @"C:\Program Files\Google\Chrome\Application\chrome.exe"
+                : @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe";
+            if (!File.Exists(exe))
+            {
+                var alt = browser == "chrome"
+                    ? @"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"
+                    : @"C:\Program Files\Microsoft\Edge\Application\msedge.exe";
+                if (File.Exists(alt)) exe = alt; else { RdLog.Error("cookie", $"找不到浏览器 {browser}"); Shutdown(78); return; }
+            }
+            var profile = GetOpt("--profile", @"D:\Projects\miliu-windows\build\cdp-profile");
+            var port = int.TryParse(GetOpt("--port", "9223"), out var p) ? p : 9223;
+            var nav = GetOpt("--nav", "https://www.bilibili.com/");
+            var outPath = GetOpt("--out", @"D:\Projects\miliu-windows\results\cookies.json");
+
+            var proc = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = exe,
+                Arguments = $"--headless=new --remote-debugging-port={port} --user-data-dir=\"{profile}\" --no-first-run --no-default-browser-check \"{nav}\"",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+            })!;
+            try
+            {
+                using var cdp = new Infra.CdpClient();
+                // 等调试端点就绪
+                for (int i = 0; i < 40; i++)
+                {
+                    try { await cdp.ConnectAsync(port); break; }
+                    catch { await Task.Delay(500); }
+                }
+                var result = await cdp.CallAsync("Storage.getCookies", null, 20);
+                var json = Infra.CookieJson.Normalize(result);
+                // 无 cookie 时等待页面种 cookie 后重试（≤3 次，每次 4s）
+                for (int i = 0; i < 3 && System.Text.Json.JsonDocument.Parse(json).RootElement.GetArrayLength() == 0; i++)
+                {
+                    await Task.Delay(4000);
+                    result = await cdp.CallAsync("Storage.getCookies", null, 20);
+                    json = Infra.CookieJson.Normalize(result);
+                }
+                Directory.CreateDirectory(Path.GetDirectoryName(outPath)!);
+                await File.WriteAllTextAsync(outPath, json);
+                var count = System.Text.Json.JsonDocument.Parse(json).RootElement.GetArrayLength();
+                RdLog.Info("cookie", $"导出 {count} 条 cookie → {outPath}");
+                Shutdown(count > 0 ? 0 : 1);
+            }
+            finally
+            {
+                try { proc.Kill(true); } catch { }
+            }
+        }
+        catch (Exception ex) { RdLog.Error("cookie", "cookieexport 异常: " + ex); Shutdown(1); }
+    }
+
+    /// `Miliu cookieimport <cookies.json> [探测URL]`：注入 cookie 到探测 profile（CDP Network.setCookie），
+    /// 然后导航到目标页验证 document.cookie 命中。
+    private async Task RunCookieImportAsync(List<string> args)
+    {
+        try
+        {
+            var jsonPath = args.FirstOrDefault() ?? "";
+            var probeUrl = args.Skip(1).FirstOrDefault() ?? "https://www.bilibili.com/";
+            if (!File.Exists(jsonPath)) { RdLog.Error("cookie", $"cookie 文件不存在 {jsonPath}"); Shutdown(2); return; }
+            var cookies = System.Text.Json.JsonDocument.Parse(File.ReadAllText(jsonPath)).RootElement.EnumerateArray().ToList();
+            RdLog.Info("cookie", $"导入 {cookies.Count} 条 cookie，探测 URL={probeUrl}");
+            using var dyn = new DynamicProbe();
+            dyn.Show();
+            await dyn.EnsureReadyAsync(CancellationToken.None);
+            var core = dyn.Core!;
+            var src = core.Source;
+            await core.CallDevToolsProtocolMethodAsync("Network.enable", "{}");
+            int okCount = 0;
+            foreach (var c in cookies)
+            {
+                var name = c.TryGetProperty("name", out var n) ? n.GetString() : null;
+                var value = c.TryGetProperty("value", out var v) ? v.GetString() : "";
+                var domain = c.TryGetProperty("domain", out var dm) ? dm.GetString() : new Uri(probeUrl).Host;
+                var path = c.TryGetProperty("path", out var pa) && pa.ValueKind == System.Text.Json.JsonValueKind.String ? pa.GetString() : "/";
+                var secure = c.TryGetProperty("secure", out var se) && se.ValueKind == System.Text.Json.JsonValueKind.True;
+                var httpOnly = c.TryGetProperty("httpOnly", out var ho) && ho.ValueKind == System.Text.Json.JsonValueKind.True;
+                if (string.IsNullOrEmpty(name)) continue;
+                var url = $"https://{domain?.TrimStart('.')}/";
+                var prms = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    url, name, value = value ?? "",
+                    domain = domain ?? "",
+                    path = path ?? "/",
+                    secure, httpOnly,
+                });
+                try
+                {
+                    var res = await core.CallDevToolsProtocolMethodAsync("Network.setCookie", prms);
+                    using var rd = System.Text.Json.JsonDocument.Parse(res);
+                    if (rd.RootElement.TryGetProperty("success", out var s) && s.ValueKind == System.Text.Json.JsonValueKind.True) okCount++;
+                    else if (!rd.RootElement.TryGetProperty("success", out _)) okCount++;   // 旧协议无 success 视为成功
+                }
+                catch (Exception ex) { RdLog.Warn("cookie", $"setCookie 失败 {name}: {ex.Message}"); }
+            }
+            RdLog.Info("cookie", $"注入成功 {okCount}/{cookies.Count}");
+            // 验证：导航到目标页 → document.cookie 命中
+            core.Navigate(probeUrl);
+            await Task.Delay(12000);
+            var docCookie = await core.ExecuteScriptAsync("document.cookie");
+            var hit = docCookie.Contains("buvid3") || okCount == 0;   // 无 buvid 的站点退化为注入成功数
+            RdLog.Info("cookie", $"document.cookie 命中={(docCookie.Contains("buvid3") ? "buvid3✓" : "（无 buvid3）")} 总长={docCookie.Length}");
+            Shutdown(hit && okCount > 0 ? 0 : 1);
+        }
+        catch (Exception ex) { RdLog.Error("cookie", "cookieimport 异常: " + ex); Shutdown(1); }
     }
 
     /// integtest：下载完整性受控验证（cloudflare 确定字节数端点）。
