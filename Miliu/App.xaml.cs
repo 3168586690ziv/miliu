@@ -92,6 +92,11 @@ public partial class App : Application
             _ = RunProbeSiteCliAsync(urls);
             return;
         }
+        if (e.Args.Length >= 1 && e.Args[0] == "tlstest")
+        {
+            _ = RunTlsTestAsync();
+            return;
+        }
         if (e.Args.Length >= 1 && e.Args[0] == "uigeomtest")
         {
             _ = RunUiGeomTestAsync();
@@ -1330,6 +1335,38 @@ public partial class App : Application
             try { win.Close(); } catch { }
         }
         Console.WriteLine($"[Info/uigeomtest] {total - fail}/{total} 通过");
+        Shutdown(fail == 0 ? 0 : 1);
+    }
+
+    /// tlstest：真站 TLS 信任端到端回归守卫（已吊销 / 已过期 / 正常 三站对照）。
+    /// 守卫的缺陷：HttpClientHandler 未开吊销检查 + Validate 在 errors==None 时早退 → 已吊销证书被放行。
+    private async Task RunTlsTestAsync()
+    {
+        int fail = 0, total = 0;
+        void Check(bool ok, string stage, string reason)
+        {
+            total++;
+            Console.WriteLine($"TEST_RESULT stage={stage} status={(ok ? "PASS" : "FAIL")} reason={reason}");
+            if (!ok) fail++;
+        }
+        try
+        {
+            var probe = new StaticProbe();
+            // 1) 已吊销：必须拒
+            var revoked = await probe.FetchWithPolicyAsync("https://revoked.badssl.com/", CancellationToken.None);
+            Check(!revoked.Ok, "tls-real-revoked", $"已吊销站应被拒，实际 ok={revoked.Ok} err={revoked.Error ?? "(无)"}");
+            // 2) 已过期：必须拒
+            var expired = await probe.FetchWithPolicyAsync("https://expired.badssl.com/", CancellationToken.None);
+            Check(!expired.Ok, "tls-real-expired", $"已过期站应被拒，实际 ok={expired.Ok} err={expired.Error ?? "(无)"}");
+            // 3) 正常站：必须放行（防误伤）
+            var good = await probe.FetchWithPolicyAsync("https://badssl.com/", CancellationToken.None);
+            Check(good.Ok, "tls-real-good", $"正常站应放行，实际 ok={good.Ok} err={good.Error ?? "(无)"}");
+        }
+        catch (Exception ex)
+        {
+            Check(false, "tls-real-exception", ex.GetType().Name + ": " + ex.Message);
+        }
+        Console.WriteLine($"[Info/tlstest] {total - fail}/{total} 通过");
         Shutdown(fail == 0 ? 0 : 1);
     }
 }

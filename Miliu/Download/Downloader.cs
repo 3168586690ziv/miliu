@@ -19,6 +19,7 @@ public static class Downloader
         AllowAutoRedirect = false,
         UseProxy = true,
         SslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls13,
+        CheckCertificateRevocationList = true,   // 平台层吊销检查（.NET 默认 false → 已吊销证书曾被放行）
         ServerCertificateCustomValidationCallback = (_, cert, chain, errors) =>
         {
             var ok = Miliu.Policy.TlsTrust.Validate(cert, chain, errors, out var verdict, out var reason);

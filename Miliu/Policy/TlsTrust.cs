@@ -66,9 +66,34 @@ public static class TlsTrust
         }
         if (errors == SslPolicyErrors.None)
         {
-            verdict = TlsVerdict.Trust;
-            reason = "系统信任";
-            return true;
+            // 平台无错 ≠ 吊销已查：.NET 的 HttpClientHandler 默认不做吊销检查（CheckCertificateRevocationList=false），
+            // 平台可能对「已吊销」证书直接报 None。此处必须自建链复核吊销状态，否则 fail-closed 被击穿
+            // （2026-12-05 真站实测：revoked.badssl.com 曾以 200 放行）。
+            try
+            {
+                using var verify = new X509Chain();
+                verify.ChainPolicy.RevocationMode = X509RevocationMode.Online;
+                verify.ChainPolicy.RevocationFlag = X509RevocationFlag.ExcludeRoot;
+                verify.Build(cert);
+                var vflags = X509ChainStatusFlags.NoError;
+                foreach (var s in verify.ChainStatus) vflags |= s.Status;
+                if (vflags.HasFlag(X509ChainStatusFlags.Revoked))
+                {
+                    verdict = TlsVerdict.RejectRevoked;
+                    reason = "RejectRevoked flags=" + vflags;
+                    return false;   // 宁严勿宽：自建链证实已吊销 → 拒
+                }
+                verdict = TlsVerdict.Trust;
+                reason = "系统信任（吊销已复核 flags=" + vflags + "）";
+                return true;
+            }
+            catch (Exception ex)
+            {
+                // 复核取不到结论 = 吊销状态不可得（唯一容错分支）：平台链已通过，维持系统信任避免误伤正常站
+                verdict = TlsVerdict.Trust;
+                reason = "系统信任（吊销复核不可得: " + ex.Message + "）";
+                return true;
+            }
         }
         try
         {
