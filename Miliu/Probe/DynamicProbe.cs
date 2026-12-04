@@ -1,6 +1,7 @@
 // DynamicProbe.cs — 动态渲染腿（移植自 WebProbe.m / RDHybridPageProbe.m 的 WebKit 腿语义）
 //   WebView2 离屏渲染：导航 → 收集 DOM 媒体 + performance 资源 + 网络层全量 URL。
 using System.Collections.Concurrent;
+using System.IO;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
@@ -11,15 +12,16 @@ using Miliu.Infra;
 namespace Miliu.Probe;
 
 public sealed record DynamicResult(
-    bool Ok, string? FinalUrl, List<string> MediaUrls, string? Error, int NavMs);
+    bool Ok, string? FinalUrl, List<string> MediaUrls, string? Error, int NavMs, string? Title = null);
 
 public sealed class DynamicProbe : IDisposable
 {
     private const string CollectJs = """
         (() => {
-          const out = { dom: [], perf: [] };
+          const out = { dom: [], perf: [], title: "" };
           const MEDIA = /\.(m3u8|mpd|mp4|webm|mkv|mov|m4v|flv|ts|mp3|m4a|aac|ogg|wav)([?#]|$)/i;
           const push = (u) => { if (u) out.dom.push(String(u)); };
+          try { out.title = String(document.title || ""); } catch (e) {}
           try {
             document.querySelectorAll('video,audio,source,a[href]').forEach(el => {
               const tag = el.tagName.toLowerCase();
@@ -46,6 +48,8 @@ public sealed class DynamicProbe : IDisposable
     private readonly WebView2 _wv;
     private readonly TaskCompletionSource<bool> _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly ConcurrentDictionary<string, byte> _netUrls = new();
+    private readonly object _bodiesGate = new();
+    private readonly List<string> _bodyHits = new();
     private volatile bool _wired;
 
     public DynamicProbe()
@@ -84,6 +88,38 @@ public sealed class DynamicProbe : IDisposable
                 // 不拦截：让请求照常进行
             };
             core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All);
+            // body-scan（Mac 版 RealBodyScanTests 语义）：接口响应体 JSON/文本里的媒体 URL
+            core.WebResourceResponseReceived += async (_, args) =>
+            {
+                try
+                {
+                    string? ct = args.Response?.Headers?.GetHeader("Content-Type");
+                    if (string.IsNullOrEmpty(ct)) return;
+                    var mime = ct.Split(';')[0].Trim().ToLowerInvariant();
+                    if (!(mime.StartsWith("text/") || mime.Contains("json") || mime.Contains("xml"))) return;
+                    var content = await args.Response!.GetContentAsync();
+                    if (content == null) return;
+                    await using var ms = new MemoryStream();
+                    var buf = new byte[64 * 1024];
+                    int total = 0, n;
+                    while (total < 2 * 1024 * 1024 && (n = await content.ReadAsync(buf.AsMemory(0, buf.Length))) > 0)
+                    {
+                        ms.Write(buf, 0, n);
+                        total += n;
+                    }
+                    var text = System.Text.Encoding.UTF8.GetString(ms.ToArray());
+                    if (total >= 2 * 1024 * 1024) return;   // 超大响应体不扫（截断会产生假 URL）
+                    foreach (System.Text.RegularExpressions.Match m in
+                        System.Text.RegularExpressions.Regex.Matches(text,
+                            @"https?:\\?/\\?/[\w\-.~:/?#\[\]@!$&'()*+,;=%\\]+?\.(?:m3u8|mpd|mp4|m4s|webm|mkv|ts|mp3|m4a|aac)(?:\?[\w\-.~:/?#\[\]@!$&'()*+,;=%\\]*)?",
+                            System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                    {
+                        var hit = m.Value.Replace("\\/", "/").Replace("\\u0026", "&");
+                        lock (_bodiesGate) { if (_bodyHits.Count < 500) _bodyHits.Add(hit); }
+                    }
+                }
+                catch { /* 单个响应失败不拖累整条链 */ }
+            };
             _wired = true;
             _ready.TrySetResult(true);
         };
@@ -134,6 +170,7 @@ public sealed class DynamicProbe : IDisposable
 
         var finalUrl = _wv.CoreWebView2.Source;
         var media = new List<string>();
+        string? title = null;
         try
         {
             var raw = await _wv.CoreWebView2.ExecuteScriptAsync(CollectJs);
@@ -142,14 +179,28 @@ public sealed class DynamicProbe : IDisposable
                 foreach (var v in dom.EnumerateArray()) media.Add(v.GetString() ?? "");
             if (doc.RootElement.TryGetProperty("perf", out var perf))
                 foreach (var v in perf.EnumerateArray()) media.Add(v.GetString() ?? "");
+            if (doc.RootElement.TryGetProperty("title", out var t))
+            {
+                title = t.GetString();
+                if (!string.IsNullOrWhiteSpace(title))
+                {
+                    title = title.Replace("&nbsp;", " ").Trim();
+                    if (title.Length > 300) title = title[..300];
+                }
+            }
         }
         catch (Exception ex)
         {
             RdLog.Warn("dyn", "ExecuteScript 失败: " + ex.Message);
         }
         foreach (var u in _netUrls) media.Add(u.Key);
+        lock (_bodiesGate)
+        {
+            media.AddRange(_bodyHits);   // body-scan：接口响应体 JSON/文本里发现的媒体 URL
+            _bodyHits.Clear();
+        }
 
-        return new DynamicResult(ok, finalUrl, media.Where(s => !string.IsNullOrEmpty(s)).ToList(), null, (int)sw.ElapsedMilliseconds);
+        return new DynamicResult(ok, finalUrl, media.Where(s => !string.IsNullOrEmpty(s)).ToList(), null, (int)sw.ElapsedMilliseconds, title);
     }
 
     public void Dispose()

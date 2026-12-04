@@ -70,16 +70,23 @@ public sealed class ProbeService
             RdLog.Warn("probe", $"静态腿异常 {url} :: {ex.GetType().Name}: {ex.Message}");
         }
 
-        // ── 动态腿（WebView2 离屏）──
+        // ── 动态腿（WebView2 离屏，失败或零媒体时重试一次——douyin 类站点常一击不中）──
         try
         {
             var dyn = await _dynamic.ProbeAsync(url, ct);
+            if (!dyn.Ok && dyn.MediaUrls.Count == 0)
+            {
+                RdLog.Warn("probe", $"动态腿未定稿（{dyn.Error}），重试一次 {url}");
+                dyn = await _dynamic.ProbeAsync(url, ct);
+            }
             result.DynamicMs = dyn.NavMs;
             if (dyn.Ok)
             {
                 if (string.IsNullOrEmpty(result.FinalUrl)) result.FinalUrl = dyn.FinalUrl ?? "";
                 baseUrl = string.IsNullOrEmpty(result.FinalUrl) ? baseUrl : result.FinalUrl;
             }
+            if (string.IsNullOrEmpty(result.Title) && !string.IsNullOrEmpty(dyn.Title))
+                result.Title = dyn.Title;
             foreach (var raw in dyn.MediaUrls)
             {
                 string abs;
@@ -225,7 +232,26 @@ public sealed class ProbeService
         _ => "360p",
     };
 
-    // ---- 分片收口 / 同族聚合 / 链接签名新鲜度（移植 Mac 版 segment-filter 与第 41 轮 RDLinkExpiryEpoch）----
+    /// 下载用候选排名（Mac 版 DownloadLinkRefresher 语义）：
+    /// 新鲜签名 > 未知 > 过期；同档位内档位多者优先、最高档大者优先、直链优先。
+    public static IEnumerable<MediaCandidate> RankForDownload(ProbeResult r, long now)
+    {
+        static int FreshRank(MediaCandidate c, long n)
+        {
+            var e = LinkExpiryEpoch(c.Url);
+            if (e > n) return 1;   // Fresh
+            if (e == 0) return 0;  // Unknown：不参与让位，也不因此拒绝
+            return -1;             // Expired：让位
+        }
+        return r.Candidates
+            .Where(c => c.Kind is "Video" or "Manifest")
+            .OrderByDescending(c => FreshRank(c, now))
+            .ThenByDescending(c => c.Tiers.Count)
+            .ThenByDescending(c => c.Tiers
+                .Select(t => int.TryParse(t.TrimEnd('p'), out var n) ? n : 0)
+                .DefaultIfEmpty(0).Max())
+            .ThenBy(c => c.Ext == "m3u8" ? 0 : 1);
+    }
 
     /// 链接过期时刻：只认 expires/expire/expiry/exp 四键，以及 token/secure/signature/sig
     /// 逗号后的纯十进制尾缀（9–12 位、>1e9）；解析不出一律 0（Unknown），绝不猜。

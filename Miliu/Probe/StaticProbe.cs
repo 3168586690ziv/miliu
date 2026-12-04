@@ -10,7 +10,7 @@ namespace Miliu.Probe;
 
 public static class MediaExt
 {
-    public static readonly string[] Video = { "mp4", "webm", "mkv", "mov", "m4v", "avi", "flv", "ts" };
+    public static readonly string[] Video = { "mp4", "webm", "mkv", "mov", "m4v", "avi", "flv", "ts", "m4s" };
     public static readonly string[] Manifest = { "m3u8", "mpd" };
     public static readonly string[] Audio = { "mp3", "m4a", "aac", "ogg", "wav", "flac", "opus" };
     public static readonly string[] Image = { "jpg", "jpeg", "png", "gif", "webp", "avif" };
