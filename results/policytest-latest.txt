@@ -79,6 +79,16 @@ TEST_RESULT stage=family-segments status=PASS reason=ͬ·����ͬ��Ƭ/
 TEST_RESULT stage=family-distinct status=PASS reason=��ͬ·����ͬ��
 TEST_RESULT stage=tier-from-url status=PASS reason=�ļ�������ʶ��
 TEST_RESULT stage=tier-map status=PASS reason=����ӳ��߽�
+TEST_RESULT stage=tls-clean status=PASS reason=�޴� = ����
+TEST_RESULT stage=tls-revoked status=PASS reason=�ѵ��� = ��
+TEST_RESULT stage=tls-revoked-strict status=PASS reason=���� + ״̬δ֪�����Ծܣ���������
+TEST_RESULT stage=tls-offline status=PASS reason=�������� = Ψһ�ݴ��֧
+TEST_RESULT stage=tls-unknown status=PASS reason=����״̬δ֪ = �ݴ�
+TEST_RESULT stage=tls-offline-partial status=PASS reason=���ߵ��� PartialChain �ݴ�
+TEST_RESULT stage=tls-untrusted status=PASS reason=�����Ÿ� = ��
+TEST_RESULT stage=tls-offline-expired status=PASS reason=���� + ���ڲ����Ծ�
+TEST_RESULT stage=tls-partial status=PASS reason=�����߽��͵� PartialChain = ��
+TEST_RESULT stage=tls-badsig status=PASS reason=ǩ����Ч = ��
 TEST_RESULT stage=manifest-none status=PASS reason=METHOD=NONE ���� DRM/����
 TEST_RESULT stage=manifest-aes128 status=PASS reason=AES-128 ��Ǽ���
 TEST_RESULT stage=manifest-fairplay status=PASS reason=SAMPLE-AES/FairPlay ��� DRM
@@ -87,4 +97,4 @@ TEST_RESULT stage=manifest-keyrotation-order status=PASS reason=�ֻ���ڶ
 TEST_RESULT stage=manifest-implicit-iv status=PASS reason=��ʽ IV ���鹹����
 TEST_RESULT stage=manifest-dash-drm status=PASS reason=DASH ContentProtection һ�ɱ� DRM
 TEST_RESULT stage=manifest-dash-tiers status=PASS reason=DASH ��λ�� DRM ��
-[Info/policytest] 87/87 ͨ��
+[Info/policytest] 97/97 ͨ��

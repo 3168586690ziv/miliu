@@ -1,0 +1,994 @@
+[
+  {
+    "InputUrl": "https://www.bilibili.com/video/BV1GJ411x7h7/",
+    "FinalUrl": "https://www.bilibili.com/video/BV1GJ411x7h7/",
+    "Status": "OK",
+    "Reason": null,
+    "Candidates": [
+      {
+        "Url": "https://svxm5w.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2-1-100022.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&mid=0&deadline=1796410829&gen=playurlv3&os=mcdn&oi=3073871351&trid=0000938a03cfd03f4166b1b89f14fcca94eu&platform=pc&nbs=1&uipk=5&og=cos&upsig=7ccaa94576308535b3918d7aca8998e8&uparams=e,mid,deadline,gen,os,oi,trid,platform,nbs,uipk,og&mcdnid=50064037&sche=rspull&u=0.50&bvc=vod&nettype=0&bw=157079&lrs=80&V=v3.1.4.0&prs=2&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://svxm5w.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2-1-30216.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&deadline=1796410829&nbs=1&uipk=5&trid=0000938a03cfd03f4166b1b89f14fcca94eu&gen=playurlv3&mid=0&platform=pc&oi=3073871351&os=mcdn&og=hw&upsig=ca2caeed92c23bbccbed6a0a818b8166&uparams=e,deadline,nbs,uipk,trid,gen,mid,platform,oi,os,og&mcdnid=50064037&sche=rspull&u=0.50&bvc=vod&nettype=0&bw=44043&lrs=80&V=v3.1.4.0&prs=2&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://svxm5w.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2x1-1-100110.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&platform=pc&nbs=1&uipk=5&gen=playurlv3&og=ali&deadline=1796410829&oi=3073871351&trid=0000938a03cfd03f4166b1b89f14fcca94eu&mid=0&os=mcdn&upsig=dbb5c3a65935cc85ac5739dbaca3cd6c&uparams=e,platform,nbs,uipk,gen,og,deadline,oi,trid,mid,os&mcdnid=50064037&sche=rspull&u=0.50&bvc=vod&nettype=0&bw=218859&lrs=80&V=v3.1.4.0&prs=2&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcoso1.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2x1-1-100110.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&trid=938a03cfd03f4166b1b89f14fcca94eu&platform=pc&deadline=1796410829&gen=playurlv3&os=coso1bv&oi=3073871351&mid=0&nbs=1&uipk=5&og=cos&upsig=590c6e8bbe3bd36c5d7879cdbdaa106d&uparams=e,trid,platform,deadline,gen,os,oi,mid,nbs,uipk,og&bvc=vod&nettype=0&bw=218859&lrs=80&V=v3.1.4.0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcos.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2x1-1-100110.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&oi=3073871351&mid=0&deadline=1796410829&nbs=1&gen=playurlv3&os=cosbv&og=cos&trid=938a03cfd03f4166b1b89f14fcca94eu&platform=pc&uipk=5&upsig=2fbb7841eb7aaac5cbc44ed665be412b&uparams=e,oi,mid,deadline,nbs,gen,os,og,trid,platform,uipk&bvc=vod&nettype=0&bw=218859&lrs=80&V=v3.1.4.0&build=0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://b-baa0a8b36v405flidjs7h5l3dj69b.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2-1-30032.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&os=mcdn&og=hw&platform=pc&deadline=1796410829&gen=playurlv3&oi=3073871351&trid=0000938a03cfd03f4166b1b89f14fcca94eu&mid=0&nbs=1&uipk=5&upsig=716061c59574aab97a46f3bd0656bc1b&uparams=e,os,og,platform,deadline,gen,oi,trid,mid,nbs,uipk&mcdnid=50061337&sche=lr&u=0.44&bvc=vod&nettype=0&bw=787656&lrs=80&V=v3.1.4.0&build=0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorhwo1.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30032.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&deadline=1796410829&uipk=5&oi=3073871351&trid=938a03cfd03f4166b1b89f14fcca94eu&platform=pc&os=hwo1bv&og=hw&nbs=1&mid=0&gen=playurlv3&upsig=840200db952185d2142059dfa42b2c73&uparams=e,deadline,uipk,oi,trid,platform,os,og,nbs,mid,gen&bvc=vod&nettype=0&bw=787656&lrs=80&V=v3.1.4.0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorhw.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30032.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&oi=3073871351&trid=938a03cfd03f4166b1b89f14fcca94eu&mid=0&os=hwbv&deadline=1796410829&nbs=1&gen=playurlv3&og=hw&platform=pc&uipk=5&upsig=a80918ca400f48bb4b3d60b9a79116a4&uparams=e,oi,trid,mid,os,deadline,nbs,gen,og,platform,uipk&bvc=vod&nettype=0&bw=787656&lrs=80&V=v3.1.4.0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://svxm5w.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2-1-100023.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&trid=0000938a03cfd03f4166b1b89f14fcca94eu&mid=0&nbs=1&uipk=5&gen=playurlv3&oi=3073871351&platform=pc&deadline=1796410829&os=mcdn&og=hw&upsig=dd7d1cfa370c515026771d03315de45b&uparams=e,trid,mid,nbs,uipk,gen,oi,platform,deadline,os,og&mcdnid=50064037&sche=rspull&u=0.50&bvc=vod&nettype=0&bw=185618&lrs=80&V=v3.1.4.0&prs=2&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcoso1.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-100023.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&trid=938a03cfd03f4166b1b89f14fcca94eu&mid=0&platform=pc&deadline=1796410829&uipk=5&og=cos&oi=3073871351&nbs=1&gen=playurlv3&os=coso1bv&upsig=3e23955283affd73f5935319d129628a&uparams=e,trid,mid,platform,deadline,uipk,og,oi,nbs,gen,os&bvc=vod&nettype=0&bw=185618&lrs=80&V=v3.1.4.0&build=0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcos.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-100023.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&nbs=1&uipk=5&oi=3073871351&gen=playurlv3&os=cosbv&platform=pc&deadline=1796410829&trid=938a03cfd03f4166b1b89f14fcca94eu&mid=0&og=cos&upsig=c6ad928fcb2a36c99cd81c57054d4b76&uparams=e,nbs,uipk,oi,gen,os,platform,deadline,trid,mid,og&bvc=vod&nettype=0&bw=185618&lrs=80&V=v3.1.4.0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://svxm5w.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2x1-1-100109.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&oi=3073871351&trid=0000938a03cfd03f4166b1b89f14fcca94eu&mid=0&platform=pc&deadline=1796410829&og=hw&nbs=1&uipk=5&gen=playurlv3&os=mcdn&upsig=d31bba92e4b56c33314b64389be7d12c&uparams=e,oi,trid,mid,platform,deadline,og,nbs,uipk,gen,os&mcdnid=50064037&sche=rspull&u=0.50&bvc=vod&nettype=0&bw=153455&lrs=80&V=v3.1.4.0&prs=2&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcoso1.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2x1-1-100109.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&platform=pc&deadline=1796410829&nbs=1&uipk=5&oi=3073871351&trid=938a03cfd03f4166b1b89f14fcca94eu&mid=0&os=coso1bv&gen=playurlv3&og=cos&upsig=548fa4e96ee6935ba01f57e4848519c5&uparams=e,platform,deadline,nbs,uipk,oi,trid,mid,os,gen,og&bvc=vod&nettype=0&bw=153455&lrs=80&V=v3.1.4.0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcos.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2x1-1-100109.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&os=cosbv&og=cos&oi=3073871351&trid=938a03cfd03f4166b1b89f14fcca94eu&mid=0&platform=pc&gen=playurlv3&nbs=1&uipk=5&deadline=1796410829&upsig=3e6fdc2da9c6dd41afea8a443ea743e2&uparams=e,os,og,oi,trid,mid,platform,gen,nbs,uipk,deadline&bvc=vod&nettype=0&bw=153455&lrs=80&V=v3.1.4.0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://svxm5w.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2-1-30016.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&os=mcdn&og=ali&platform=pc&deadline=1796410829&nbs=1&uipk=5&oi=3073871351&trid=0000938a03cfd03f4166b1b89f14fcca94eu&mid=0&gen=playurlv3&upsig=afc7958cc80af935c1a16a5921dc940a&uparams=e,os,og,platform,deadline,nbs,uipk,oi,trid,mid,gen&mcdnid=50064037&sche=rspull&u=0.50&bvc=vod&nettype=0&bw=350649&lrs=80&V=v3.1.4.0&prs=2&build=0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcoso1.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30016.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&trid=938a03cfd03f4166b1b89f14fcca94eu&mid=0&deadline=1796410829&nbs=1&uipk=5&platform=pc&gen=playurlv3&os=coso1bv&og=cos&oi=3073871351&upsig=21e33e67bd1d5130bdee813c97b52a54&uparams=e,trid,mid,deadline,nbs,uipk,platform,gen,os,og,oi&bvc=vod&nettype=0&bw=350649&lrs=80&V=v3.1.4.0&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcos.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30016.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&uipk=5&gen=playurlv3&os=cosbv&og=cos&oi=3073871351&trid=938a03cfd03f4166b1b89f14fcca94eu&mid=0&platform=pc&deadline=1796410829&nbs=1&upsig=1403cd6c52c1f06bb97261947aac0e61&uparams=e,uipk,gen,os,og,oi,trid,mid,platform,deadline,nbs&bvc=vod&nettype=0&bw=350649&lrs=80&V=v3.1.4.0&build=0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcoso1.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-100022.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&nbs=1&gen=playurlv3&oi=3073871351&deadline=1796410829&uipk=5&os=coso1bv&og=hw&trid=938a03cfd03f4166b1b89f14fcca94eu&mid=0&platform=pc&upsig=5add0677b6e349f8aff9ab7398efb0c4&uparams=e,nbs,gen,oi,deadline,uipk,os,og,trid,mid,platform&bvc=vod&nettype=0&bw=157079&lrs=80&V=v3.1.4.0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcos.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-100022.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&platform=pc&deadline=1796410829&nbs=1&trid=938a03cfd03f4166b1b89f14fcca94eu&mid=0&uipk=5&oi=3073871351&gen=playurlv3&os=cosbv&og=hw&upsig=9e5a47f8ec4e6f76b9fe005b40d847e3&uparams=e,platform,deadline,nbs,trid,mid,uipk,oi,gen,os,og&bvc=vod&nettype=0&bw=157079&lrs=80&V=v3.1.4.0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcoso1.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30216.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&trid=938a03cfd03f4166b1b89f14fcca94eu&mid=0&gen=playurlv3&os=coso1bv&og=hw&platform=pc&deadline=1796410829&nbs=1&uipk=5&oi=3073871351&upsig=deadd9bb83998fac6eecf0a6a78afea2&uparams=e,trid,mid,gen,os,og,platform,deadline,nbs,uipk,oi&bvc=vod&nettype=0&bw=44043&lrs=80&V=v3.1.4.0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcos.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30216.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&uipk=5&gen=playurlv3&mid=0&deadline=1796410829&nbs=1&os=cosbv&og=hw&oi=3073871351&trid=938a03cfd03f4166b1b89f14fcca94eu&platform=pc&upsig=f12ee2c06e0255e59e188fc69080f7cb&uparams=e,uipk,gen,mid,deadline,nbs,os,og,oi,trid,platform&bvc=vod&nettype=0&bw=44043&lrs=80&V=v3.1.4.0&build=0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://x5z559j.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2-1-30232.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&platform=pc&nbs=1&oi=3073871351&trid=0000938a03cfd03f4166b1b89f14fcca94eu&mid=0&deadline=1796410829&uipk=5&gen=playurlv3&os=mcdn&og=hw&upsig=62a31c89d7f952fd159ee1beb8890a2a&uparams=e,platform,nbs,oi,trid,mid,deadline,uipk,gen,os,og&mcdnid=50064253&sche=rspull&u=0.50&bvc=vod&nettype=0&bw=103081&lrs=80&V=v3.1.4.0&prs=2&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-estgoss.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30232.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&nbs=1&oi=3073871351&trid=938a03cfd03f4166b1b89f14fcca94eu&mid=0&platform=pc&deadline=1796410829&og=ali&uipk=5&gen=playurlv3&os=estgoss&upsig=4b757dc390f8088c547dfbadcd92d373&uparams=e,nbs,oi,trid,mid,platform,deadline,og,uipk,gen,os&bvc=vod&nettype=0&bw=103081&lrs=80&V=v3.1.4.0&build=0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-estgoss.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30232.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&uipk=5&oi=3073871351&mid=0&deadline=1796410829&os=estgoss&og=ali&trid=938a03cfd03f4166b1b89f14fcca94eu&platform=pc&gen=playurlv3&nbs=1&upsig=01671bfe654f87ee111e95e5e5a71d6b&uparams=e,uipk,oi,mid,deadline,os,og,trid,platform,gen,nbs&bvc=vod&nettype=0&bw=103081&lrs=80&V=v3.1.4.0&build=0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://svxm5w.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2-1-30280.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&uipk=5&gen=playurlv3&os=mcdn&trid=0000938a03cfd03f4166b1b89f14fcca94eu&mid=0&platform=pc&og=hw&oi=3073871351&deadline=1796410829&nbs=1&upsig=65207631614cea7576d55f99331c5b1c&uparams=e,uipk,gen,os,trid,mid,platform,og,oi,deadline,nbs&mcdnid=50064037&sche=rspull&u=0.50&bvc=vod&nettype=0&bw=204082&lrs=80&V=v3.1.4.0&prs=2&build=0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcoso1.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30280.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&oi=3073871351&og=hw&deadline=1796410829&nbs=1&uipk=5&trid=938a03cfd03f4166b1b89f14fcca94eu&mid=0&gen=playurlv3&os=coso1bv&platform=pc&upsig=1bdee314129800a34a11b049088e6278&uparams=e,oi,og,deadline,nbs,uipk,trid,mid,gen,os,platform&bvc=vod&nettype=0&bw=204082&lrs=80&V=v3.1.4.0&build=0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcos.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30280.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&deadline=1796410829&nbs=1&uipk=5&gen=playurlv3&os=cosbv&og=hw&oi=3073871351&trid=938a03cfd03f4166b1b89f14fcca94eu&mid=0&platform=pc&upsig=82d8053592d196931b9037185959e63b&uparams=e,deadline,nbs,uipk,gen,os,og,oi,trid,mid,platform&bvc=vod&nettype=0&bw=204082&lrs=80&V=v3.1.4.0&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=d85589954cccde1700096d576b12f1ad&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://svxm5w.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2x1-1-100113.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&uipk=5&oi=3073871351&platform=pc&trid=0000a363104c07d6453e9fb89b95abca63du&nbs=1&gen=playurlv3&mid=0&deadline=1796410830&os=mcdn&og=cos&upsig=25cd2950c0f0b9aa23ec3c042c64afdb&uparams=e,uipk,oi,platform,trid,nbs,gen,mid,deadline,os,og&mcdnid=50064037&sche=rspull&u=0.50&bvc=vod&nettype=0&bw=750328&lrs=80&V=v3.1.4.0&prs=2&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorzos.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2x1-1-100113.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&platform=pc&trid=a363104c07d6453e9fb89b95abca63du&nbs=1&uipk=5&mid=0&gen=playurlv3&os=zosbv&oi=3073871351&og=hw&deadline=1796410830&upsig=857b59920d7f55009411ad612ecd81d9&uparams=e,platform,trid,nbs,uipk,mid,gen,os,oi,og,deadline&bvc=vod&nettype=0&bw=750328&lrs=80&V=v3.1.4.0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirror14b.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2x1-1-100113.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&uipk=5&mid=0&deadline=1796410830&platform=pc&trid=a363104c07d6453e9fb89b95abca63du&gen=playurlv3&nbs=1&oi=3073871351&os=14bbv&og=hw&upsig=38db01e5e64cc5a3aa9a6d8cdc3efba2&uparams=e,uipk,mid,deadline,platform,trid,gen,nbs,oi,os,og&bvc=vod&nettype=0&bw=750328&lrs=80&V=v3.1.4.0&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://svxm5w.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2-1-30080.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&oi=3073871351&mid=0&platform=pc&trid=0000a363104c07d6453e9fb89b95abca63du&gen=playurlv3&os=mcdn&nbs=1&uipk=5&deadline=1796410830&og=cos&upsig=0a40b38866a164cd0196b125f7d8307f&uparams=e,oi,mid,platform,trid,gen,os,nbs,uipk,deadline,og&mcdnid=50064037&sche=rspull&u=0.50&bvc=vod&nettype=0&bw=2632421&lrs=80&V=v3.1.4.0&prs=2&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorhwo1.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30080.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&deadline=1796410830&nbs=1&uipk=5&oi=3073871351&mid=0&gen=playurlv3&os=hwo1bv&og=hw&platform=pc&trid=a363104c07d6453e9fb89b95abca63du&upsig=83092ecda297a41cde61bc6fb7e9122e&uparams=e,deadline,nbs,uipk,oi,mid,gen,os,og,platform,trid&bvc=vod&nettype=0&bw=2632421&lrs=80&V=v3.1.4.0&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorhw.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30080.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&og=hw&oi=3073871351&mid=0&platform=pc&os=hwbv&nbs=1&uipk=5&deadline=1796410830&trid=a363104c07d6453e9fb89b95abca63du&gen=playurlv3&upsig=d3deffbc14e0805575a6dc8746d4a39b&uparams=e,og,oi,mid,platform,os,nbs,uipk,deadline,trid,gen&bvc=vod&nettype=0&bw=2632421&lrs=80&V=v3.1.4.0&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://x5zy69j.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2-1-100026.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&deadline=1796410830&os=mcdn&og=hw&nbs=1&uipk=5&mid=0&platform=pc&gen=playurlv3&trid=0000a363104c07d6453e9fb89b95abca63du&oi=3073871351&upsig=9460acce8aea0e8c9961d92537c5d0ff&uparams=e,deadline,os,og,nbs,uipk,mid,platform,gen,trid,oi&mcdnid=50064259&sche=rspull&u=0.50&bvc=vod&nettype=0&bw=605421&lrs=80&V=v3.1.4.0&prs=2&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcoso1.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-100026.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&gen=playurlv3&og=hw&nbs=1&uipk=5&mid=0&os=coso1bv&deadline=1796410830&platform=pc&trid=a363104c07d6453e9fb89b95abca63du&oi=3073871351&upsig=2ca6599cc531a3f525387282ccf340df&uparams=e,gen,og,nbs,uipk,mid,os,deadline,platform,trid,oi&bvc=vod&nettype=0&bw=605421&lrs=80&V=v3.1.4.0&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcos.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-100026.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&mid=0&deadline=1796410830&platform=pc&nbs=1&uipk=5&oi=3073871351&gen=playurlv3&os=cosbv&trid=a363104c07d6453e9fb89b95abca63du&og=hw&upsig=36978ff91b0388c70aba2d50e04aa4ea&uparams=e,mid,deadline,platform,nbs,uipk,oi,gen,os,trid,og&bvc=vod&nettype=0&bw=605421&lrs=80&V=v3.1.4.0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://cn-gddg-ct-01-12.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2x1-1-100111.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&trid=0000a363104c07d6453e9fb89b95abca63du&mid=0&gen=playurlv3&og=hw&nbs=1&uipk=5&oi=3073871351&os=bcache&deadline=1796410830&platform=pc&upsig=d76f22e703ed27c462dd1058baac7462&uparams=e,trid,mid,gen,og,nbs,uipk,oi,os,deadline,platform&cdnid=61312&bvc=vod&nettype=0&bw=359282&lrs=80&V=v3.1.4.0&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcoso1.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2x1-1-100111.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&uipk=5&mid=0&platform=pc&og=hw&oi=3073871351&deadline=1796410830&trid=a363104c07d6453e9fb89b95abca63du&gen=playurlv3&os=coso1bv&nbs=1&upsig=1b079be7ce5a07a5331b07017da4da72&uparams=e,uipk,mid,platform,og,oi,deadline,trid,gen,os,nbs&bvc=vod&nettype=0&bw=359282&lrs=80&V=v3.1.4.0&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcos.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2x1-1-100111.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&deadline=1796410830&nbs=1&gen=playurlv3&os=cosbv&og=hw&platform=pc&trid=a363104c07d6453e9fb89b95abca63du&uipk=5&oi=3073871351&mid=0&upsig=3580f8b8246a0960bef10d5a1da6c73c&uparams=e,deadline,nbs,gen,os,og,platform,trid,uipk,oi,mid&bvc=vod&nettype=0&bw=359282&lrs=80&V=v3.1.4.0&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://svxm5w.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2-1-30064.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&trid=0000a363104c07d6453e9fb89b95abca63du&nbs=1&uipk=5&gen=playurlv3&os=mcdn&og=hw&deadline=1796410830&platform=pc&oi=3073871351&mid=0&upsig=82ee09336abb029f730a139fcf834fac&uparams=e,trid,nbs,uipk,gen,os,og,deadline,platform,oi,mid&mcdnid=50064037&sche=rspull&u=0.50&bvc=vod&nettype=0&bw=1754658&lrs=80&V=v3.1.4.0&prs=2&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcoso1.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30064.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&os=coso1bv&og=hw&uipk=5&oi=3073871351&gen=playurlv3&deadline=1796410830&platform=pc&trid=a363104c07d6453e9fb89b95abca63du&nbs=1&mid=0&upsig=2c96837cdb0583fbf847781d18b78604&uparams=e,os,og,uipk,oi,gen,deadline,platform,trid,nbs,mid&bvc=vod&nettype=0&bw=1754658&lrs=80&V=v3.1.4.0&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcos.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30064.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&trid=a363104c07d6453e9fb89b95abca63du&nbs=1&oi=3073871351&mid=0&gen=playurlv3&og=hw&deadline=1796410830&platform=pc&uipk=5&os=cosbv&upsig=35e3d9f3fd91d0ee53d760cda0c9aac8&uparams=e,trid,nbs,oi,mid,gen,og,deadline,platform,uipk,os&bvc=vod&nettype=0&bw=1754658&lrs=80&V=v3.1.4.0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://x5zy69j.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2-1-100024.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&og=hw&oi=3073871351&mid=0&platform=pc&trid=0000a363104c07d6453e9fb89b95abca63du&uipk=5&gen=playurlv3&os=mcdn&deadline=1796410830&nbs=1&upsig=75d714fe578c38e75dc00667454f880b&uparams=e,og,oi,mid,platform,trid,uipk,gen,os,deadline,nbs&mcdnid=50064259&sche=rspull&u=0.50&bvc=vod&nettype=0&bw=293515&lrs=80&V=v3.1.4.0&prs=2&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcoso1.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-100024.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&os=coso1bv&deadline=1796410830&trid=a363104c07d6453e9fb89b95abca63du&nbs=1&uipk=5&og=hw&mid=0&platform=pc&oi=3073871351&gen=playurlv3&upsig=2734095040d14336e98f803990fd97bc&uparams=e,os,deadline,trid,nbs,uipk,og,mid,platform,oi,gen&bvc=vod&nettype=0&bw=293515&lrs=80&V=v3.1.4.0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcos.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-100024.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&gen=playurlv3&oi=3073871351&trid=a363104c07d6453e9fb89b95abca63du&os=cosbv&og=hw&mid=0&deadline=1796410830&platform=pc&nbs=1&uipk=5&upsig=65ab584a153c01cffd1ab127577b71dc&uparams=e,gen,oi,trid,os,og,mid,deadline,platform,nbs,uipk&bvc=vod&nettype=0&bw=293515&lrs=80&V=v3.1.4.0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://svxm5w.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2x1-1-100110.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&mid=0&gen=playurlv3&os=mcdn&deadline=1796410830&trid=0000a363104c07d6453e9fb89b95abca63du&nbs=1&og=ali&platform=pc&uipk=5&oi=3073871351&upsig=a3e7c6a9bad461e5d8bd98e6e50fd50c&uparams=e,mid,gen,os,deadline,trid,nbs,og,platform,uipk,oi&mcdnid=50064037&sche=rspull&u=0.50&bvc=vod&nettype=0&bw=218859&lrs=80&V=v3.1.4.0&prs=2&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcoso1.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2x1-1-100110.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&platform=pc&gen=playurlv3&trid=a363104c07d6453e9fb89b95abca63du&oi=3073871351&deadline=1796410830&os=coso1bv&og=cos&nbs=1&uipk=5&mid=0&upsig=940ee127b4ea6eb6a20c40ce39cd8de2&uparams=e,platform,gen,trid,oi,deadline,os,og,nbs,uipk,mid&bvc=vod&nettype=0&bw=218859&lrs=80&V=v3.1.4.0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcos.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2x1-1-100110.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&nbs=1&uipk=5&mid=0&deadline=1796410830&os=cosbv&platform=pc&oi=3073871351&gen=playurlv3&og=cos&trid=a363104c07d6453e9fb89b95abca63du&upsig=65b2930a4e6d435d37275f6b139adfa9&uparams=e,nbs,uipk,mid,deadline,os,platform,oi,gen,og,trid&bvc=vod&nettype=0&bw=218859&lrs=80&V=v3.1.4.0&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://b-baaaw90ujv1h7w3cqupt73k9fsi.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2-1-30032.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&oi=3073871351&mid=0&platform=pc&os=mcdn&nbs=1&uipk=5&deadline=1796410830&trid=0000a363104c07d6453e9fb89b95abca63du&gen=playurlv3&og=hw&upsig=8acd9438432016ce754f75cfc1a72cfa&uparams=e,oi,mid,platform,os,nbs,uipk,deadline,trid,gen,og&mcdnid=50061762&sche=lr&u=0.61&bvc=vod&nettype=0&bw=787656&lrs=80&V=v3.1.4.0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorhwo1.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30032.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&uipk=5&oi=3073871351&mid=0&og=hw&platform=pc&trid=a363104c07d6453e9fb89b95abca63du&nbs=1&gen=playurlv3&os=hwo1bv&deadline=1796410830&upsig=acb12f72c401b8b1335b5fc09c7adc48&uparams=e,uipk,oi,mid,og,platform,trid,nbs,gen,os,deadline&bvc=vod&nettype=0&bw=787656&lrs=80&V=v3.1.4.0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorhw.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30032.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&nbs=1&oi=3073871351&deadline=1796410830&trid=a363104c07d6453e9fb89b95abca63du&gen=playurlv3&og=hw&uipk=5&mid=0&platform=pc&os=hwbv&upsig=ee1a861195416e85df2bc2d9268990b1&uparams=e,nbs,oi,deadline,trid,gen,og,uipk,mid,platform,os&bvc=vod&nettype=0&bw=787656&lrs=80&V=v3.1.4.0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://svxm5w.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2-1-100023.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&os=mcdn&og=hw&platform=pc&oi=3073871351&mid=0&deadline=1796410830&trid=0000a363104c07d6453e9fb89b95abca63du&nbs=1&uipk=5&gen=playurlv3&upsig=a7b48c9481cfc00640cb4a5859512967&uparams=e,os,og,platform,oi,mid,deadline,trid,nbs,uipk,gen&mcdnid=50064037&sche=rspull&u=0.50&bvc=vod&nettype=0&bw=185618&lrs=80&V=v3.1.4.0&prs=2&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcoso1.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-100023.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&deadline=1796410830&os=coso1bv&nbs=1&uipk=5&oi=3073871351&mid=0&platform=pc&trid=a363104c07d6453e9fb89b95abca63du&gen=playurlv3&og=cos&upsig=7d63f93c817db348375e2f3eb395de3f&uparams=e,deadline,os,nbs,uipk,oi,mid,platform,trid,gen,og&bvc=vod&nettype=0&bw=185618&lrs=80&V=v3.1.4.0&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcos.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-100023.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&platform=pc&trid=a363104c07d6453e9fb89b95abca63du&deadline=1796410830&og=cos&nbs=1&uipk=5&oi=3073871351&mid=0&gen=playurlv3&os=cosbv&upsig=bab3fb85b25dc9248ce2f210936ab70b&uparams=e,platform,trid,deadline,og,nbs,uipk,oi,mid,gen,os&bvc=vod&nettype=0&bw=185618&lrs=80&V=v3.1.4.0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://svxm5w.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2x1-1-100109.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&oi=3073871351&nbs=1&mid=0&deadline=1796410830&platform=pc&trid=0000a363104c07d6453e9fb89b95abca63du&gen=playurlv3&os=mcdn&og=hw&uipk=5&upsig=09409bef30b7ee964341fc2f49dfaa2e&uparams=e,oi,nbs,mid,deadline,platform,trid,gen,os,og,uipk&mcdnid=50064037&sche=rspull&u=0.50&bvc=vod&nettype=0&bw=153455&lrs=80&V=v3.1.4.0&prs=2&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-estgcos.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2x1-1-100109.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&mid=0&platform=pc&nbs=1&uipk=5&gen=playurlv3&os=estgcos&og=cos&deadline=1796410830&trid=a363104c07d6453e9fb89b95abca63du&oi=3073871351&upsig=1e9e0892a6716aa504ef306fe5da7511&uparams=e,mid,platform,nbs,uipk,gen,os,og,deadline,trid,oi&bvc=vod&nettype=0&bw=153455&lrs=80&V=v3.1.4.0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcos.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2x1-1-100109.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&trid=a363104c07d6453e9fb89b95abca63du&oi=3073871351&gen=playurlv3&os=cosbv&mid=0&platform=pc&nbs=1&uipk=5&og=cos&deadline=1796410830&upsig=62349d269028dcb66abee536cf3ad287&uparams=e,trid,oi,gen,os,mid,platform,nbs,uipk,og,deadline&bvc=vod&nettype=0&bw=153455&lrs=80&V=v3.1.4.0&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://svxm5w.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2-1-30016.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&oi=3073871351&mid=0&platform=pc&nbs=1&uipk=5&deadline=1796410830&trid=0000a363104c07d6453e9fb89b95abca63du&gen=playurlv3&os=mcdn&og=cos&upsig=faf0c5bc4b16daf7c8629bd4746ac640&uparams=e,oi,mid,platform,nbs,uipk,deadline,trid,gen,os,og&mcdnid=50064037&sche=rspull&u=0.50&bvc=vod&nettype=0&bw=350649&lrs=80&V=v3.1.4.0&prs=2&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcoso1.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30016.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&nbs=1&oi=3073871351&deadline=1796410830&gen=playurlv3&og=cos&platform=pc&trid=a363104c07d6453e9fb89b95abca63du&uipk=5&mid=0&os=coso1bv&upsig=08c79fdb606081a0acbb4d0f0c0c7de1&uparams=e,nbs,oi,deadline,gen,og,platform,trid,uipk,mid,os&bvc=vod&nettype=0&bw=350649&lrs=80&V=v3.1.4.0&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcos.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30016.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&gen=playurlv3&og=cos&mid=0&deadline=1796410830&platform=pc&nbs=1&oi=3073871351&os=cosbv&trid=a363104c07d6453e9fb89b95abca63du&uipk=5&upsig=f2623d932e61d0ce68e8a54400845f8b&uparams=e,gen,og,mid,deadline,platform,nbs,oi,os,trid,uipk&bvc=vod&nettype=0&bw=350649&lrs=80&V=v3.1.4.0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://svxm5w.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2-1-100022.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&deadline=1796410830&platform=pc&trid=0000a363104c07d6453e9fb89b95abca63du&uipk=5&mid=0&gen=playurlv3&og=hw&nbs=1&oi=3073871351&os=mcdn&upsig=b2484c4593c6aca2b2cc457127af02b5&uparams=e,deadline,platform,trid,uipk,mid,gen,og,nbs,oi,os&mcdnid=50064037&sche=rspull&u=0.50&bvc=vod&nettype=0&bw=157079&lrs=80&V=v3.1.4.0&prs=2&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcoso1.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-100022.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&os=coso1bv&og=hw&mid=0&deadline=1796410830&trid=a363104c07d6453e9fb89b95abca63du&gen=playurlv3&platform=pc&nbs=1&uipk=5&oi=3073871351&upsig=5087af2f1bbb1458f2998afd1f30d2c0&uparams=e,os,og,mid,deadline,trid,gen,platform,nbs,uipk,oi&bvc=vod&nettype=0&bw=157079&lrs=80&V=v3.1.4.0&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcos.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-100022.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&mid=0&gen=playurlv3&os=cosbv&uipk=5&oi=3073871351&deadline=1796410830&platform=pc&trid=a363104c07d6453e9fb89b95abca63du&nbs=1&og=hw&upsig=b6240e88b06003eadc824e4a1ff6ac9c&uparams=e,mid,gen,os,uipk,oi,deadline,platform,trid,nbs,og&bvc=vod&nettype=0&bw=157079&lrs=80&V=v3.1.4.0&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://svxm5w.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2-1-30216.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&platform=pc&gen=playurlv3&os=mcdn&og=cos&nbs=1&oi=3073871351&mid=0&deadline=1796410830&trid=0000a363104c07d6453e9fb89b95abca63du&uipk=5&upsig=acca748210d2d0297e2aff39bc8bcfd1&uparams=e,platform,gen,os,og,nbs,oi,mid,deadline,trid,uipk&mcdnid=50064037&sche=rspull&u=0.50&bvc=vod&nettype=0&bw=44043&lrs=80&V=v3.1.4.0&prs=2&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcoso1.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30216.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&oi=3073871351&deadline=1796410830&platform=pc&trid=a363104c07d6453e9fb89b95abca63du&nbs=1&mid=0&gen=playurlv3&os=coso1bv&og=hw&uipk=5&upsig=cfa71ac9ac416a03c6a1e73f6f535b51&uparams=e,oi,deadline,platform,trid,nbs,mid,gen,os,og,uipk&bvc=vod&nettype=0&bw=44043&lrs=80&V=v3.1.4.0&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcos.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30216.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&mid=0&deadline=1796410830&platform=pc&uipk=5&gen=playurlv3&os=cosbv&og=hw&trid=a363104c07d6453e9fb89b95abca63du&nbs=1&oi=3073871351&upsig=4ad00e4c34cfeccb2b02125df8662e42&uparams=e,mid,deadline,platform,uipk,gen,os,og,trid,nbs,oi&bvc=vod&nettype=0&bw=44043&lrs=80&V=v3.1.4.0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://x5z559j.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2-1-30232.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&uipk=5&gen=playurlv3&deadline=1796410830&nbs=1&os=mcdn&og=hw&oi=3073871351&mid=0&platform=pc&trid=0000a363104c07d6453e9fb89b95abca63du&upsig=0bee66c8086e0585ac1e2fc02628fd08&uparams=e,uipk,gen,deadline,nbs,os,og,oi,mid,platform,trid&mcdnid=50064253&sche=rspull&u=0.50&bvc=vod&nettype=0&bw=103081&lrs=80&V=v3.1.4.0&prs=2&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-estgoss.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30232.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&deadline=1796410830&trid=a363104c07d6453e9fb89b95abca63du&oi=3073871351&mid=0&gen=playurlv3&os=estgoss&og=ali&platform=pc&nbs=1&uipk=5&upsig=91f44d4168cbda16ecad69797f07a882&uparams=e,deadline,trid,oi,mid,gen,os,og,platform,nbs,uipk&bvc=vod&nettype=0&bw=103081&lrs=80&V=v3.1.4.0&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-estgoss.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30232.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&deadline=1796410830&platform=pc&trid=a363104c07d6453e9fb89b95abca63du&nbs=1&uipk=5&oi=3073871351&gen=playurlv3&os=estgoss&mid=0&og=ali&upsig=61523699ed6cdd78575c966b84e26746&uparams=e,deadline,platform,trid,nbs,uipk,oi,gen,os,mid,og&bvc=vod&nettype=0&bw=103081&lrs=80&V=v3.1.4.0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://svxm5w.edge.mountaintoys.cn:4483/upgcxcode/99/91/137649199/137649199_da2-1-30280.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&nbs=1&uipk=5&oi=3073871351&mid=0&gen=playurlv3&os=mcdn&og=hw&deadline=1796410830&platform=pc&trid=0000a363104c07d6453e9fb89b95abca63du&upsig=87e8bd83889433544a2845cab454e257&uparams=e,nbs,uipk,oi,mid,gen,os,og,deadline,platform,trid&mcdnid=50064037&sche=rspull&u=0.50&bvc=vod&nettype=0&bw=204082&lrs=80&V=v3.1.4.0&prs=2&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&orderid=0,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcoso1.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30280.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&nbs=1&uipk=5&gen=playurlv3&oi=3073871351&mid=0&deadline=1796410830&platform=pc&trid=a363104c07d6453e9fb89b95abca63du&os=coso1bv&og=hw&upsig=a1e8ab198fa3bfd18576539a5594ba07&uparams=e,nbs,uipk,gen,oi,mid,deadline,platform,trid,os,og&bvc=vod&nettype=0&bw=204082&lrs=80&V=v3.1.4.0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&orderid=1,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://upos-sz-mirrorcos.bilivideo.com/upgcxcode/99/91/137649199/137649199_da2-1-30280.m4s?e=ig8euxZM2rNcNbdlhoNvNC8BqJIzNbfqXBvEqxTEto8BTrNvN0GvT90W5JZMkX_YN0MvXg8gNEV4NC8xNEV4N03eN0B5tZlqNxTEto8BTrNvNeZVuJ10Kj_g2UB02J0mN0B5tZlqNCNEto8BTrNvNC7MTX502C8f2jmMQJ6mqF2fka1mqx6gqj0eN0B599M=&oi=3073871351&trid=a363104c07d6453e9fb89b95abca63du&nbs=1&os=cosbv&uipk=5&mid=0&deadline=1796410830&platform=pc&gen=playurlv3&og=hw&upsig=662ab8115a33cdd48842949d6dd8f5cd&uparams=e,oi,trid,nbs,os,uipk,mid,deadline,platform,gen,og&bvc=vod&nettype=0&bw=204082&lrs=80&V=v3.1.4.0&build=0&dl=0&f=u_0_0&qn_dyeid=7483cb243ded672700baeaa96b12f1ae&agrr=0&buvid=284AAF32-2C75-921D-00D2-680B99C0EAA904888infoc&orderid=2,3",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/bb1ba05064749024b3889ebd42f43d36d1faf0c5.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/sycp_brand/creative_img/202611/7a01b7f0631bed8e4cd42cd16ba92339.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/8339e4a40c1a10cfb0e0abe0bc4ef6ecbd61a45f.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/face/6bc95d0670863d36bf9167a37b825c39ce258506.jpg@96w_96h_1c_1s_!web-avatar.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/e4d758612b8f290ae88a85a9a4a2e6f793acbf48.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/7b9bd555ed88c9ff6ff746551ab49219ce2bf344.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/bfc7ea77b8752fcd4503d59826da9b2f397d227f.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/1204c897ffd6499dd62ceab4ab78aba563cb769b.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/f02b573fc27b47d0eeb6e1452b593f68211506eb.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/static/jinkela/long/gif/loading-blue.gif",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/b6a688d26df962d186f34a06372898ff57d4035b.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/garb/item/33e2e72d9a0c855f036b4cb55448f44af67a0635.png@.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i2.hdslb.com/bfs/face/6bc95d0670863d36bf9167a37b825c39ce258506.jpg@96w.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/797622f41524e4772e55070b68cad4c662291d5c.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/static/jinkela/long/images/512.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/5242750857121e05146d5d5b13a47a2a6dd36e98.jpg@.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/banner/6996aa1f9152204473b21e8786ae3b39476eb451.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/ef7f024808295c26c011571b4ee08d7f2a188392.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/b0433e71df7f856cf1a45a926361661eca28b8fb.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/sycp_brand/creative_img/202611/d391a7730cf444c58e5679dfaf98de9f.jpg",
+        "Kind": "Image",
+        "Ext": "jpg",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/a11a01989dcf618bb76deabaa517c8c7df9a8875.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/a7cad11bf050df99182cbbd849f242c8049166ad.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/2105c26da643c9d59dc54b5b2b0fdba95b4228c6.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/activity-plat/static/20251218/38aa8c2cd2ba5ac4bb1c348540c179e9/69SYFkklcz.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/6c2fde0cffe400b97d0564f5daa939be582f53d6.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/archive/2046c3a29ec3c0459e639c6cddccd68c53b63b30.jpg@336w_190h_1c_!web-video-rcmd-cover.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      }
+    ],
+    "StaticMs": 528,
+    "DynamicMs": 4193,
+    "Error": null,
+    "Title": "【官方 MV】Never Gonna Give You Up - Rick Astley_哔哩哔哩_bilibili"
+  }
+]

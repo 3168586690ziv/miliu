@@ -19,6 +19,13 @@ public static class Downloader
         AllowAutoRedirect = false,
         UseProxy = true,
         SslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls13,
+        ServerCertificateCustomValidationCallback = (_, cert, chain, errors) =>
+        {
+            var ok = Miliu.Policy.TlsTrust.Validate(cert, chain, errors, out var verdict, out var reason);
+            if (!ok && verdict != TlsVerdict.Trust)
+                RdLog.Warn("tls", $"证书拒绝 verdict={verdict} :: {reason}");
+            return ok;
+        },
     });
 
     static Downloader()
