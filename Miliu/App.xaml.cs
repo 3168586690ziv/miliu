@@ -4,6 +4,8 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
 using Miliu.Download;
 using Miliu.Policy;
 using Miliu.Infra;
@@ -88,6 +90,11 @@ public partial class App : Application
         {
             var urls = e.Args.Skip(1).Where(a => !a.StartsWith('-')).ToList();
             _ = RunProbeSiteCliAsync(urls);
+            return;
+        }
+        if (e.Args.Length >= 1 && e.Args[0] == "uigeomtest")
+        {
+            _ = RunUiGeomTestAsync();
             return;
         }
         // 图形界面模式（M4 前占位）
@@ -1071,5 +1078,258 @@ public partial class App : Application
             exit = 1;
         }
         Shutdown(exit);
+    }
+
+    // ================= UI 几何等价套件（uigeomtest）=================
+    // 真实主窗口 + UIAutomation 驱动：零人工点击、跑完自关；看门狗兜底，任何卡死都不在用户桌面留窗口。
+    // 口径对齐 Mac 版 UIExperienceTests（几何 / 不重叠 / 容器内）与 AGENTS.md 第 4 节（版本号小字浅灰不可交互）。
+
+    private static async Task PumpAsync(Window win, int frames = 4)
+    {
+        for (int i = 0; i < frames; i++)
+        {
+            await win.Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+            await Task.Delay(60);
+        }
+    }
+
+    private static Rect RectOf(Window win, FrameworkElement? fe)
+    {
+        if (fe == null || fe.ActualWidth <= 0 || fe.ActualHeight <= 0) return Rect.Empty;
+        try
+        {
+            var origin = fe.TransformToAncestor(win).Transform(new Point(0, 0));
+            return new Rect(origin, new Size(fe.ActualWidth, fe.ActualHeight));
+        }
+        catch { return Rect.Empty; }
+    }
+
+    private static bool Overlaps(Rect a, Rect b)
+    {
+        if (a.IsEmpty || b.IsEmpty) return false;
+        var inter = Rect.Intersect(a, b);
+        return inter.Width > 0.5 && inter.Height > 0.5;
+    }
+
+    private static bool Inside(Rect outer, Rect inner, double tol = 1.5)
+    {
+        if (outer.IsEmpty || inner.IsEmpty) return false;
+        return inner.Left >= outer.Left - tol && inner.Top >= outer.Top - tol &&
+               inner.Right <= outer.Right + tol && inner.Bottom <= outer.Bottom + tol;
+    }
+
+    private static List<T> FindVisual<T>(DependencyObject root) where T : DependencyObject
+    {
+        var result = new List<T>();
+        void Walk(DependencyObject o)
+        {
+            int n = System.Windows.Media.VisualTreeHelper.GetChildrenCount(o);
+            for (int i = 0; i < n; i++)
+            {
+                var c = System.Windows.Media.VisualTreeHelper.GetChild(o, i);
+                if (c is T t) result.Add(t);
+                Walk(c);
+            }
+        }
+        Walk(root);
+        return result;
+    }
+
+    private async Task RunUiGeomTestAsync()
+    {
+        int fail = 0, total = 0;
+        void Check(bool ok, string stage, string reason)
+        {
+            total++;
+            Console.WriteLine($"TEST_RESULT stage={stage} status={(ok ? "PASS" : "FAIL")} reason={reason}");
+            if (!ok) fail++;
+        }
+        void Info(string stage, string msg) => Console.WriteLine($"INFO stage={stage} {msg}");
+
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(TimeSpan.FromSeconds(120));
+            Console.WriteLine("TEST_RESULT stage=uigeom-watchdog status=FAIL reason=120s 超时强退");
+            Environment.Exit(78);
+        });
+
+        var win = new MainWindow();
+        try
+        {
+            MainWindow = win;
+            win.Show();
+            await PumpAsync(win, 6);
+
+            var root = System.Windows.Automation.AutomationElement.FromHandle(
+                new System.Windows.Interop.WindowInteropHelper(win).Handle);
+            Check(root != null && !root.Current.IsOffscreen,
+                "uigeom-window-shown", $"真实窗口已渲染 IsOffscreen={root?.Current.IsOffscreen}");
+
+            AutomationElement? Find(ControlType ct, string name) => root?.FindFirst(TreeScope.Descendants,
+                new AndCondition(
+                    new PropertyCondition(AutomationElement.ControlTypeProperty, ct),
+                    new PropertyCondition(AutomationElement.NameProperty, name)));
+            bool UiaHidden(AutomationElement? el) => el == null || el.Current.IsOffscreen;
+
+            // ---- 1. 最小窗口钳制（MinWidth/MinHeight = 760×438）----
+            win.Width = 400; win.Height = 200;
+            await PumpAsync(win, 5);
+            Check(Math.Abs(win.ActualWidth - 760) < 1.5 && Math.Abs(win.ActualHeight - 438) < 1.5,
+                "uigeom-min-clamp", $"请求 400×200 → 实际 {win.ActualWidth:F0}×{win.ActualHeight:F0}（应钳到 760×438）");
+            Check(Math.Abs(win.MinWidth - 760) < 0.5 && Math.Abs(win.MinHeight - 438) < 0.5,
+                "uigeom-min-declared", $"MinWidth={win.MinWidth:F0} MinHeight={win.MinHeight:F0}");
+
+            // ---- 2. 最小窗口下的左右栏几何 ----
+            double pageW = win.PageProbe.ActualWidth;
+            double lW = win.PageProbe.ColumnDefinitions[0].ActualWidth;
+            double rW = win.PageProbe.ColumnDefinitions[1].ActualWidth;
+            var pageOrigin = win.PageProbe.TransformToAncestor(win).Transform(new Point(0, 0));
+            var leftRect = new Rect(pageOrigin, new Size(lW, win.PageProbe.ActualHeight));
+            var rightRect = new Rect(new Point(pageOrigin.X + lW, pageOrigin.Y), new Size(rW, win.PageProbe.ActualHeight));
+
+            Check(Math.Abs(lW - 280) < 1.5, "uigeom-min-left-floor", $"最小窗口左栏 {lW:F1}（列 MinWidth=280 生效）");
+            Check(Math.Abs((lW + rW) - pageW) < 1.5, "uigeom-min-cols-fill", $"左 {lW:F1}+右 {rW:F1}={lW + rW:F1}，页宽 {pageW:F1}");
+            Info("uigeom-ratio-min", $"最小窗口实际左右比 {lW / (lW + rW):F3}；Mac 版 0.30×(760-48)=213.6 → 差异登记");
+            Info("uigeom-client-min", $"外框 {win.ActualWidth:F0}×{win.ActualHeight:F0} / 内容区 {pageW:F0}×{win.PageProbe.ActualHeight:F0}（Mac 版 760×438 指内容区）");
+
+            var listRect = RectOf(win, win.CandidateList);
+            var titleRect0 = RectOf(win, win.DetailTitle);
+            Check(Inside(leftRect, listRect), "uigeom-min-left-inside", $"列表 {listRect} 在左栏 {leftRect}");
+            Check(Inside(rightRect, titleRect0), "uigeom-min-right-inside", $"详情标题 {titleRect0} 在右栏 {rightRect}");
+            Check(listRect.Right <= titleRect0.Left + 1.5, "uigeom-min-nooverlap", $"列表右沿 {listRect.Right:F1} ≤ 详情左沿 {titleRect0.Left:F1}");
+
+            // ---- 3. 默认窗口下 3:7 ----
+            win.Width = 1080; win.Height = 660;
+            await PumpAsync(win, 5);
+            double lD = win.PageProbe.ColumnDefinitions[0].ActualWidth;
+            double rD = win.PageProbe.ColumnDefinitions[1].ActualWidth;
+            double ratio = lD / (lD + rD);
+            Check(Math.Abs(ratio - 0.30) < 0.01, "uigeom-ratio-default", $"默认窗口左右比 {ratio:F3}（应 0.300）");
+            Check(lD >= 280, "uigeom-ratio-floor", $"默认窗口左栏 {lD:F1} ≥ 280");
+
+            var pageOrigin2 = win.PageProbe.TransformToAncestor(win).Transform(new Point(0, 0));
+            var pageRect = new Rect(pageOrigin2, new Size(win.PageProbe.ActualWidth, win.PageProbe.ActualHeight));
+            var rightRect2 = new Rect(new Point(pageOrigin2.X + lD, pageOrigin2.Y), new Size(rD, win.PageProbe.ActualHeight));
+
+            // ---- 4. 右下角版本号控件（AGENTS.md 第 4 节：小字、浅灰、不可交互、不遮挡）----
+            var vt = win.VersionText.Text ?? "";
+            Check(Regex.IsMatch(vt, @"^v\d+\.\d+$"), "uigeom-version-format", $"版本号 {vt}");
+            int fixRound = 48;
+            try { fixRound = JsonDocument.Parse(File.ReadAllText(@"D:\Projects\miliu-windows\PROJECT_VERSION.json")).RootElement.GetProperty("fixRound").GetInt32(); }
+            catch { }
+            Check(vt.EndsWith("." + fixRound, StringComparison.Ordinal), "uigeom-version-fixround", $"{vt} 应以 .{fixRound} 结尾（PROJECT_VERSION.json 唯一来源）");
+            Check(win.VersionText.FontSize <= 12, "uigeom-version-small", $"FontSize={win.VersionText.FontSize}");
+            if (win.VersionText.Foreground is System.Windows.Media.SolidColorBrush sb)
+            {
+                var c = sb.Color;
+                Check(c.R >= 0x90 && c.G >= 0x90 && c.B >= 0x90 && Math.Abs(c.R - c.G) <= 10 && Math.Abs(c.G - c.B) <= 10,
+                    "uigeom-version-lightgray", $"#{c.R:X2}{c.G:X2}{c.B:X2}");
+            }
+            else Check(false, "uigeom-version-lightgray", "前景不是纯色画刷");
+            Check(!win.VersionText.IsHitTestVisible, "uigeom-version-nohit", "IsHitTestVisible=false");
+            var vRect = RectOf(win, win.VersionText);
+            Check(vRect.Right <= win.ActualWidth + 1.5 && vRect.Bottom <= win.ActualHeight + 1.5,
+                "uigeom-version-inwindow", $"{vRect} 在窗口 {win.ActualWidth:F0}×{win.ActualHeight:F0} 内");
+            Check(vRect.Left > win.ActualWidth * 0.5 && vRect.Top > win.ActualHeight * 0.75,
+                "uigeom-version-bottomright", $"位于右下角 {vRect}");
+            Check(!Overlaps(vRect, pageRect), "uigeom-version-noocclude", "不遮挡页面内容区");
+            var vEl = Find(ControlType.Text, vt);
+            if (vEl != null)
+            {
+                Check(!vEl.Current.IsKeyboardFocusable, "uigeom-version-nofocus", "UIA 不可聚焦");
+                bool interactive = vEl.TryGetCurrentPattern(InvokePattern.Pattern, out _)
+                                || vEl.TryGetCurrentPattern(ValuePattern.Pattern, out _)
+                                || vEl.TryGetCurrentPattern(SelectionItemPattern.Pattern, out _);
+                Check(!interactive, "uigeom-version-nopattern", "无 Invoke/Value/SelectionItem 模式（不可交互）");
+            }
+            else Check(false, "uigeom-version-uia", "UIA 找不到版本号文本");
+
+            // ---- 5. 详情标题：完整显示、不截断、不与字段重叠（Mac UID-1..7 等价）----
+            const string LongTitle = "这是一个非常非常长的视频标题用于验证详情区域标题不会被省略号截断并且下方字段整体下移不会重叠";
+            win.DetailTitle.Text = LongTitle;
+            await PumpAsync(win, 4);
+            Check(win.DetailTitle.Text == LongTitle, "uigeom-title-full", "标题未被数据层截断");
+            Check(!win.DetailTitle.Text.Contains('…'), "uigeom-title-noellipsis", "标题不含省略号");
+            Check(win.DetailTitle.TextWrapping == TextWrapping.Wrap, "uigeom-title-wrap", $"TextWrapping={win.DetailTitle.TextWrapping}");
+            Check(win.DetailTitle.TextTrimming == TextTrimming.None, "uigeom-title-notrim", $"TextTrimming={win.DetailTitle.TextTrimming}");
+            var tRect = RectOf(win, win.DetailTitle);
+            Check(Inside(rightRect2, tRect), "uigeom-title-inside", $"标题 {tRect} 在右栏 {rightRect2}");
+            var fields = new FrameworkElement?[] { win.TierCombo, win.DetailSource, win.DetailUrl, win.DownloadBtn, win.PreviewBtn, win.DetailThumb };
+            foreach (var f in fields)
+            {
+                var fr = RectOf(win, f);
+                if (fr.IsEmpty) continue;
+                var tag = f?.Name ?? f?.GetType().Name ?? "?";
+                Check(Inside(rightRect2, fr), $"uigeom-field-inside-{tag}", $"{fr} 在右栏内");
+                Check(!Overlaps(tRect, fr), $"uigeom-title-nooverlap-{tag}", $"标题与 {tag} 不重叠");
+            }
+
+            // ---- 6. 三页切换（UIAutomation SelectionItemPattern 驱动，零人工点击）----
+            var pageOf = new Dictionary<string, Grid>
+            {
+                ["探测"] = win.PageProbe,
+                ["下载"] = win.PageDownloads,
+                ["设置"] = win.PageSettings,
+            };
+            foreach (var name in new[] { "探测", "下载", "设置" })
+            {
+                var tab = Find(ControlType.RadioButton, name);
+                if (tab == null) { Check(false, $"uigeom-tab-{name}", "UIA 找不到页签"); continue; }
+                if (!tab.TryGetCurrentPattern(SelectionItemPattern.Pattern, out var pat) || pat is not SelectionItemPattern sip)
+                { Check(false, $"uigeom-tab-{name}", "页签无 SelectionItemPattern"); continue; }
+                sip.Select();
+                await PumpAsync(win, 4);
+
+                int visible = new[] { win.PageProbe, win.PageDownloads, win.PageSettings }.Count(g => g.Visibility == Visibility.Visible);
+                Check(visible == 1, $"uigeom-tab-{name}-single", $"可见页数 {visible}（应恰好 1）");
+                Check(pageOf[name].Visibility == Visibility.Visible, $"uigeom-tab-{name}-page", $"{name}页可见");
+                Check(sip.Current.IsSelected, $"uigeom-tab-{name}-selected", "UIA 读回已选中");
+
+                var probeBtn = Find(ControlType.Button, "探测");
+                var logBtn = Find(ControlType.Button, "打开日志文件夹");
+                if (name == "探测")
+                {
+                    Check(!UiaHidden(probeBtn), "uigeom-vis-probe", "探测页「探测」按钮 UIA 可见");
+                    Check(UiaHidden(logBtn), "uigeom-vis-settings-hidden", "设置页按钮不得可见");
+                }
+                else if (name == "设置")
+                {
+                    Check(!UiaHidden(logBtn), "uigeom-vis-settings", "设置页按钮 UIA 可见");
+                    Check(UiaHidden(probeBtn), "uigeom-vis-probe-hidden", "探测页按钮不得可见");
+                }
+                else
+                {
+                    Check(UiaHidden(probeBtn) && UiaHidden(logBtn), "uigeom-vis-download-only", "下载页下探测/设置按钮均不得可见");
+                }
+            }
+
+            // ---- 7. 设置页：控件在页内、互不重叠（Mac UIX-4..9 等价）----
+            var setRect = RectOf(win, win.PageSettings);
+            var setControls = new List<FrameworkElement> { win.PrefDownloadDir, win.PrefPerf, win.PrefDirHint };
+            setControls.AddRange(FindVisual<Button>(win.PageSettings));
+            foreach (var c in setControls)
+            {
+                var r = RectOf(win, c);
+                Check(Inside(setRect, r), $"uigeom-set-inside-{(c.Name.Length > 0 ? c.Name : c.GetType().Name)}", $"{r} 在设置页 {setRect}");
+            }
+            for (int i = 0; i < setControls.Count; i++)
+                for (int j = i + 1; j < setControls.Count; j++)
+                {
+                    var a = RectOf(win, setControls[i]);
+                    var b = RectOf(win, setControls[j]);
+                    if (a.IsEmpty || b.IsEmpty) continue;
+                    Check(!Overlaps(a, b), $"uigeom-set-nooverlap-{i}-{j}", $"{setControls[i].Name}/{setControls[j].Name} 不重叠");
+                }
+
+            win.Close();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"TEST_RESULT stage=uigeom-exception status=FAIL reason={ex.GetType().Name}: {ex.Message}");
+            fail++; total++;
+            try { win.Close(); } catch { }
+        }
+        Console.WriteLine($"[Info/uigeomtest] {total - fail}/{total} 通过");
+        Shutdown(fail == 0 ? 0 : 1);
     }
 }
