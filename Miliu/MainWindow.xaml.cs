@@ -87,7 +87,61 @@ public sealed partial class MainWindow : Window
         DetailUrl.Text = _selected.Url;
         TierCombo.ItemsSource = _selected.Tiers.Count > 0 ? _selected.Tiers : new[] { "（无档位）" };
         TierCombo.SelectedIndex = 0;
+        var previewable = _selected.Kind is "Video" or "Manifest" && !_selected.Drm;
         DownloadBtn.IsEnabled = _selected.Kind is "Video" or "Manifest";
+        PreviewBtn.IsEnabled = previewable;
+        _ = LoadThumbnailAsync(_selected);
+    }
+
+    private async Task LoadThumbnailAsync(MediaCandidate c)
+    {
+        DetailThumb.Source = null;
+        var referer = string.IsNullOrEmpty(_lastProbe?.FinalUrl) ? null : _lastProbe?.FinalUrl;
+        try
+        {
+            // 同族内取新鲜签名的候选（裸链 403 时用带签名的 CDN 链抽帧）
+            var thumbCand = c;
+            if (_lastProbe != null)
+            {
+                var id = ProbeService.IdentityKey(c.Url);
+                var fresh = ProbeService.RankForDownload(_lastProbe, DateTimeOffset.UtcNow.ToUnixTimeSeconds())
+                    .FirstOrDefault(x => ProbeService.IdentityKey(x.Url) == id);
+                if (fresh != null) thumbCand = fresh;
+            }
+            var path = await Preview.PreviewService.GenerateThumbnailAsync(thumbCand, referer);
+            if (path != null && _selected == c)
+            {
+                var bmp = new System.Windows.Media.Imaging.BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                bmp.UriSource = new Uri(path);
+                bmp.EndInit();
+                DetailThumb.Source = bmp;
+                try { File.Delete(path); } catch { }
+            }
+        }
+        catch { /* 缩略图失败不影响主流程 */ }
+    }
+
+    private async void OnPreview(object sender, RoutedEventArgs e)
+    {
+        if (_selected == null) return;
+        var cand = _selected;
+        var referer = string.IsNullOrEmpty(_lastProbe?.FinalUrl) ? null : _lastProbe?.FinalUrl;
+        PreviewBtn.IsEnabled = false;
+        DownloadHint.Text = "准备预览…";
+        try
+        {
+            var plan = await Preview.PreviewService.PrepareAsync(cand, referer);
+            if (!plan.Ok)
+            {
+                DownloadHint.Text = plan.Error;
+                return;
+            }
+            DownloadHint.Text = plan.Kind == "hls-sample" ? "HLS 抽样预览（前 10 秒）" : "";
+            Preview.PreviewWindow.ShowPreview(_lastProbe?.Title ?? cand.Ext, plan.Source!, plan.Kind == "hls-sample");
+        }
+        finally { PreviewBtn.IsEnabled = true; }
     }
 
     // ---- 下载 ----
