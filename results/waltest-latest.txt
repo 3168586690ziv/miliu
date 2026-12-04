@@ -3,6 +3,12 @@ TEST_RESULT stage=wal-replay status=PASS reason=�ط�˳��/����/�
 TEST_RESULT stage=wal-terminal status=PASS reason=��̬����ռλ
 TEST_RESULT stage=wal-throttle status=PASS reason=5% ����������0��5��10 ����һ�Σ�
 TEST_RESULT stage=wal-tail status=PASS reason=˺��β�б��ձ�/�ضϣ���ǰ��¼����
+TEST_RESULT stage=wal-kill-child status=PASS reason=�ӽ�����;��ǿɱ
+TEST_RESULT stage=wal-kill-recovered status=PASS reason=ǿɱ��ָ� 1 ������
+TEST_RESULT stage=wal-kill-progress status=PASS reason=���Ǳ�ɱʱ��;�Ǹ������� 60%
+TEST_RESULT stage=wal-kill-wasrunning status=PASS reason=wasRunning=true���ָ�Ϊ Interrupted ���壩
+TEST_RESULT stage=wal-kill-quality status=PASS reason=���� 720p ���ڣ���Ӻ�����Ԫ���ݲ�����
+TEST_RESULT stage=wal-kill-terminal status=PASS reason=��̬���뿪���У�������
 TEST_RESULT stage=wal-compact-rule-lines status=PASS reason=>200 ����ѹ��
 TEST_RESULT stage=wal-compact-rule-terminal status=PASS reason=41 �� / 5 �� > 4*5+20 ��ѹ��
 TEST_RESULT stage=wal-compact-rule-no status=PASS reason=40 �� / 5 �� = �߽粻ѹ������ Mac ��һ�£�

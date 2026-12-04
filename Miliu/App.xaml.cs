@@ -49,6 +49,23 @@ public partial class App : Application
             _ = RunIntegTestAsync();
             return;
         }
+        if (e.Args.Length >= 2 && e.Args[0] == "walwriter")
+        {
+            // 子进程模式：入队 → started → 进度 60% → 挂起等待（父进程 SIGKILL，无任何收尾路径）
+            var wal = new Download.QueueWal(e.Args[1]);
+            wal.AppendEnqueued(new Dictionary<string, object?>
+            {
+                ["id"] = "killme",
+                ["url"] = "https://cdn.example.com/video.mp4",
+                ["quality"] = "720p",
+            }, 0);
+            wal.AppendStarted("killme");
+            wal.AppendProgress("killme", 60);
+            Console.WriteLine("WALWRITER_READY");
+            // 永不返回：等待被强杀
+            System.Threading.Thread.Sleep(System.Threading.Timeout.Infinite);
+            return;
+        }
         if (e.Args.Length >= 1 && e.Args[0] == "thumbtest")
         {
             var thumbUrls = e.Args.Skip(1).Where(a => !a.StartsWith('-')).ToList();
@@ -569,6 +586,59 @@ public partial class App : Application
             Check(liveAfter.Count == 1 &&
                   liveAfter[0]["percent"].GetDouble() == 50 &&
                   after.Discarded == 0, "wal-tail", "撕裂尾行被收编/截断，先前记录完整");
+
+            // T4b 真实跨进程 SIGKILL 恢复（Mac 版 T60a–h 语义）：
+            //   子进程真的入队、真的 started、真的写到 60%，然后被父进程强杀（无 dealloc、无收尾代码）；
+            //   新实例用同一份 WAL 恢复：任务回来了 / 正是强杀时在途那个 / 进度 60% / 画质 720p 仍在。
+            var childPath = System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName
+                            ?? throw new InvalidOperationException("取不到当前 exe 路径");
+            var walDir2 = @"D:\Projects\miliu-windows\build\waltest-kill";
+            Directory.CreateDirectory(walDir2);
+            var walFile2 = Path.Combine(walDir2, "queue.wal");
+            foreach (var stale in Directory.GetFiles(walDir2)) { try { File.Delete(stale); } catch { } }
+            var psi = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = childPath,
+                Arguments = $"walwriter \"{walFile2}\"",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+            };
+            using var child = System.Diagnostics.Process.Start(psi)!;
+            // 等子进程写完 60%（轮询 WAL 文件，最多 20s；同时确认子进程没闪退）
+            bool sawProgress = false;
+            var deadline = DateTime.UtcNow.AddSeconds(20);
+            while (DateTime.UtcNow < deadline && !sawProgress)
+            {
+                if (child.HasExited) break;
+                try
+                {
+                    var text = File.Exists(walFile2) ? File.ReadAllText(walFile2) : "";
+                    if (text.Contains("\"progress\"") && text.Contains("60")) sawProgress = true;
+                }
+                catch { }
+                if (!sawProgress) System.Threading.Thread.Sleep(200);
+            }
+            var childExitedEarly = child.HasExited;
+            child.Kill(entireProcessTree: true);   // SIGKILL：无 dealloc、无正常退出路径
+            child.WaitForExit();
+            System.Threading.Thread.Sleep(300);
+            Check(!childExitedEarly, "wal-kill-child", childExitedEarly ? "子进程闪退" : "子进程在途被强杀");
+            // 新实例恢复
+            var recovered2 = new QueueWal(walFile2).RecoveredItems();
+            var item2 = recovered2.FirstOrDefault(it => it.TryGetValue("identifier", out var id) && id.GetString() == "killme");
+            var pct2 = item2 != null && item2.TryGetValue("percent", out var pe) && pe.ValueKind == System.Text.Json.JsonValueKind.Number ? pe.GetDouble() : -1;
+            var wasRunning2 = item2 != null && item2.TryGetValue("wasRunning", out var wr) && wr.ValueKind == System.Text.Json.JsonValueKind.True;
+            var quality2 = item2 != null && item2.TryGetValue("quality", out var q) && q.ValueKind == System.Text.Json.JsonValueKind.String ? q.GetString() : "";
+            Check(recovered2.Count == 1, "wal-kill-recovered", $"强杀后恢复 {recovered2.Count} 个任务");
+            Check(item2 != null && pct2 == 60, "wal-kill-progress", $"正是被杀时在途那个，进度 {pct2}%");
+            Check(wasRunning2, "wal-kill-wasrunning", "wasRunning=true（恢复为 Interrupted 语义）");
+            Check(quality2 == "720p", "wal-kill-quality", "画质 720p 仍在（入队后回填的元数据不丢）");
+            // 终态后不再复活
+            var wal3 = new QueueWal(walFile2);
+            wal3.AppendTerminal("killme", 2);
+            var after2 = new QueueWal(walFile2).RecoveredItems();
+            Check(after2.Count == 0, "wal-kill-terminal", "终态即离开队列，不复活");
 
             // T5 压缩判据 + 原子压缩
             Check(QueueWalOps.CompactionNeeded(201, 5), "wal-compact-rule-lines", ">200 行需压缩");
