@@ -1,0 +1,473 @@
+[
+  {
+    "InputUrl": "https://live.bilibili.com/",
+    "FinalUrl": "https://live.bilibili.com/",
+    "Status": "OK",
+    "Reason": null,
+    "Candidates": [
+      {
+        "Url": "https://d1--cn-gotcha204.bilivideo.com/live-bvc/769832/live_y2ba8r_ScvDejS_ohopb_2500/index.m3u8?expires=1796402136&len=0&oi=3073871351&pt=web&qn=250&trid=1007025ed920c821258174ef821d7a6b12dd&bmt=2&sigparams=cdn,expires,len,oi,pt,qn,trid,bmt&cdn=cn-gotcha204&sign=e19bc851b2e0540a8c60a2fd6825a0ff&site=2a31d2dcc5041b6773d18132d590eb78&free_type=0&mid=0&sche=ban&bvchls=1&trace=16&isp=ct&rg=South&pv=Guangdong&strategy_types=0,1&media_type=0&suffix=2500&expected_qn=250&strategy_type=0&cid=1773507572&hot_cdn=909769&origin_bitrate=465&score=35&strategy_ids=25,122&p2p_type=1&sl=3&ld=jchz&source=puv3_onetier&codec=0&flvsk=35a19e4af9e18c241528c8b3437b5bcd&hdr_type=0&strategy_id=25&pp=&info_source=cache&deploy_env=prod&sk=5e2ca8504eb183be8ce488a1ef509960&vd=bc&src=puv3&order=1",
+        "Kind": "Manifest",
+        "Ext": "m3u8",
+        "Source": "dyn+dyn",
+        "Tiers": [
+          "360p"
+        ],
+        "Variants": [
+          {
+            "Width": 0,
+            "Height": 0,
+            "Bandwidth": 10240000,
+            "Url": "https://1390a42533021c98cc4da640f8e86863.v.smtcdns.net/d1--cn-gotcha204.bilivideo.com/live-bvc/769832/live_y2ba8r_ScvDejS_ohopb_2500/index.m3u8?expires=1796402136&len=0&oi=3073871351&pt=web&qn=250&trid=1007025ed920c821258174ef821d7a6b12dd&bmt=2&sigparams=cdn,expires,len,oi,pt,qn,trid,bmt&cdn=cn-gotcha204&sign=e19bc851b2e0540a8c60a2fd6825a0ff&site=2a31d2dcc5041b6773d18132d590eb78&free_type=0&mid=0&sche=ban&bvchls=1&trace=16&isp=ct&rg=South&pv=Guangdong&strategy_types=0,1&media_type=0&suffix=2500&expected_qn=250&strategy_type=0&cid=1773507572&hot_cdn=909769&origin_bitrate=465&score=35&strategy_ids=25,122&p2p_type=1&sl=3&ld=jchz&source=puv3_onetier&codec=0&flvsk=35a19e4af9e18c241528c8b3437b5bcd&hdr_type=0&strategy_id=25&pp=&info_source=cache&deploy_env=prod&sk=5e2ca8504eb183be8ce488a1ef509960&vd=bc&src=puv3&order=1&TxLiveCode=cold_stream&svr_type=live_oc&tencent_test_client_ip=183.55.141.247&dispatch_from=OC_MGR14.29.100.78&utime=1796398540417&TxDispType=7&txTliveMsg=S5;XA_SOC3;XA_SOC3;"
+          }
+        ],
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://1390a42533021c98cc4da640f8e86863.h2.smtcdns.net/d1--cn-gotcha204.bilivideo.com/live-bvc/769832/live_y2ba8r_ScvDejS_ohopb_2500/index.m3u8?expires=1796402136&len=0&oi=3073871351&pt=web&qn=250&trid=1007025ed920c821258174ef821d7a6b12dd&bmt=2&sigparams=cdn,expires,len,oi,pt,qn,trid,bmt&cdn=cn-gotcha204&sign=e19bc851b2e0540a8c60a2fd6825a0ff&site=2a31d2dcc5041b6773d18132d590eb78&free_type=0&mid=0&sche=ban&bvchls=1&trace=16&isp=ct&rg=South&pv=Guangdong&strategy_types=0,1&media_type=0&suffix=2500&expected_qn=250&strategy_type=0&cid=1773507572&hot_cdn=909769&origin_bitrate=465&score=35&strategy_ids=25,122&p2p_type=1&sl=3&ld=jchz&source=puv3_onetier&codec=0&flvsk=35a19e4af9e18c241528c8b3437b5bcd&hdr_type=0&strategy_id=25&pp=&info_source=cache&deploy_env=prod&sk=5e2ca8504eb183be8ce488a1ef509960&vd=bc&src=puv3&order=1&TxLiveCode=cold_stream&svr_type=live_oc&tencent_test_client_ip=183.55.141.247&dispatch_from=OC_MGR14.29.100.124&utime=1796398536970&TxDispType=7&txTliveMsg=S5;XA_SOC3;XA_SOC3;",
+        "Kind": "Manifest",
+        "Ext": "m3u8",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": [],
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://1390a42533021c98cc4da640f8e86863.h2.smtcdns.net/d1--cn-gotcha204.bilivideo.com/live-bvc/769832/live_y2ba8r_ScvDejS_ohopb_2500/h1796396779.m4s?expires=1796402136&len=0&oi=3073871351&pt=web&qn=250&trid=1007025ed920c821258174ef821d7a6b12dd&bmt=2&sigparams=cdn,expires,len,oi,pt,qn,trid,bmt&cdn=cn-gotcha204&sign=e19bc851b2e0540a8c60a2fd6825a0ff&site=2a31d2dcc5041b6773d18132d590eb78&free_type=0&mid=0&sche=ban&bvchls=1&trace=16&isp=ct&rg=South&pv=Guangdong&strategy_types=0,1&media_type=0&suffix=2500&expected_qn=250&strategy_type=0&cid=1773507572&hot_cdn=909769&origin_bitrate=465&score=35&strategy_ids=25,122&p2p_type=1&sl=3&ld=jchz&source=puv3_onetier&codec=0&flvsk=35a19e4af9e18c241528c8b3437b5bcd&hdr_type=0&strategy_id=25&pp=&info_source=cache&deploy_env=prod&sk=5e2ca8504eb183be8ce488a1ef509960&vd=bc&src=puv3&order=1&TxLiveCode=cold_stream&svr_type=live_oc&tencent_test_client_ip=183.55.141.247&dispatch_from=OC_MGR14.29.100.124&utime=1796398536970&TxDispType=7&txTliveMsg=S5;XA_SOC3;XA_SOC3;",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://1390a42533021c98cc4da640f8e86863.h2.smtcdns.net/d1--cn-gotcha204.bilivideo.com/live-bvc/769832/live_y2ba8r_ScvDejS_ohopb_2500/129173350.m4s?expires=1796402136&len=0&oi=3073871351&pt=web&qn=250&trid=1007025ed920c821258174ef821d7a6b12dd&bmt=2&sigparams=cdn,expires,len,oi,pt,qn,trid,bmt&cdn=cn-gotcha204&sign=e19bc851b2e0540a8c60a2fd6825a0ff&site=2a31d2dcc5041b6773d18132d590eb78&free_type=0&mid=0&sche=ban&bvchls=1&trace=16&isp=ct&rg=South&pv=Guangdong&strategy_types=0,1&media_type=0&suffix=2500&expected_qn=250&strategy_type=0&cid=1773507572&hot_cdn=909769&origin_bitrate=465&score=35&strategy_ids=25,122&p2p_type=1&sl=3&ld=jchz&source=puv3_onetier&codec=0&flvsk=35a19e4af9e18c241528c8b3437b5bcd&hdr_type=0&strategy_id=25&pp=&info_source=cache&deploy_env=prod&sk=5e2ca8504eb183be8ce488a1ef509960&vd=bc&src=puv3&order=1&TxLiveCode=cold_stream&svr_type=live_oc&tencent_test_client_ip=183.55.141.247&dispatch_from=OC_MGR14.29.100.124&utime=1796398536970&TxDispType=7&txTliveMsg=S5;XA_SOC3;XA_SOC3;",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://1390a42533021c98cc4da640f8e86863.h2.smtcdns.net/d1--cn-gotcha204.bilivideo.com/live-bvc/769832/live_y2ba8r_ScvDejS_ohopb_2500/129173351.m4s?expires=1796402136&len=0&oi=3073871351&pt=web&qn=250&trid=1007025ed920c821258174ef821d7a6b12dd&bmt=2&sigparams=cdn,expires,len,oi,pt,qn,trid,bmt&cdn=cn-gotcha204&sign=e19bc851b2e0540a8c60a2fd6825a0ff&site=2a31d2dcc5041b6773d18132d590eb78&free_type=0&mid=0&sche=ban&bvchls=1&trace=16&isp=ct&rg=South&pv=Guangdong&strategy_types=0,1&media_type=0&suffix=2500&expected_qn=250&strategy_type=0&cid=1773507572&hot_cdn=909769&origin_bitrate=465&score=35&strategy_ids=25,122&p2p_type=1&sl=3&ld=jchz&source=puv3_onetier&codec=0&flvsk=35a19e4af9e18c241528c8b3437b5bcd&hdr_type=0&strategy_id=25&pp=&info_source=cache&deploy_env=prod&sk=5e2ca8504eb183be8ce488a1ef509960&vd=bc&src=puv3&order=1&TxLiveCode=cold_stream&svr_type=live_oc&tencent_test_client_ip=183.55.141.247&dispatch_from=OC_MGR14.29.100.124&utime=1796398536970&TxDispType=7&txTliveMsg=S5;XA_SOC3;XA_SOC3;",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://1390a42533021c98cc4da640f8e86863.h2.smtcdns.net/d1--cn-gotcha204.bilivideo.com/live-bvc/769832/live_y2ba8r_ScvDejS_ohopb_2500/129173352.m4s?expires=1796402136&len=0&oi=3073871351&pt=web&qn=250&trid=1007025ed920c821258174ef821d7a6b12dd&bmt=2&sigparams=cdn,expires,len,oi,pt,qn,trid,bmt&cdn=cn-gotcha204&sign=e19bc851b2e0540a8c60a2fd6825a0ff&site=2a31d2dcc5041b6773d18132d590eb78&free_type=0&mid=0&sche=ban&bvchls=1&trace=16&isp=ct&rg=South&pv=Guangdong&strategy_types=0,1&media_type=0&suffix=2500&expected_qn=250&strategy_type=0&cid=1773507572&hot_cdn=909769&origin_bitrate=465&score=35&strategy_ids=25,122&p2p_type=1&sl=3&ld=jchz&source=puv3_onetier&codec=0&flvsk=35a19e4af9e18c241528c8b3437b5bcd&hdr_type=0&strategy_id=25&pp=&info_source=cache&deploy_env=prod&sk=5e2ca8504eb183be8ce488a1ef509960&vd=bc&src=puv3&order=1&TxLiveCode=cold_stream&svr_type=live_oc&tencent_test_client_ip=183.55.141.247&dispatch_from=OC_MGR14.29.100.124&utime=1796398536970&TxDispType=7&txTliveMsg=S5;XA_SOC3;XA_SOC3;",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://1390a42533021c98cc4da640f8e86863.h2.smtcdns.net/d1--cn-gotcha204.bilivideo.com/live-bvc/769832/live_y2ba8r_ScvDejS_ohopb_2500/129173353.m4s?expires=1796402136&len=0&oi=3073871351&pt=web&qn=250&trid=1007025ed920c821258174ef821d7a6b12dd&bmt=2&sigparams=cdn,expires,len,oi,pt,qn,trid,bmt&cdn=cn-gotcha204&sign=e19bc851b2e0540a8c60a2fd6825a0ff&site=2a31d2dcc5041b6773d18132d590eb78&free_type=0&mid=0&sche=ban&bvchls=1&trace=16&isp=ct&rg=South&pv=Guangdong&strategy_types=0,1&media_type=0&suffix=2500&expected_qn=250&strategy_type=0&cid=1773507572&hot_cdn=909769&origin_bitrate=465&score=35&strategy_ids=25,122&p2p_type=1&sl=3&ld=jchz&source=puv3_onetier&codec=0&flvsk=35a19e4af9e18c241528c8b3437b5bcd&hdr_type=0&strategy_id=25&pp=&info_source=cache&deploy_env=prod&sk=5e2ca8504eb183be8ce488a1ef509960&vd=bc&src=puv3&order=1&TxLiveCode=cold_stream&svr_type=live_oc&tencent_test_client_ip=183.55.141.247&dispatch_from=OC_MGR14.29.100.124&utime=1796398536970&TxDispType=7&txTliveMsg=S5;XA_SOC3;XA_SOC3;",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://1390a42533021c98cc4da640f8e86863.h2.smtcdns.net/d1--cn-gotcha204.bilivideo.com/live-bvc/769832/live_y2ba8r_ScvDejS_ohopb_2500/129173354.m4s?expires=1796402136&len=0&oi=3073871351&pt=web&qn=250&trid=1007025ed920c821258174ef821d7a6b12dd&bmt=2&sigparams=cdn,expires,len,oi,pt,qn,trid,bmt&cdn=cn-gotcha204&sign=e19bc851b2e0540a8c60a2fd6825a0ff&site=2a31d2dcc5041b6773d18132d590eb78&free_type=0&mid=0&sche=ban&bvchls=1&trace=16&isp=ct&rg=South&pv=Guangdong&strategy_types=0,1&media_type=0&suffix=2500&expected_qn=250&strategy_type=0&cid=1773507572&hot_cdn=909769&origin_bitrate=465&score=35&strategy_ids=25,122&p2p_type=1&sl=3&ld=jchz&source=puv3_onetier&codec=0&flvsk=35a19e4af9e18c241528c8b3437b5bcd&hdr_type=0&strategy_id=25&pp=&info_source=cache&deploy_env=prod&sk=5e2ca8504eb183be8ce488a1ef509960&vd=bc&src=puv3&order=1&TxLiveCode=cold_stream&svr_type=live_oc&tencent_test_client_ip=183.55.141.247&dispatch_from=OC_MGR14.29.100.124&utime=1796398536970&TxDispType=7&txTliveMsg=S5;XA_SOC3;XA_SOC3;",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://1390a42533021c98cc4da640f8e86863.h2.smtcdns.net/d1--cn-gotcha204.bilivideo.com/live-bvc/769832/live_y2ba8r_ScvDejS_ohopb_2500/129173355.m4s?expires=1796402136&len=0&oi=3073871351&pt=web&qn=250&trid=1007025ed920c821258174ef821d7a6b12dd&bmt=2&sigparams=cdn,expires,len,oi,pt,qn,trid,bmt&cdn=cn-gotcha204&sign=e19bc851b2e0540a8c60a2fd6825a0ff&site=2a31d2dcc5041b6773d18132d590eb78&free_type=0&mid=0&sche=ban&bvchls=1&trace=16&isp=ct&rg=South&pv=Guangdong&strategy_types=0,1&media_type=0&suffix=2500&expected_qn=250&strategy_type=0&cid=1773507572&hot_cdn=909769&origin_bitrate=465&score=35&strategy_ids=25,122&p2p_type=1&sl=3&ld=jchz&source=puv3_onetier&codec=0&flvsk=35a19e4af9e18c241528c8b3437b5bcd&hdr_type=0&strategy_id=25&pp=&info_source=cache&deploy_env=prod&sk=5e2ca8504eb183be8ce488a1ef509960&vd=bc&src=puv3&order=1&TxLiveCode=cold_stream&svr_type=live_oc&tencent_test_client_ip=183.55.141.247&dispatch_from=OC_MGR14.29.100.124&utime=1796398536970&TxDispType=7&txTliveMsg=S5;XA_SOC3;XA_SOC3;",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://1390a42533021c98cc4da640f8e86863.h2.smtcdns.net/d1--cn-gotcha204.bilivideo.com/live-bvc/769832/live_y2ba8r_ScvDejS_ohopb_2500/129173356.m4s?expires=1796402136&len=0&oi=3073871351&pt=web&qn=250&trid=1007025ed920c821258174ef821d7a6b12dd&bmt=2&sigparams=cdn,expires,len,oi,pt,qn,trid,bmt&cdn=cn-gotcha204&sign=e19bc851b2e0540a8c60a2fd6825a0ff&site=2a31d2dcc5041b6773d18132d590eb78&free_type=0&mid=0&sche=ban&bvchls=1&trace=16&isp=ct&rg=South&pv=Guangdong&strategy_types=0,1&media_type=0&suffix=2500&expected_qn=250&strategy_type=0&cid=1773507572&hot_cdn=909769&origin_bitrate=465&score=35&strategy_ids=25,122&p2p_type=1&sl=3&ld=jchz&source=puv3_onetier&codec=0&flvsk=35a19e4af9e18c241528c8b3437b5bcd&hdr_type=0&strategy_id=25&pp=&info_source=cache&deploy_env=prod&sk=5e2ca8504eb183be8ce488a1ef509960&vd=bc&src=puv3&order=1&TxLiveCode=cold_stream&svr_type=live_oc&tencent_test_client_ip=183.55.141.247&dispatch_from=OC_MGR14.29.100.124&utime=1796398536970&TxDispType=7&txTliveMsg=S5;XA_SOC3;XA_SOC3;",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://1390a42533021c98cc4da640f8e86863.h2.smtcdns.net/d1--cn-gotcha204.bilivideo.com/live-bvc/769832/live_y2ba8r_ScvDejS_ohopb_2500/129173357.m4s?expires=1796402136&len=0&oi=3073871351&pt=web&qn=250&trid=1007025ed920c821258174ef821d7a6b12dd&bmt=2&sigparams=cdn,expires,len,oi,pt,qn,trid,bmt&cdn=cn-gotcha204&sign=e19bc851b2e0540a8c60a2fd6825a0ff&site=2a31d2dcc5041b6773d18132d590eb78&free_type=0&mid=0&sche=ban&bvchls=1&trace=16&isp=ct&rg=South&pv=Guangdong&strategy_types=0,1&media_type=0&suffix=2500&expected_qn=250&strategy_type=0&cid=1773507572&hot_cdn=909769&origin_bitrate=465&score=35&strategy_ids=25,122&p2p_type=1&sl=3&ld=jchz&source=puv3_onetier&codec=0&flvsk=35a19e4af9e18c241528c8b3437b5bcd&hdr_type=0&strategy_id=25&pp=&info_source=cache&deploy_env=prod&sk=5e2ca8504eb183be8ce488a1ef509960&vd=bc&src=puv3&order=1&TxLiveCode=cold_stream&svr_type=live_oc&tencent_test_client_ip=183.55.141.247&dispatch_from=OC_MGR14.29.100.124&utime=1796398536970&TxDispType=7&txTliveMsg=S5;XA_SOC3;XA_SOC3;",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://1390a42533021c98cc4da640f8e86863.h2.smtcdns.net/d1--cn-gotcha204.bilivideo.com/live-bvc/769832/live_y2ba8r_ScvDejS_ohopb_2500/129173358.m4s?expires=1796402136&len=0&oi=3073871351&pt=web&qn=250&trid=1007025ed920c821258174ef821d7a6b12dd&bmt=2&sigparams=cdn,expires,len,oi,pt,qn,trid,bmt&cdn=cn-gotcha204&sign=e19bc851b2e0540a8c60a2fd6825a0ff&site=2a31d2dcc5041b6773d18132d590eb78&free_type=0&mid=0&sche=ban&bvchls=1&trace=16&isp=ct&rg=South&pv=Guangdong&strategy_types=0,1&media_type=0&suffix=2500&expected_qn=250&strategy_type=0&cid=1773507572&hot_cdn=909769&origin_bitrate=465&score=35&strategy_ids=25,122&p2p_type=1&sl=3&ld=jchz&source=puv3_onetier&codec=0&flvsk=35a19e4af9e18c241528c8b3437b5bcd&hdr_type=0&strategy_id=25&pp=&info_source=cache&deploy_env=prod&sk=5e2ca8504eb183be8ce488a1ef509960&vd=bc&src=puv3&order=1&TxLiveCode=cold_stream&svr_type=live_oc&tencent_test_client_ip=183.55.141.247&dispatch_from=OC_MGR14.29.100.124&utime=1796398536970&TxDispType=7&txTliveMsg=S5;XA_SOC3;XA_SOC3;",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://1390a42533021c98cc4da640f8e86863.h2.smtcdns.net/d1--cn-gotcha204.bilivideo.com/live-bvc/769832/live_y2ba8r_ScvDejS_ohopb_2500/129173359.m4s?expires=1796402136&len=0&oi=3073871351&pt=web&qn=250&trid=1007025ed920c821258174ef821d7a6b12dd&bmt=2&sigparams=cdn,expires,len,oi,pt,qn,trid,bmt&cdn=cn-gotcha204&sign=e19bc851b2e0540a8c60a2fd6825a0ff&site=2a31d2dcc5041b6773d18132d590eb78&free_type=0&mid=0&sche=ban&bvchls=1&trace=16&isp=ct&rg=South&pv=Guangdong&strategy_types=0,1&media_type=0&suffix=2500&expected_qn=250&strategy_type=0&cid=1773507572&hot_cdn=909769&origin_bitrate=465&score=35&strategy_ids=25,122&p2p_type=1&sl=3&ld=jchz&source=puv3_onetier&codec=0&flvsk=35a19e4af9e18c241528c8b3437b5bcd&hdr_type=0&strategy_id=25&pp=&info_source=cache&deploy_env=prod&sk=5e2ca8504eb183be8ce488a1ef509960&vd=bc&src=puv3&order=1&TxLiveCode=cold_stream&svr_type=live_oc&tencent_test_client_ip=183.55.141.247&dispatch_from=OC_MGR14.29.100.124&utime=1796398536970&TxDispType=7&txTliveMsg=S5;XA_SOC3;XA_SOC3;",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://1390a42533021c98cc4da640f8e86863.h2.smtcdns.net/d1--cn-gotcha204.bilivideo.com/live-bvc/769832/live_y2ba8r_ScvDejS_ohopb_2500/129173360.m4s?expires=1796402136&len=0&oi=3073871351&pt=web&qn=250&trid=1007025ed920c821258174ef821d7a6b12dd&bmt=2&sigparams=cdn,expires,len,oi,pt,qn,trid,bmt&cdn=cn-gotcha204&sign=e19bc851b2e0540a8c60a2fd6825a0ff&site=2a31d2dcc5041b6773d18132d590eb78&free_type=0&mid=0&sche=ban&bvchls=1&trace=16&isp=ct&rg=South&pv=Guangdong&strategy_types=0,1&media_type=0&suffix=2500&expected_qn=250&strategy_type=0&cid=1773507572&hot_cdn=909769&origin_bitrate=465&score=35&strategy_ids=25,122&p2p_type=1&sl=3&ld=jchz&source=puv3_onetier&codec=0&flvsk=35a19e4af9e18c241528c8b3437b5bcd&hdr_type=0&strategy_id=25&pp=&info_source=cache&deploy_env=prod&sk=5e2ca8504eb183be8ce488a1ef509960&vd=bc&src=puv3&order=1&TxLiveCode=cold_stream&svr_type=live_oc&tencent_test_client_ip=183.55.141.247&dispatch_from=OC_MGR14.29.100.124&utime=1796398536970&TxDispType=7&txTliveMsg=S5;XA_SOC3;XA_SOC3;",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://1390a42533021c98cc4da640f8e86863.h2.smtcdns.net/d1--cn-gotcha204.bilivideo.com/live-bvc/769832/live_y2ba8r_ScvDejS_ohopb_2500/129173361.m4s?expires=1796402136&len=0&oi=3073871351&pt=web&qn=250&trid=1007025ed920c821258174ef821d7a6b12dd&bmt=2&sigparams=cdn,expires,len,oi,pt,qn,trid,bmt&cdn=cn-gotcha204&sign=e19bc851b2e0540a8c60a2fd6825a0ff&site=2a31d2dcc5041b6773d18132d590eb78&free_type=0&mid=0&sche=ban&bvchls=1&trace=16&isp=ct&rg=South&pv=Guangdong&strategy_types=0,1&media_type=0&suffix=2500&expected_qn=250&strategy_type=0&cid=1773507572&hot_cdn=909769&origin_bitrate=465&score=35&strategy_ids=25,122&p2p_type=1&sl=3&ld=jchz&source=puv3_onetier&codec=0&flvsk=35a19e4af9e18c241528c8b3437b5bcd&hdr_type=0&strategy_id=25&pp=&info_source=cache&deploy_env=prod&sk=5e2ca8504eb183be8ce488a1ef509960&vd=bc&src=puv3&order=1&TxLiveCode=cold_stream&svr_type=live_oc&tencent_test_client_ip=183.55.141.247&dispatch_from=OC_MGR14.29.100.124&utime=1796398536970&TxDispType=7&txTliveMsg=S5;XA_SOC3;XA_SOC3;",
+        "Kind": "Video",
+        "Ext": "m4s",
+        "Source": "dyn+dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/407bd440963d1a9dbc8f99e1bc7dd529b126f15d.jpg@1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/125b58f686b9984fcdad92321fe52564ee9bc61e.png@1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/bbb7c8d1f553643114dce7805c341cbb6b14a158.png@.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/activity-plat/static/20220801/6ad1a552c5f99f6be0ff1b0072d86e59/KhLcCEjHmx.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/new_room_cover/9b0e6907e99487e2f55d598a0f90c113c7628a30.jpg@800w_450h_1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/user_cover/012e159ac0d7348c11ace9681cb9554042249c41.jpg@800w_450h_1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/1217dbff1249236f7af66ee32487c9154926796f.png@1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/user_cover/85b0b713d99156cdf6de7be50d5e34099e7eaac4.jpg@800w_450h_1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/new_room_cover/712508f97b2e026b06455676490bed6120e92a59.jpg@800w_450h_1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/f035e0bd11f0e24cb3e59ce5732284a98521c047.jpg@1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/new_room_cover/ca1c4e9308abc1fe251d3318ec6f81e42c8a22bd.jpg@800w_450h_1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/new_room_cover/480cf7c62d7577d1d63210c6bc002c75d1f548c3.jpg@800w_450h_1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/activity-plat/static/e28aca3b6bbda552592f14fd8446c1a6/ZKZg.gif",
+        "Kind": "Image",
+        "Ext": "gif",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/user_cover/d9f49a9c5fcff5f1f9c7b7a03ecbff3193e1bab1.jpg@800w_450h_1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/new_room_cover/e4ddb50a7b81da814040f4b45a32f3d93a6e260b.jpg@800w_450h_1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/face/921f19cbaa4150aa07a2ba15868b3a9cfb448a0e.jpg@1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/ed4a68c8598ddd6126abb36021458a0bfa989549.jpg@1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/new_room_cover/4ef99c289b377f20fad76be63e490f2ae7fdfc17.jpg@800w_450h_1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/new_room_cover/602ea1760f963d8cb41e5ccf04dcd58d19965d95.jpg@800w_450h_1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/new_room_cover/f8e8e0dba4a6869cd67d792e12f765883ea16140.jpg@800w_450h_1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/user_cover/bb41a21da3615485a40d43891696922175a0d394.jpg@800w_450h_1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/new_room_cover/d161e2e3518cf3e6292d0ede6ace23d5036da08c.jpg@800w_450h_1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/new_room_cover/d63c7b7d38ae4ff923f0782de858c90665aea76b.jpg@800w_450h_1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/2dfc705656d1cb44a285973a5b27bf03b07011c1.png@800w_450h_1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/new_room_cover/7fb6dca8e9ed66da91d3210470079f282baf4db2.jpg@800w_450h_1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/abf33539d931c7a63d03146fe13ddbe8f8d3ff58.jpg@1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://s1.hdslb.com/bfs/seed/jinkela/header-v2/images/qrcode.png",
+        "Kind": "Image",
+        "Ext": "png",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/new_room_cover/6be9c82376c399bd34015e7c1d6b6b323e75d1fb.jpg@800w_450h_1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/user_cover/3ca1d5fd513e73e2341ab341380b48ff4500daa8.jpg@800w_450h_1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      },
+      {
+        "Url": "https://i0.hdslb.com/bfs/live/97eca5808d213d9e5178e9fdad4ee0a8a7aeb1c2.jpg@1c.webp",
+        "Kind": "Image",
+        "Ext": "webp",
+        "Source": "dyn",
+        "Tiers": [],
+        "Variants": null,
+        "Encrypted": false,
+        "Drm": false
+      }
+    ],
+    "StaticMs": 186,
+    "DynamicMs": 5449,
+    "Error": null,
+    "Title": "哔哩哔哩直播，二次元弹幕直播平台"
+  }
+]

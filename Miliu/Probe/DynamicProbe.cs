@@ -50,6 +50,7 @@ public sealed class DynamicProbe : IDisposable
     private readonly ConcurrentDictionary<string, byte> _netUrls = new();
     private readonly object _bodiesGate = new();
     private readonly List<string> _bodyHits = new();
+    private readonly List<string> _wsHits = new();
     private volatile bool _wired;
 
     public DynamicProbe()
@@ -120,9 +121,40 @@ public sealed class DynamicProbe : IDisposable
                 }
                 catch { /* 单个响应失败不拖累整条链 */ }
             };
+            // WebSocket 帧扫描（Mac 版 websocket-scan.sh 语义：CDP Network 域，文本帧内的媒体 URL）
+            //   CallDevToolsProtocolMethodAsync 必须 UI 线程调用：异步方法捕获 WPF 上下文，不开 Task.Run
+            _ = InitWebSocketScanAsync(core);
             _wired = true;
             _ready.TrySetResult(true);
         };
+    }
+
+    private async Task InitWebSocketScanAsync(CoreWebView2 core)
+    {
+        try
+        {
+            await core.CallDevToolsProtocolMethodAsync("Network.enable", "{}");
+            var receiver = core.GetDevToolsProtocolEventReceiver("Network.webSocketFrameReceived");
+            receiver.DevToolsProtocolEventReceived += (_, args) =>
+            {
+                try
+                {
+                    var json = args.ParameterObjectAsJson ?? "";
+                    if (json.Length > 512 * 1024) return;   // 超大帧不扫
+                    foreach (System.Text.RegularExpressions.Match m in
+                        System.Text.RegularExpressions.Regex.Matches(json,
+                            @"(https?:\\?/\\?/[\w\-.~:/?#\[\]@!$&'()*+,;=%\\]+?\.(?:m3u8|mpd|mp4|m4s|webm|mkv|ts|mp3|m4a|aac)(?:\?[\w\-.~:/?#\[\]@!$&'()*+,;=%\\]*)?)",
+                            System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                    {
+                        var hit = m.Value.Replace("\\/", "/").Replace("\\u0026", "&");
+                        lock (_bodiesGate) { if (_wsHits.Count < 300) _wsHits.Add(hit); }
+                    }
+                }
+                catch { /* 单帧失败不拖累整条链 */ }
+            };
+            RdLog.Info("dyn", "WebSocket 帧扫描已启用");
+        }
+        catch (Exception ex) { RdLog.Warn("dyn", "WebSocket 扫描启用失败: " + ex.Message); }
     }
 
     public void Show() => _win.Show();
@@ -198,6 +230,8 @@ public sealed class DynamicProbe : IDisposable
         {
             media.AddRange(_bodyHits);   // body-scan：接口响应体 JSON/文本里发现的媒体 URL
             _bodyHits.Clear();
+            media.AddRange(_wsHits);     // WebSocket 帧：文本/JSON 帧内的媒体 URL
+            _wsHits.Clear();
         }
 
         return new DynamicResult(ok, finalUrl, media.Where(s => !string.IsNullOrEmpty(s)).ToList(), null, (int)sw.ElapsedMilliseconds, title);

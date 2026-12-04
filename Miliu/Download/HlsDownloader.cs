@@ -131,29 +131,7 @@ public static class HlsDownloader
             RdLog.Info("hls", $"分片下载完成 {segIndex} 个（encrypted={encrypted}）");
 
             // 3) playlist URI 改写为本地
-            var local = new StringBuilder();
-            var resolved = lines.ToList();
-            for (int i = 0; i < resolved.Count; i++)
-            {
-                var line = resolved[i];
-                if (line.StartsWith("#EXT-X-KEY", StringComparison.OrdinalIgnoreCase) &&
-                    line.Contains("METHOD=AES-128", StringComparison.OrdinalIgnoreCase))
-                {
-                    line = Regex.Replace(line, @"URI=""([^""]+)""", m =>
-                    {
-                        var keyUrl = Abs(baseUrl, m.Groups[1].Value);
-                        return (keyUrl != null && keys.TryGetValue(keyUrl, out var kp))
-                            ? $@"URI=""{kp}"""
-                            : m.Value;
-                    });
-                    resolved[i] = line;
-                    continue;
-                }
-                if (line.StartsWith('#') || line.Length == 0) continue;
-                var segUrl2 = Abs(baseUrl, line);
-                if (segUrl2 != null && segMap.TryGetValue(segUrl2, out var lp))
-                    resolved[i] = lp;   // ffmpeg 在 Windows 接受绝对路径
-            }
+            var resolved = RewritePlaylist(lines, baseUrl, segMap, keys);
             var localPlaylist = Path.Combine(work, "local.m3u8");
             await File.WriteAllTextAsync(localPlaylist, string.Join("\n", resolved), new UTF8Encoding(false));
 
@@ -171,6 +149,36 @@ public static class HlsDownloader
         {
             try { Directory.Delete(work, recursive: true); } catch { }
         }
+    }
+
+    /// playlist URI 改写（纯函数，供 aestest 单测）：
+    /// AES-128 KEY 行的 URI 改指本地密钥；分片行改指本地文件；无法解析的行原样保留。
+    public static List<string> RewritePlaylist(
+        IReadOnlyList<string> lines, string baseUrl,
+        IReadOnlyDictionary<string, string> segMap, IReadOnlyDictionary<string, string> keys)
+    {
+        var resolved = lines.ToList();
+        for (int i = 0; i < resolved.Count; i++)
+        {
+            var line = resolved[i];
+            if (line.StartsWith("#EXT-X-KEY", StringComparison.OrdinalIgnoreCase) &&
+                line.Contains("METHOD=AES-128", StringComparison.OrdinalIgnoreCase))
+            {
+                resolved[i] = Regex.Replace(line, @"URI=""([^""]+)""", m =>
+                {
+                    var keyUrl = Abs(baseUrl, m.Groups[1].Value);
+                    return (keyUrl != null && keys.TryGetValue(keyUrl, out var kp))
+                        ? $@"URI=""{kp.Replace('\\', '/')}"""   // playlist URI 里反斜杠会被 ffmpeg 吃掉
+                        : m.Value;
+                });
+                continue;
+            }
+            if (line.StartsWith('#') || line.Length == 0) continue;
+            var segUrl = Abs(baseUrl, line);
+            if (segUrl != null && segMap.TryGetValue(segUrl, out var lp))
+                resolved[i] = lp.Replace('\\', '/');   // ffmpeg 在 Windows 接受正斜杠绝对路径
+        }
+        return resolved;
     }
 
     private static string? PickVariant(string master, string masterUrl, string? wantTier)

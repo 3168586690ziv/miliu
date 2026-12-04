@@ -1,7 +1,8 @@
-﻿// App.xaml.cs — 入口：`Miliu probe <url>...` = 无窗口批量探测 CLI；无参数 = 图形界面（M4 里程碑补齐）
+// App.xaml.cs — 入口：`Miliu probe <url>...` = 无窗口批量探测 CLI；无参数 = 图形界面（M4 里程碑补齐）
 using System.IO;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Windows;
 using Miliu.Download;
 using Miliu.Policy;
@@ -38,11 +39,136 @@ public partial class App : Application
             _ = RunPolicyTestAsync();
             return;
         }
+        if (e.Args.Length >= 1 && e.Args[0] == "aestest")
+        {
+            _ = RunAesTestAsync();
+            return;
+        }
         // 图形界面模式（M4 前占位）
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         var win = new MainWindow();
         MainWindow = win;
         win.Show();
+    }
+
+    /// aestest：AES-128 加密流端到端（Mac 版 aes-encryption.sh 语义）：
+    /// ffmpeg 造真加密流 → 清单判定 → playlist 改写 → ffmpeg crypto 解密合流 → ffprobe 验证。
+    private async Task RunAesTestAsync()
+    {
+        int fail = 0;
+        void Check(bool ok, string stage, string reason)
+        {
+            Console.WriteLine($"TEST_RESULT stage={stage} status={(ok ? "PASS" : "FAIL")} reason={reason}");
+            if (!ok) fail++;
+        }
+        var ffmpeg = HlsDownloader.FfmpegPath;
+        var ffprobe = @"D:\Projects\miliu-windows\tools\ffprobe.exe";
+        var dir = @"D:\Projects\miliu-windows\build\aestest";
+        if (ffmpeg == null || !File.Exists(ffprobe))
+        {
+            Console.WriteLine("TEST_RESULT stage=aes-env status=ENVIRONMENT reason=ffmpeg/ffprobe 缺失");
+            Shutdown(78);
+            return;
+        }
+        Directory.CreateDirectory(dir);
+        foreach (var f in Directory.GetFiles(dir)) { try { File.Delete(f); } catch { } }
+        await Task.Run(async () =>
+        {
+            // ---- 造真 AES-128 加密流（显式 IV）----
+            var keyPath = Path.Combine(dir, "key.bin");
+            var keyBytes = new byte[16];
+            Random.Shared.NextBytes(keyBytes);
+            await File.WriteAllBytesAsync(keyPath, keyBytes);
+            var keyInfo = Path.Combine(dir, "keyinfo");
+            var iv = Convert.ToHexString(keyBytes).ToLowerInvariant();   // keyinfo 的 IV 不能带 0x（ffmpeg 会自加）
+            await File.WriteAllTextAsync(keyInfo, $"key.bin\n{keyPath}\n{iv}");   // 第一行相对名：playlist URI="key.bin"
+            var playlist = Path.Combine(dir, "enc.m3u8");
+            var (encExit, encErr) = await RunTool(ffmpeg,
+                $"-y -f lavfi -i testsrc2=size=320x240:duration=6:rate=10 " +
+                $"-f lavfi -i sine=frequency=440:duration=6 " +
+                $"-c:v libopenh264 -pix_fmt yuv420p -c:a aac -b:a 64k " +
+                $"-hls_time 3 -hls_playlist_type vod -hls_key_info_file \"{keyInfo}\" " +
+                $"-hls_segment_filename \"{Path.Combine(dir, "enc%d.ts")}\" \"{playlist}\"");
+            Check(encExit == 0 && File.Exists(playlist), "aes-fixture", encExit == 0 ? "加密 fixture 生成" : encErr[^Math.Min(200, encErr.Length)..]);
+            if (encExit != 0) return;
+
+            var text = await File.ReadAllTextAsync(playlist);
+            Check(Regex.IsMatch(text, @"#EXT-X-KEY:METHOD=AES-128", RegexOptions.IgnoreCase), "aes-manifest-detect", "清单含 METHOD=AES-128");
+            var man = new MediaCandidate { Url = playlist, Ext = "m3u8", Kind = "Manifest" };
+            PrivateInvokeEnrich(man, text);
+            Check(man.Encrypted && !man.Drm, "aes-enrich", "RDManifestParser 等价判定 Encrypted=true / DRM=false");
+
+            // ---- 改写 + ffmpeg crypto 解密合流 ----
+            // 键必须与 RewritePlaylist 内部 Abs() 的解析结果一致（file:/// 绝对 URI）
+            var dirUri = new Uri(dir.TrimEnd('\\') + Path.DirectorySeparatorChar);
+            var lines = text.Split('\n').Select(l => l.Trim()).ToList();
+            var segMap = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var line in lines)
+                if (!line.StartsWith('#') && line.Length > 0)
+                    segMap[new Uri(dirUri, line).AbsoluteUri] = System.IO.Path.Combine(dir, line).Replace('\\', '/');
+            var keys = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (Match m in Regex.Matches(text, @"URI=""([^""]+)"""))
+                keys[new Uri(dirUri, m.Groups[1].Value).AbsoluteUri] = keyPath.Replace('\\', '/');
+            var rewritten = HlsDownloader.RewritePlaylist(lines, dirUri.AbsoluteUri, segMap, keys);
+            Check(rewritten.Any(l => l.StartsWith("#EXT-X-KEY") && l.Contains("key.bin") && !l.Contains("http")), "aes-rewrite-key", "KEY URI 改指本地（正斜杠）");
+            var segLines = rewritten.Where(l => !l.StartsWith('#') && l.EndsWith(".ts")).ToList();
+            Check(segLines.All(l => !l.StartsWith("http")), "aes-rewrite-segs", "分片全部改指本地");
+
+            var localPl = Path.Combine(dir, "local.m3u8");
+            await File.WriteAllTextAsync(localPl, string.Join("\n", rewritten), new UTF8Encoding(false));
+            var outMp4 = Path.Combine(dir, "enc-out.mp4");
+            var (mExit, mErr) = await RunTool(ffmpeg,
+                $"-y -allowed_extensions ALL -protocol_whitelist file,crypto -i \"{localPl}\" -c copy -bsf:a aac_adtstoasc \"{outMp4}\"");
+            var size = File.Exists(outMp4) ? new FileInfo(outMp4).Length : 0;
+            Check(mExit == 0 && size > 0, "aes-merge", mExit == 0 ? $"解密合流 {size} 字节" : mErr[^Math.Min(300, mErr.Length)..]);
+
+            var dur = await ProbeDuration(ffprobe, outMp4);
+            Check(dur > 5.0, "aes-duration", $"时长 {dur:F1}s > 5s");
+            var codec = await ProbeCodec(ffprobe, outMp4);
+            Check(codec == "h264", "aes-codec", $"codec={codec}");
+
+            // ---- METHOD=NONE 对照：明文流不误报 ----
+            var plainPl = Path.Combine(dir, "plain.m3u8");
+            var (pExit, _) = await RunTool(ffmpeg,
+                $"-y -f lavfi -i testsrc2=size=320x240:duration=6:rate=10 " +
+                $"-c:v libopenh264 -pix_fmt yuv420p -an " +
+                $"-hls_time 3 -hls_playlist_type vod -hls_segment_filename \"{Path.Combine(dir, "plain%d.ts")}\" \"{plainPl}\"");
+            if (pExit == 0)
+            {
+                var ptext = await File.ReadAllTextAsync(plainPl);
+                var pman = new MediaCandidate { Url = plainPl, Ext = "m3u8", Kind = "Manifest" };
+                PrivateInvokeEnrich(pman, ptext);
+                Check(!pman.Encrypted && !pman.Drm, "aes-plain-no-false-positive", "明文清单零误报");
+            }
+        });
+        RdLog.Info("aestest", fail == 0 ? "ALL AES CHECKS PASSED" : $"{fail} 项失败");
+        Shutdown(fail == 0 ? 0 : 1);
+    }
+
+    private static async Task<(int exit, string stdoutAndErr)> RunTool(string exe, string args)
+    {
+        var psi = new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = exe, Arguments = args, UseShellExecute = false,
+            CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true,
+        };
+        using var p = System.Diagnostics.Process.Start(psi)!;
+        var outTask = p.StandardOutput.ReadToEndAsync();
+        var errTask = p.StandardError.ReadToEndAsync();
+        await p.WaitForExitAsync();
+        return (p.ExitCode, await outTask + await errTask);
+    }
+
+    private static async Task<double> ProbeDuration(string ffprobe, string file)
+    {
+        var (exit, outp) = await RunTool(ffprobe, $"-v error -show_entries format=duration -of csv=p=0 \"{file}\"");
+        return exit == 0 && double.TryParse((outp ?? "").Trim().Split('\n').FirstOrDefault(), out var d) ? d : 0;
+    }
+
+    private static async Task<string> ProbeCodec(string ffprobe, string file)
+    {
+        var (exit, outp) = await RunTool(ffprobe, $"-v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 \"{file}\"");
+        return (outp ?? "").Trim().Split('\n').FirstOrDefault() ?? "";
     }
 
     /// policytest：边界等价套件（Mac 版 IPAddressPolicy/URLPolicy/redirect-policy/T60 核心断言）。
