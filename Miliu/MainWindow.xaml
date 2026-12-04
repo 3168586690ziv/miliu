@@ -1,12 +1,115 @@
-﻿<Window x:Class="Miliu.MainWindow"
+<Window x:Class="Miliu.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:Miliu"
-        mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="觅流 Miliu（Windows）" Width="1080" Height="660"
+        MinWidth="760" MinHeight="438" Background="#F5F6F8"
+        Loaded="OnLoaded" Closing="OnClosing">
+    <DockPanel>
+        <!-- 顶栏导航（三个 RadioButton 当页签） -->
+        <Border DockPanel.Dock="Top" Background="#FFFFFF" BorderBrush="#E3E6EA" BorderThickness="0,0,0,1" Padding="12,8">
+            <StackPanel Orientation="Horizontal">
+                <RadioButton x:Name="TabProbe" Content="探测" GroupName="nav" IsChecked="True" Style="{StaticResource TabStyle}" Checked="NavChanged" />
+                <RadioButton x:Name="TabDownloads" Content="下载" GroupName="nav" Style="{StaticResource TabStyle}" Checked="NavChanged" Margin="4,0,0,0" />
+                <RadioButton x:Name="TabSettings" Content="设置" GroupName="nav" Style="{StaticResource TabStyle}" Checked="NavChanged" Margin="4,0,0,0" />
+            </StackPanel>
+        </Border>
 
-    </Grid>
+        <!-- 右下角版本号控件（AGENTS.md 第 4 节：小字号、浅灰、不可交互、不遮挡） -->
+        <Border DockPanel.Dock="Bottom" Background="#FFFFFF" BorderBrush="#E3E6EA" BorderThickness="0,1,0,0" Padding="12,4">
+            <TextBlock x:Name="VersionText" Text="" FontSize="11" Foreground="#9AA3AC"
+                       HorizontalAlignment="Right" IsHitTestVisible="False" />
+        </Border>
+
+        <Grid>
+            <!-- ===== 探测页（左栏输入+列表，右栏详情；默认 左3右7） ===== -->
+            <Grid x:Name="PageProbe" Visibility="Visible">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*" MinWidth="280" />
+                    <ColumnDefinition Width="7*" />
+                </Grid.ColumnDefinitions>
+                <DockPanel Grid.Column="0" Margin="10">
+                    <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="UrlInput" FontSize="14" Padding="8,6"
+                                 VerticalContentAlignment="Center"
+                                 ToolTip="输入网址（总站模式会提取同源子页+翻页）" />
+                        <ComboBox x:Name="ModeCombo" Grid.Column="1" Margin="6,0,0,0" Width="90" SelectedIndex="0" VerticalContentAlignment="Center">
+                            <ComboBoxItem Content="当前页" />
+                            <ComboBoxItem Content="总站" />
+                        </ComboBox>
+                        <Button x:Name="ProbeBtn" Grid.Column="2" Content="探测" Margin="6,0,0,0" Padding="16,6" Click="OnProbe" />
+                    </Grid>
+                    <StatusBar DockPanel.Dock="Bottom">
+                        <StatusBarItem><TextBlock x:Name="ProbeStatus" Text="就绪" /></StatusBarItem>
+                    </StatusBar>
+                    <ListView x:Name="CandidateList" SelectionChanged="OnCandidateSelected">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="类型" Width="60" DisplayMemberBinding="{Binding Kind}" />
+                                <GridViewColumn Header="画质" Width="100" DisplayMemberBinding="{Binding TiersText}" />
+                                <GridViewColumn Header="摘要" Width="260" DisplayMemberBinding="{Binding Summary}" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </DockPanel>
+                <Border Grid.Column="1" Margin="0,10,10,10" Background="#FFFFFF" CornerRadius="6" BorderBrush="#E3E6EA" BorderThickness="1">
+                    <DockPanel Margin="14">
+                        <TextBlock x:Name="DetailTitle" DockPanel.Dock="Top" Text="（未选择资源）" FontSize="16" FontWeight="SemiBold"
+                                   TextWrapping="Wrap" MaxHeight="72" Margin="0,0,0,8" />
+                        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
+                            <Button x:Name="DownloadBtn" Content="下载" Padding="20,8" Click="OnDownload" IsEnabled="False" />
+                            <TextBlock x:Name="DownloadHint" Text="" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="#6B7680" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Text="画质档位" Foreground="#6B7680" Margin="0,0,0,2" />
+                            <ComboBox x:Name="TierCombo" Width="180" HorizontalAlignment="Left" Margin="0,0,0,10" />
+                            <TextBlock Text="来源" Foreground="#6B7680" Margin="0,0,0,2" />
+                            <TextBlock x:Name="DetailSource" Text="-" Margin="0,0,0,10" />
+                            <TextBlock Text="直链" Foreground="#6B7680" Margin="0,0,0,2" />
+                            <TextBox x:Name="DetailUrl" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="120" VerticalScrollBarVisibility="Auto" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- ===== 下载页 ===== -->
+            <Grid x:Name="PageDownloads" Visibility="Collapsed">
+                <ListView x:Name="DownloadList" Margin="10">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="地址" Width="380" DisplayMemberBinding="{Binding UrlShort}" />
+                            <GridViewColumn Header="状态" Width="110" DisplayMemberBinding="{Binding State}" />
+                            <GridViewColumn Header="大小" Width="110" DisplayMemberBinding="{Binding SizeText}" />
+                            <GridViewColumn Header="后端" Width="70" DisplayMemberBinding="{Binding Backend}" />
+                            <GridViewColumn Header="保存路径" Width="300" DisplayMemberBinding="{Binding Path}" />
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </Grid>
+
+            <!-- ===== 设置页 ===== -->
+            <Grid x:Name="PageSettings" Visibility="Collapsed">
+                <StackPanel Margin="16" MaxWidth="640" HorizontalAlignment="Left">
+                    <TextBlock Text="下载位置" Foreground="#6B7680" Margin="0,0,0,4" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="PrefDownloadDir" Padding="8,6" TextChanged="PrefChanged" />
+                        <Button Grid.Column="1" Content="浏览…" Margin="8,0,0,0" Padding="10,6" Click="OnBrowse" />
+                    </Grid>
+                    <TextBlock x:Name="PrefDirHint" Text="" Foreground="#6B7680" Margin="0,4,0,14" />
+                    <TextBlock Text="下载性能（省电 = 2 连接，标准 = 20 连接）" Foreground="#6B7680" Margin="0,0,0,4" />
+                    <ComboBox x:Name="PrefPerf" Width="180" HorizontalAlignment="Left" SelectedIndex="1" SelectionChanged="PrefChanged">
+                        <ComboBoxItem Content="省电" /><ComboBoxItem Content="标准" />
+                    </ComboBox>
+                    <Button Content="打开日志文件夹" Margin="0,24,0,0" Padding="12,6" Click="OnOpenLogs" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </DockPanel>
 </Window>

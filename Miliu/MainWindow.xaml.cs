@@ -1,23 +1,214 @@
-﻿using System.Text;
+// MainWindow.xaml.cs — 主窗口：探测页（左输入+列表/右详情）· 下载页 · 设置页 · 右下角版本号
+//   版本号链路对齐 AGENTS.md：v<行数>.<fixRound>，构建期生成，设置页右下角小字浅灰不可交互。
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+using Miliu.Download;
+using Miliu.Infra;
+using Miliu.Probe;
 
 namespace Miliu;
 
-/// <summary>
-/// Interaction logic for MainWindow.xaml
-/// </summary>
-public partial class MainWindow : Window
+public sealed record DownloadRow(string UrlShort, string State, string SizeText, string Backend, string Path)
 {
+    public string Key { get; init; } = Guid.NewGuid().ToString("N");
+}
+
+public sealed partial class MainWindow : Window
+{
+    private DynamicProbe? _dyn;
+    private ProbeService? _svc;
+    private ProbeResult? _lastProbe;
+    private MediaCandidate? _selected;
+    private readonly ObservableCollection<DownloadRow> _downloadRows = new();
+    private Prefs _prefs = Prefs.Load();
+
     public MainWindow()
     {
         InitializeComponent();
+        DownloadList.ItemsSource = _downloadRows;
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        VersionInfo.Load();
+        VersionText.Text = VersionInfo.Display;
+        PrefDownloadDir.Text = _prefs.DownloadDir;
+        PrefPerf.SelectedIndex = _prefs.PerformanceStandard ? 1 : 0;
+        PrefDirHint.Text = "实际生效路径：" + _prefs.DownloadDir;
+    }
+
+    private void NavChanged(object sender, RoutedEventArgs e)
+    {
+        if (PageProbe == null) return;   // XAML 初始化期间触发
+        PageProbe.Visibility = TabProbe.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        PageDownloads.Visibility = TabDownloads.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        PageSettings.Visibility = TabSettings.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // ---- 探测 ----
+    private async void OnProbe(object sender, RoutedEventArgs e)
+    {
+        var url = UrlInput.Text.Trim();
+        if (string.IsNullOrWhiteSpace(url)) { ProbeStatus.Text = "请输入网址"; return; }
+        if (_dyn == null)
+        {
+            _dyn = new DynamicProbe();
+            _dyn.Show();                     // 离屏隐藏窗口（全程静音）
+            await Task.Delay(400);
+        }
+        _svc ??= new ProbeService(_dyn);
+        ProbeBtn.IsEnabled = false;
+        ProbeStatus.Text = "探测中…";
+        try
+        {
+            var site = ModeCombo.SelectedIndex == 1;
+            var r = site ? await _svc.ProbeSiteAsync(url) : await _svc.ProbeAsync(url, CancellationToken.None);
+            _lastProbe = r;
+            CandidateList.ItemsSource = r.Candidates;
+            ProbeStatus.Text = $"{r.Status}　候选 {r.Candidates.Count}　{(site ? "总站" : "当前页")}"
+                             + (r.Title != null ? "　" + r.Title : "");
+        }
+        catch (Exception ex)
+        {
+            ProbeStatus.Text = "探测异常：" + ex.Message;
+        }
+        finally { ProbeBtn.IsEnabled = true; }
+    }
+
+    private void OnCandidateSelected(object sender, SelectionChangedEventArgs e)
+    {
+        _selected = CandidateList.SelectedItem as MediaCandidate;
+        if (_selected == null) { DownloadBtn.IsEnabled = false; return; }
+        DetailTitle.Text = _lastProbe?.Title ?? "（未知标题）";
+        DetailSource.Text = _selected.Source;
+        DetailUrl.Text = _selected.Url;
+        TierCombo.ItemsSource = _selected.Tiers.Count > 0 ? _selected.Tiers : new[] { "（无档位）" };
+        TierCombo.SelectedIndex = 0;
+        DownloadBtn.IsEnabled = _selected.Kind is "Video" or "Manifest";
+    }
+
+    // ---- 下载 ----
+    private async void OnDownload(object sender, RoutedEventArgs e)
+    {
+        if (_selected == null || _lastProbe == null || _svc == null) return;
+        var cand = _selected;
+        var referer = string.IsNullOrEmpty(_lastProbe.FinalUrl) ? null : _lastProbe.FinalUrl;
+        var dest = _prefs.DownloadDir;
+        Directory.CreateDirectory(dest);
+        var name = Downloader.FileNameFrom(cand.Url,
+            string.IsNullOrEmpty(_lastProbe.Title) ? null : _lastProbe.Title + "." + cand.Ext);
+        var row = new DownloadRow(Shorten(cand.Url), "排队中", "-", "-", dest + "\\…");
+        _downloadRows.Add(row);
+        DownloadBtn.IsEnabled = false;
+        DownloadHint.Text = "已加入下载队列";
+        TabDownloads.IsChecked = true;
+
+        var jobId = Guid.NewGuid().ToString("N")[..12];
+        var wal = new QueueWal(@"D:\Projects\miliu-windows\build\state\queue.wal");
+        wal.AppendEnqueued(new Dictionary<string, object?> { ["id"] = jobId, ["url"] = cand.Url, ["quality"] = cand.Tiers.LastOrDefault() ?? "" }, _downloadRows.Count - 1);
+        wal.AppendStarted(jobId);
+        await ReplaceRow(row, r => r with { State = "下载中" });
+        try
+        {
+            DownloadOutcome outcome;
+            if (cand.Ext == "m3u8")
+            {
+                var tier = cand.Tiers.Count > 0 ? cand.Tiers.Max() : null;
+                var h = await HlsDownloader.DownloadAsync(cand.Url, referer, dest, name, tier, CancellationToken.None);
+                outcome = h.Ok
+                    ? new DownloadOutcome(true, new FileInfo(h.FilePath).Length, h.FilePath, null, "hls")
+                    : new DownloadOutcome(false, 0, "", h.Error, "hls");
+            }
+            else
+            {
+                outcome = await Downloader.DownloadToFileAsync(cand.Url, referer, dest, name, CancellationToken.None);
+            }
+            wal.AppendTerminal(jobId, outcome.Ok ? 0 : 1);
+            wal.CompactIfNeeded();
+            await ReplaceRow(row, r => r with
+            {
+                State = outcome.Ok ? "已成功" : "已失败",
+                SizeText = outcome.Ok ? $"{outcome.Bytes / 1024.0 / 1024.0:F1} MB" : "-",
+                Backend = outcome.Backend,
+                Path = outcome.Ok ? outcome.FilePath : (outcome.Error ?? ""),
+            });
+            if (!outcome.Ok) DownloadHint.Text = "失败：" + outcome.Error;
+        }
+        catch (Exception ex)
+        {
+            wal.AppendTerminal(jobId, 1);
+            await ReplaceRow(row, r => r with { State = "已失败", Path = ex.Message });
+        }
+        finally { DownloadBtn.IsEnabled = true; }
+    }
+
+    private static string Shorten(string url) => url.Length <= 52 ? url : url[..49] + "…";
+
+    private async Task ReplaceRow(DownloadRow old, Func<DownloadRow, DownloadRow> map)
+    {
+        var idx = _downloadRows.IndexOf(old);
+        if (idx < 0) return;
+        _downloadRows[idx] = map(old);
+        await Task.CompletedTask;
+    }
+
+    // ---- 设置 ----
+    private void PrefChanged(object sender, RoutedEventArgs e)
+    {
+        if (PrefDownloadDir == null || PrefPerf == null) return;
+        _prefs = new Prefs(PrefDownloadDir.Text.Trim(), PrefPerf.SelectedIndex == 1);
+        _prefs.Save();
+        if (PrefDirHint != null) PrefDirHint.Text = "实际生效路径：" + _prefs.DownloadDir;
+    }
+
+    private void OnBrowse(object sender, RoutedEventArgs e)
+    {
+        var dlg = new Microsoft.Win32.OpenFolderDialog { Title = "选择下载位置" };
+        if (dlg.ShowDialog(this) == true)
+            PrefDownloadDir.Text = dlg.FolderName;
+    }
+
+    private void OnOpenLogs(object sender, RoutedEventArgs e)
+    {
+        Directory.CreateDirectory(RdLog.LogDir);
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = RdLog.LogDir,
+            UseShellExecute = true,
+        });
+    }
+
+    private void OnClosing(object sender, CancelEventArgs e)
+    {
+        try { _dyn?.Dispose(); } catch { }
+    }
+}
+
+public sealed record Prefs(string DownloadDir, bool PerformanceStandard)
+{
+    private static string File => @"D:\Projects\miliu-windows\build\state\prefs.json";
+    public static Prefs Load()
+    {
+        try
+        {
+            var doc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(File));
+            return new Prefs(
+                doc.RootElement.GetProperty("downloadDir").GetString() ?? @"D:\Projects\miliu-windows\downloads",
+                doc.RootElement.GetProperty("performanceStandard").GetBoolean());
+        }
+        catch { return new(@"D:\Projects\miliu-windows\downloads", true); }
+    }
+    public void Save()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(File)!);
+            System.IO.File.WriteAllText(File,
+                System.Text.Json.JsonSerializer.Serialize(this, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+        }
+        catch { /* 设置写不进去不阻塞主流程 */ }
     }
 }

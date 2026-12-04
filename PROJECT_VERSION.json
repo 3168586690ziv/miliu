@@ -1,0 +1,8 @@
+{
+  "fixRound": 48,
+  "lastReleaseVersion": "v30140.48",
+  "note": "Windows 版从 Mac 版 v30140.48 的 fixRound 续计（AGENTS.md：修复轮数是项目历史事实，不得重置）。Windows 版代码行数独立统计 .cs/.xaml。",
+  "lastRelease": {
+    "digest": "windows-port-from-bf660848"
+  }
+}

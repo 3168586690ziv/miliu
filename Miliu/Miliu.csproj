@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -11,5 +11,13 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
   </ItemGroup>
+
+  <!-- 版本号生成（AGENTS.md：构建期统计代码行数，构建日志打印且仅打印三行版本信息；脚本只读 fixRound 不递增） -->
+  <Target Name="GenerateVersion" BeforeTargets="Build">
+    <Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File D:\Projects\miliu-windows\scripts\count-code-lines.ps1" ConsoleToMsBuild="true" IgnoreExitCode="false">
+      <Output TaskParameter="ConsoleOutput" PropertyName="VersionOutput" />
+    </Exec>
+    <Message Importance="high" Text="版本信息由 count-code-lines.ps1 打印（CODE_LINES / FIX_ROUND / DISPLAY_VERSION）" />
+  </Target>
 
 </Project>
