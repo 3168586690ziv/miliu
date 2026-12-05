@@ -6,10 +6,10 @@ $dir = 'D:\Projects\miliu-windows'
 $pidFile = Join-Path $dir 'build\logs\batch\pids.txt'
 $ids = @(Get-Content $pidFile | ForEach-Object { [int]$_.Trim() } | Where-Object { $_ -gt 0 })
 foreach ($id in $ids) {
-  try { Wait-Process -Id $id -Timeout 27000 -ErrorAction Stop } catch { }
+  try { Wait-Process -Id $id -Timeout 28800 -ErrorAction Stop } catch { }
 }
 Start-Sleep -Seconds 60
-$deadline = (Get-Date).AddMinutes(90)
+$deadline = (Get-Date).AddHours(6)
 while ((Get-Date) -lt $deadline) {
   $still = @(Get-CimInstance Win32_Process -Filter "Name='Miliu.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'probebatch' })
   if ($still.Count -eq 0) { break }
