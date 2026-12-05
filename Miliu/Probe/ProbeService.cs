@@ -79,7 +79,7 @@ public sealed class ProbeService
             if (!dyn.Ok && dyn.MediaUrls.Count == 0)
             {
                 RdLog.Warn("probe", $"动态腿未定稿（{dyn.Error}），重试一次 {url}");
-                dyn = await _dynamic.ProbeAsync(url, ct);
+                dyn = await _dynamic.ProbeAsync(url, ct, 20);   // 重试是第二机会：预热后渲染更快，20s 足够；死主机不再白等满额
             }
             result.DynamicMs = dyn.NavMs;
             result.DynamicOk = dyn.Ok;
