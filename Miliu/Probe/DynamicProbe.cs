@@ -191,7 +191,7 @@ public sealed class DynamicProbe : IDisposable
         RdLog.Info("dyn", "WebView2 ready, wired=" + _wired);
     }
 
-    public async Task<DynamicResult> ProbeAsync(string url, CancellationToken ct)
+    public async Task<DynamicResult> ProbeAsync(string url, CancellationToken ct, int navTimeoutSec = 50)
     {
         await EnsureReadyAsync(ct);   // 幂等：确保 CoreWebView2 就绪
         _wv.CoreWebView2.IsMuted = true;   // 每个 URL 探测前再确认静音
@@ -213,12 +213,12 @@ public sealed class DynamicProbe : IDisposable
         bool ok;
         try
         {
-            ok = await navTcs.Task.WaitAsync(TimeSpan.FromSeconds(50), navCts.Token);
+            ok = await navTcs.Task.WaitAsync(TimeSpan.FromSeconds(navTimeoutSec), navCts.Token);
         }
         catch (TimeoutException)
         {
             _wv.CoreWebView2.NavigationCompleted -= onDone;
-            return new DynamicResult(false, null, new List<string>(), "导航超时（50s）", (int)sw.ElapsedMilliseconds);
+            return new DynamicResult(false, null, new List<string>(), "导航超时（" + navTimeoutSec + "s）", (int)sw.ElapsedMilliseconds);
         }
 
         // 等待窗口期：媒体清单常在导航完成后异步出现

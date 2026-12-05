@@ -172,7 +172,7 @@ public sealed class StaticProbe
             Directory.CreateDirectory(Path.GetDirectoryName(tmp)!);
             var hdrFile = tmp.Replace("*", "hdr");
             var bodyFile = tmp.Replace("*", "body");
-            var args = $"-sS -m 30 --compressed -A \"{CurlUa}\" -H \"Accept-Language: zh-CN,zh;q=0.9,en;q=0.8\" " +
+            var args = $"-sS -m 30 --connect-timeout 8 --compressed -A \"{CurlUa}\" -H \"Accept-Language: zh-CN,zh;q=0.9,en;q=0.8\" " +
                        (referer != null ? $"-e \"{referer}\" " : "") +
                        (proxyArg != null ? proxyArg + " " : "") +
                        $"-D \"{hdrFile}\" -o \"{bodyFile}\" \"{current.AbsoluteUri}\"";
