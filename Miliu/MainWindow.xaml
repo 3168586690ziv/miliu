@@ -87,18 +87,18 @@
                         <!-- 字段区与封面图叠放：字段靠左，封面固定在右侧（未选资源时无图，不占位） -->
                         <Grid>
                             <StackPanel>
-                                <TextBlock Text="画质档位" Foreground="#6B7680" Width="704.8" HorizontalAlignment="Left" Margin="5.8,10.4,0,0" />
-                                <ComboBox x:Name="TierCombo" Width="180" HorizontalAlignment="Left" Margin="25.8,6.8,0,0" />
+                                <TextBlock Text="画质档位" Foreground="#6B7680" Width="704.8" HorizontalAlignment="Left" Margin="0,10.4,0,0" />
+                                <ComboBox x:Name="TierCombo" Width="180" HorizontalAlignment="Left" Margin="0,6.8,0,0" />
                                 <!-- 来源区：标签与来源信息都放在这块 252×136 的区域里，来源信息过长时自动换行 -->
-                                <Border x:Name="SourceBox" Width="252" Height="136" HorizontalAlignment="Left" Margin="1.8,32.7,0,0">
+                                <Border x:Name="SourceBox" Width="252" Height="136" HorizontalAlignment="Left" Margin="0,32.7,0,0">
                                     <StackPanel>
                                         <TextBlock x:Name="LabelSource" Text="来源" Foreground="#6B7680" />
                                         <TextBlock x:Name="DetailSource" Text="-" TextWrapping="Wrap" Margin="0,4,0,0" />
                                     </StackPanel>
                                 </Border>
-                                <TextBlock Text="直链" Foreground="#6B7680" Width="704.8" HorizontalAlignment="Left" Margin="-0.2,74,0,0" />
+                                <TextBlock Text="直链" Foreground="#6B7680" Width="704.8" HorizontalAlignment="Left" Margin="0,74,0,0" />
                                 <TextBox x:Name="DetailUrl" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="120"
-                                         VerticalScrollBarVisibility="Auto" Width="704.8" HorizontalAlignment="Left" Margin="-0.2,4.76,0,0" />
+                                         VerticalScrollBarVisibility="Auto" Width="704.8" HorizontalAlignment="Left" Margin="0,4.76,0,0" />
                             </StackPanel>
                             <!-- 封面框：固定 436×256 且无背景，未选资源时不可见；有图时图按 Uniform 缩在框内，不会撑爆面板 -->
                             <Border x:Name="DetailThumbBox" Width="436" Height="256"
@@ -166,7 +166,7 @@
                     <Canvas x:Name="DirRow" Canvas.Left="0" Canvas.Top="18" Width="446" Height="29.2">
                         <TextBox x:Name="PrefDownloadDir" Canvas.Left="0" Canvas.Top="0" Width="344" Height="29.2"
                                  Padding="8,6" TextChanged="PrefChanged" />
-                        <Button x:Name="BtnBrowse" Content="浏览…" Canvas.Left="350" Canvas.Top="4" Width="90" Height="29.2"
+                        <Button x:Name="BtnBrowse" Content="浏览…" Canvas.Left="350" Canvas.Top="0" Width="90" Height="29.2"
                                 Padding="10,6" Click="OnBrowse" />
                     </Canvas>
                     <TextBlock x:Name="LabelPerf" Text="下载性能（省电 = 2 连接，标准 = 20 连接）" Foreground="#6B7680"
@@ -175,7 +175,7 @@
                               VerticalContentAlignment="Center" SelectedIndex="1" SelectionChanged="PrefChanged">
                         <ComboBoxItem Content="省电" /><ComboBoxItem Content="标准" />
                     </ComboBox>
-                    <Button x:Name="BtnOpenLogs" Content="打开日志文件夹" Canvas.Left="4" Canvas.Top="180" Width="110" Height="29.2"
+                    <Button x:Name="BtnOpenLogs" Content="打开日志文件夹" Canvas.Left="0" Canvas.Top="180" Width="110" Height="29.2"
                             Padding="12,6" Click="OnOpenLogs" />
                 </Canvas>
             </Grid>
