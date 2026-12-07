@@ -1292,7 +1292,7 @@ public partial class App : Application
             var pageRect = new Rect(pageOrigin2, new Size(win.PageProbe.ActualWidth, win.PageProbe.ActualHeight));
             var rightRect2 = new Rect(new Point(pageOrigin2.X + lD, pageOrigin2.Y), new Size(rD, win.PageProbe.ActualHeight));
 
-            // ---- 4. 右下角版本号控件（AGENTS.md 第 4 节：小字、浅灰、不可交互、不遮挡）----
+            // ---- 4. 右上角版本号控件（AGENTS.md 第 4 节：小字、浅灰、不可交互、不遮挡）----
             var vt = win.VersionText.Text ?? "";
             Check(Regex.IsMatch(vt, @"^v\d+\.\d+$"), "uigeom-version-format", $"版本号 {vt}");
             int fixRound = 48;
@@ -1311,8 +1311,8 @@ public partial class App : Application
             var vRect = RectOf(win, win.VersionText);
             Check(vRect.Right <= win.ActualWidth + 1.5 && vRect.Bottom <= win.ActualHeight + 1.5,
                 "uigeom-version-inwindow", $"{vRect} 在窗口 {win.ActualWidth:F0}×{win.ActualHeight:F0} 内");
-            Check(vRect.Left > win.ActualWidth * 0.5 && vRect.Top > win.ActualHeight * 0.75,
-                "uigeom-version-bottomright", $"位于右下角 {vRect}");
+            Check(vRect.Left > win.ActualWidth * 0.5 && vRect.Top < win.ActualHeight * 0.25,
+                "uigeom-version-topright", $"位于右上角 {vRect}");
             Check(!Overlaps(vRect, pageRect), "uigeom-version-noocclude", "不遮挡页面内容区");
             var vEl = Find(ControlType.Text, vt);
             if (vEl != null)
@@ -1335,7 +1335,7 @@ public partial class App : Application
             Check(win.DetailTitle.TextTrimming == TextTrimming.None, "uigeom-title-notrim", $"TextTrimming={win.DetailTitle.TextTrimming}");
             var tRect = RectOf(win, win.DetailTitle);
             Check(Inside(rightRect2, tRect), "uigeom-title-inside", $"标题 {tRect} 在右栏 {rightRect2}");
-            var fields = new FrameworkElement?[] { win.TierCombo, win.DetailSource, win.DetailUrl, win.DownloadBtn, win.PreviewBtn, win.DetailThumb };
+            var fields = new FrameworkElement?[] { win.TierCombo, win.DetailSource, win.DetailUrl, win.DownloadBtn, win.PreviewBtn, win.DetailThumbBox };
             foreach (var f in fields)
             {
                 var fr = RectOf(win, f);
