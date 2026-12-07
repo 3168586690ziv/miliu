@@ -73,7 +73,7 @@ public sealed class DynamicProbe : IDisposable
         };
         _profileDir = Environment.GetEnvironmentVariable("MILIU_WV2_PROFILE") is { Length: > 0 } wvProfile
             ? wvProfile
-            : @"D:\Projects\miliu-windows\build\wv2data";
+            : Miliu.Infra.AppPaths.Wv2DataDir;
         _wv = new WebView2
         {
             CreationProperties = new CoreWebView2CreationProperties

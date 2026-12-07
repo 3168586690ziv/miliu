@@ -18,10 +18,7 @@ public static class HlsDownloader
 {
     private static long _segDone;   // 并发分片完成计数（进度上报用）
 
-    public static string? FfmpegPath =>
-        File.Exists(@"D:\Projects\miliu-windows\tools\ffmpeg.exe")
-            ? @"D:\Projects\miliu-windows\tools\ffmpeg.exe"
-            : null;
+    public static string? FfmpegPath => AppPaths.FfmpegPath;
 
     public static async Task<HlsOutcome> DownloadAsync(
         string manifestUrl, string? referer, string destDir, string? suggestedName, string? wantTier, CancellationToken ct,

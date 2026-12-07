@@ -28,7 +28,7 @@ public static class PreviewService
         {
             var ffmpeg = HlsDownloader.FfmpegPath;
             if (ffmpeg == null) return new PreviewPlan(false, "hls", null, "ENVIRONMENT：ffmpeg 未就位", c.Encrypted, false);
-            var tmp = Path.Combine(@"D:\Projects\miliu-windows\build\tmp", "miliu-preview-" + Guid.NewGuid().ToString("N")[..8] + ".mp4");
+            var tmp = Path.Combine(AppPaths.TmpDir, "miliu-preview-" + Guid.NewGuid().ToString("N")[..8] + ".mp4");
             Directory.CreateDirectory(Path.GetDirectoryName(tmp)!);
             var args = $"-y -allowed_extensions ALL -protocol_whitelist file,http,https,tcp,tls,crypto " +
                        "-user_agent \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36\" " +
@@ -81,7 +81,7 @@ public static class PreviewService
     {
         var ffmpeg = HlsDownloader.FfmpegPath;
         if (ffmpeg == null) return null;
-        var thumb = Path.Combine(@"D:\Projects\miliu-windows\build\tmp", "miliu-thumb-" + Guid.NewGuid().ToString("N")[..8] + ".jpg");
+        var thumb = Path.Combine(AppPaths.TmpDir, "miliu-thumb-" + Guid.NewGuid().ToString("N")[..8] + ".jpg");
         Directory.CreateDirectory(Path.GetDirectoryName(thumb)!);
         var input = c.Ext == "m3u8"
             ? c.Url

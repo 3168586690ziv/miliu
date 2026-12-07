@@ -168,7 +168,7 @@ public sealed class StaticProbe
             if (!d.Allowed) return new StaticResult(false, null, null, d.UserMessage, hop);
             int seq;
             lock (CurlTmpGate) { seq = ++_curlSeq; }
-            var tmp = Path.Combine(@"D:\Projects\miliu-windows\build\tmp", $"curl-{seq}-*");
+            var tmp = Path.Combine(Miliu.Infra.AppPaths.TmpDir, $"curl-{seq}-*");
             Directory.CreateDirectory(Path.GetDirectoryName(tmp)!);
             var hdrFile = tmp.Replace("*", "hdr");
             var bodyFile = tmp.Replace("*", "body");

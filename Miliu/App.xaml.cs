@@ -134,7 +134,7 @@ public partial class App : Application
                     : @"C:\Program Files\Microsoft\Edge\Application\msedge.exe";
                 if (File.Exists(alt)) exe = alt; else { RdLog.Error("cookie", $"找不到浏览器 {browser}"); Shutdown(78); return; }
             }
-            var profile = GetOpt("--profile", @"D:\Projects\miliu-windows\build\cdp-profile");
+            var profile = GetOpt("--profile", Path.Combine(AppPaths.DataDir, "cdp-profile"));
             var port = int.TryParse(GetOpt("--port", "9223"), out var p) ? p : 9223;
             var nav = GetOpt("--nav", "https://www.bilibili.com/");
             var outPath = GetOpt("--out", @"D:\Projects\miliu-windows\results\cookies.json");
@@ -855,9 +855,9 @@ public partial class App : Application
             dyn.Show();
             await Task.Delay(500);
             var svc = new ProbeService(dyn);
-            var dest = @"D:\Projects\miliu-windows\downloads";
+            var dest = AppPaths.DefaultDownloadDir;
             Directory.CreateDirectory(dest);
-            var wal = new QueueWal(@"D:\Projects\miliu-windows\build\state\queue.wal");
+            var wal = new QueueWal(AppPaths.QueueWalFile);
             var recovered = wal.RecoveredItems();
             if (recovered.Count > 0)
                 RdLog.Warn("cli", $"WAL 恢复：{recovered.Count} 个历史中断任务（本轮继续，恢复执行列入后续轮次）");

@@ -9,8 +9,7 @@ public enum RdLogLevel { Debug = 0, Info, Warn, Error }
 public static class RdLog
 {
     private static readonly object Gate = new();
-    public static string LogDir { get; set; } =
-        Path.Combine(@"D:\Projects\miliu-windows\build", "logs");
+    public static string LogDir { get; set; } = AppPaths.LogDir;
 
     public static void Write(RdLogLevel level, string scope, string message)
     {

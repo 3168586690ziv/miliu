@@ -230,7 +230,7 @@ public sealed partial class MainWindow : Window
         TabDownloads.IsChecked = true;
 
         var jobId = Guid.NewGuid().ToString("N")[..12];
-        var wal = new QueueWal(@"D:\Projects\miliu-windows\build\state\queue.wal");
+        var wal = new QueueWal(AppPaths.QueueWalFile);
         wal.AppendEnqueued(new Dictionary<string, object?> { ["id"] = jobId, ["url"] = cand.Url, ["quality"] = cand.Tiers.LastOrDefault() ?? "" }, _downloadRows.Count - 1);
         wal.AppendStarted(jobId);
         var connections = _prefs.PerformanceStandard ? 20 : 2;   // 性能档：省电 2 / 标准 20（对齐 Mac 版）
@@ -292,6 +292,8 @@ public sealed partial class MainWindow : Window
     private void PrefChanged(object sender, RoutedEventArgs e)
     {
         if (PrefDownloadDir == null || PrefPerf == null) return;
+        // XAML 初始化期间 TextBox 还是空的，此时不能把空路径写进设置（否则下载会落到空目录）
+        if (string.IsNullOrWhiteSpace(PrefDownloadDir.Text)) return;
         _prefs = new Prefs(PrefDownloadDir.Text.Trim(), PrefPerf.SelectedIndex == 1);
         _prefs.Save();
     }
@@ -321,17 +323,19 @@ public sealed partial class MainWindow : Window
 
 public sealed record Prefs(string DownloadDir, bool PerformanceStandard)
 {
-    private static string File => @"D:\Projects\miliu-windows\build\state\prefs.json";
+    private static string File => AppPaths.PrefsFile;
     public static Prefs Load()
     {
         try
         {
             var doc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(File));
-            return new Prefs(
-                doc.RootElement.GetProperty("downloadDir").GetString() ?? @"D:\Projects\miliu-windows\downloads",
-                doc.RootElement.GetProperty("performanceStandard").GetBoolean());
+            // 序列化用的是属性原名（PascalCase），读取必须同名 —— 原先读 camelCase 必然抛 KeyNotFound，
+            // 被 catch 吞掉后每次启动都回落默认值，等于「下载位置 / 下载性能」从来没存下来过。
+            var dir = doc.RootElement.GetProperty("DownloadDir").GetString();
+            if (string.IsNullOrWhiteSpace(dir)) dir = AppPaths.DefaultDownloadDir;
+            return new Prefs(dir, doc.RootElement.GetProperty("PerformanceStandard").GetBoolean());
         }
-        catch { return new(@"D:\Projects\miliu-windows\downloads", true); }
+        catch { return new(AppPaths.DefaultDownloadDir, true); }
     }
     public void Save()
     {
