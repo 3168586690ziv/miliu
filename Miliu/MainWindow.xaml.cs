@@ -16,7 +16,7 @@ public sealed record DownloadRow(string UrlShort, string State, string SizeText,
 {
     public string Key { get; init; } = Guid.NewGuid().ToString("N");
     public double Progress { get; init; }             // 0-100，驱动进度条
-    public string ProgressText { get; init; } = "";   // 进度条右侧的百分比文字
+    public string ProgressText { get; init; } = "0%"; // 进度条右侧的百分比文字（一律显示，0% 也显示）
 }
 
 public sealed partial class MainWindow : Window
@@ -225,8 +225,8 @@ public sealed partial class MainWindow : Window
         {
             var pct = p.Total.HasValue && p.Total.Value > 0 ? (double)p.Done / p.Total.Value * 100.0 : 0;
             wal.AppendProgress(jobId, pct);   // WAL 内部 5% 步进节流
-            // 状态列不再带百分比，百分比挪到进度条右侧
-            _ = ReplaceRow(row, r => r with { State = "下载中", Progress = pct, ProgressText = pct > 0 ? $"{pct:F0}%" : "" });
+            // 状态列不再带百分比，百分比挪到进度条右侧（一律显示，条子长度由 MinWidth 固定）
+            _ = ReplaceRow(row, r => r with { State = "下载中", Progress = pct, ProgressText = $"{pct:F0}%" });
         });
         await ReplaceRow(row, r => r with { State = "下载中" });
         try
