@@ -8,11 +8,11 @@
         <!-- 进度条「后浪推前浪」：周期 = 1.5 倍条宽，波纹只占周期中段 16% —— 任何时刻最多一条，
              从左边扫到右边推完一波，空一小段，下一条才从左边推进来。OnLoaded 里把 X 平移一个周期即无缝循环。 -->
         <LinearGradientBrush x:Key="WaveBrush" StartPoint="0,0" EndPoint="1.5,0" SpreadMethod="Repeat">
-            <GradientStop Color="#1A66D6" Offset="0" />
-            <GradientStop Color="#1A66D6" Offset="0.42" />
-            <GradientStop Color="#8CC2FF" Offset="0.5" />
-            <GradientStop Color="#1A66D6" Offset="0.58" />
-            <GradientStop Color="#1A66D6" Offset="1" />
+            <GradientStop Color="#1A1A1A" Offset="0" />
+            <GradientStop Color="#1A1A1A" Offset="0.42" />
+            <GradientStop Color="#6B7680" Offset="0.5" />
+            <GradientStop Color="#1A1A1A" Offset="0.58" />
+            <GradientStop Color="#1A1A1A" Offset="1" />
             <LinearGradientBrush.RelativeTransform>
                 <TranslateTransform />
             </LinearGradientBrush.RelativeTransform>
@@ -137,7 +137,7 @@
                                                          Height="14" VerticalAlignment="Center">
                                                 <ProgressBar.Style>
                                                     <Style TargetType="ProgressBar">
-                                                        <Setter Property="Foreground" Value="#1A66D6" />
+                                                        <Setter Property="Foreground" Value="#1A1A1A" />
                                                         <Style.Triggers>
                                                             <!-- 只有「下载中」用流动渐变，其余状态是静止纯色 -->
                                                             <DataTrigger Binding="{Binding State}" Value="下载中">
