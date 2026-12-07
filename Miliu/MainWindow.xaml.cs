@@ -1,10 +1,11 @@
-// MainWindow.xaml.cs — 主窗口：探测页（左输入+列表/右详情）· 下载页 · 设置页 · 右下角版本号
-//   版本号链路对齐 AGENTS.md：v<行数>.<fixRound>，构建期生成，设置页右下角小字浅灰不可交互。
+// MainWindow.xaml.cs — 主窗口：探测页（左列表+状态栏/右详情）· 下载页 · 设置页 · 顶栏网址行（仅探测页）· 右上角版本号
+//   版本号链路对齐 AGENTS.md：v<行数>.<fixRound>，构建期生成，顶栏右上角小字浅灰不可交互。
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media.Animation;
 using Miliu.Download;
 using Miliu.Infra;
 using Miliu.Probe;
@@ -46,6 +47,34 @@ public sealed partial class MainWindow : Window
         PageProbe.Visibility = TabProbe.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         PageDownloads.Visibility = TabDownloads.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         PageSettings.Visibility = TabSettings.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        AnimateProbeInputRow(TabProbe.IsChecked == true);
+    }
+
+    /// 顶栏的网址输入行只在探测页出现：切页时先淡出/淡入，动画结束再真正折叠/展开，避免突然消失。
+    /// 每次过渡都先清掉上一段动画并显式写入起点值，连点页签也不会跳变。
+    private void AnimateProbeInputRow(bool show)
+    {
+        var targets = new FrameworkElement[] { UrlInput, ProbeBtn, ModeCombo };
+        foreach (var t in targets) t.BeginAnimation(UIElement.OpacityProperty, null);
+        if (show)
+        {
+            foreach (var t in targets) { t.Visibility = Visibility.Visible; t.Opacity = 0; }
+            var fadeIn = new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(180)))
+            { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
+            foreach (var t in targets) t.BeginAnimation(UIElement.OpacityProperty, fadeIn);
+        }
+        else
+        {
+            foreach (var t in targets) t.Opacity = 1;
+            var fadeOut = new DoubleAnimation(1, 0, new Duration(TimeSpan.FromMilliseconds(180)))
+            { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn } };
+            fadeOut.Completed += (_, _) =>
+            {
+                if (TabProbe.IsChecked != true)
+                    foreach (var t in targets) t.Visibility = Visibility.Collapsed;
+            };
+            foreach (var t in targets) t.BeginAnimation(UIElement.OpacityProperty, fadeOut);
+        }
     }
 
     // ---- 探测 ----

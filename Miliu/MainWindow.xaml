@@ -5,75 +5,88 @@
         MinWidth="760" MinHeight="438" Background="#F5F6F8"
         Loaded="OnLoaded" Closing="OnClosing">
     <DockPanel>
-        <!-- 顶栏导航（三个 RadioButton 当页签） -->
-        <Border DockPanel.Dock="Top" Background="#FFFFFF" BorderBrush="#E3E6EA" BorderThickness="0,0,0,1" Padding="12,8">
-            <StackPanel Orientation="Horizontal">
+        <!-- 顶栏：探测页专属的网址输入行（切页时淡入淡出）+ 右上角版本号 -->
+        <Border DockPanel.Dock="Top" Height="44.2" Background="#FFFFFF" BorderBrush="#E3E6EA"
+                BorderThickness="0,0,0,1" Padding="8,6,8,0">
+            <Grid Height="31.8" VerticalAlignment="Top">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="660*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="166*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="UrlInput" Grid.Column="0" FontSize="14" Padding="8,6"
+                         VerticalContentAlignment="Center"
+                         ToolTip="输入网址（总站模式会提取同源子页+翻页）" />
+                <Button x:Name="ProbeBtn" Grid.Column="1" Content="探测" Margin="6,0,0,0" Padding="16,6" Click="OnProbe" />
+                <ComboBox x:Name="ModeCombo" Grid.Column="2" Margin="10,0,0,0" Width="90" SelectedIndex="0" VerticalContentAlignment="Center">
+                    <ComboBoxItem Content="当前页" />
+                    <ComboBoxItem Content="总站" />
+                </ComboBox>
+                <!-- 版本号控件（AGENTS.md 第 4 节：小字号、浅灰、不可交互、不遮挡） -->
+                <TextBlock x:Name="VersionText" Grid.Column="4" Text="" FontSize="11" Foreground="#9AA3AC"
+                           VerticalAlignment="Top" Margin="0,12,10.9,0" IsHitTestVisible="False" />
+            </Grid>
+        </Border>
+
+        <!-- 底栏：三个页签（RadioButton 当页签） -->
+        <Border DockPanel.Dock="Bottom" Height="30" Background="#FFFFFF" BorderBrush="#E3E6EA"
+                BorderThickness="0,1,0,0" Padding="6,0,0,0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
                 <RadioButton x:Name="TabProbe" Content="探测" GroupName="nav" IsChecked="True" Style="{StaticResource TabStyle}" Checked="NavChanged" />
                 <RadioButton x:Name="TabDownloads" Content="下载" GroupName="nav" Style="{StaticResource TabStyle}" Checked="NavChanged" Margin="4,0,0,0" />
                 <RadioButton x:Name="TabSettings" Content="设置" GroupName="nav" Style="{StaticResource TabStyle}" Checked="NavChanged" Margin="4,0,0,0" />
             </StackPanel>
         </Border>
 
-        <!-- 右下角版本号控件（AGENTS.md 第 4 节：小字号、浅灰、不可交互、不遮挡） -->
-        <Border DockPanel.Dock="Bottom" Background="#FFFFFF" BorderBrush="#E3E6EA" BorderThickness="0,1,0,0" Padding="12,4">
-            <TextBlock x:Name="VersionText" Text="" FontSize="11" Foreground="#9AA3AC"
-                       HorizontalAlignment="Right" IsHitTestVisible="False" />
-        </Border>
-
         <Grid>
-            <!-- ===== 探测页（左栏输入+列表，右栏详情；默认 左3右7） ===== -->
+            <!-- ===== 探测页（左栏列表+状态栏，右栏详情；默认 左3右7） ===== -->
             <Grid x:Name="PageProbe" Visibility="Visible">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="3*" MinWidth="280" />
                     <ColumnDefinition Width="7*" />
                 </Grid.ColumnDefinitions>
-                <DockPanel Grid.Column="0" Margin="10">
-                    <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBox x:Name="UrlInput" FontSize="14" Padding="8,6"
-                                 VerticalContentAlignment="Center"
-                                 ToolTip="输入网址（总站模式会提取同源子页+翻页）" />
-                        <ComboBox x:Name="ModeCombo" Grid.Column="1" Margin="6,0,0,0" Width="90" SelectedIndex="0" VerticalContentAlignment="Center">
-                            <ComboBoxItem Content="当前页" />
-                            <ComboBoxItem Content="总站" />
-                        </ComboBox>
-                        <Button x:Name="ProbeBtn" Grid.Column="2" Content="探测" Margin="6,0,0,0" Padding="16,6" Click="OnProbe" />
-                    </Grid>
+                <DockPanel Grid.Column="0" Margin="10,7.8,10,3">
                     <StatusBar DockPanel.Dock="Bottom">
-                        <StatusBarItem><TextBlock x:Name="ProbeStatus" Text="就绪" /></StatusBarItem>
+                        <StatusBarItem><TextBlock x:Name="ProbeStatus" Text="就绪" MinWidth="61" /></StatusBarItem>
                     </StatusBar>
-                    <ListView x:Name="CandidateList" SelectionChanged="OnCandidateSelected">
+                    <ListView x:Name="CandidateList" Padding="0,16,0,0" SelectionChanged="OnCandidateSelected">
                         <ListView.View>
                             <GridView>
                                 <GridViewColumn Header="类型" Width="60" DisplayMemberBinding="{Binding Kind}" />
                                 <GridViewColumn Header="画质" Width="100" DisplayMemberBinding="{Binding TiersText}" />
-                                <GridViewColumn Header="摘要" Width="260" DisplayMemberBinding="{Binding Summary}" />
+                                <GridViewColumn Header="摘要" Width="116" DisplayMemberBinding="{Binding Summary}" />
                             </GridView>
                         </ListView.View>
                     </ListView>
                 </DockPanel>
-                <Border Grid.Column="1" Margin="0,10,10,10" Background="#FFFFFF" CornerRadius="6" BorderBrush="#E3E6EA" BorderThickness="1">
+                <Border Grid.Column="1" Margin="0,10,10,3" Background="#FFFFFF" CornerRadius="6" BorderBrush="#E3E6EA" BorderThickness="1">
                     <DockPanel Margin="14">
                         <TextBlock x:Name="DetailTitle" DockPanel.Dock="Top" Text="（未选择资源）" FontSize="16" FontWeight="SemiBold"
-                                   TextWrapping="Wrap" MaxHeight="72" Margin="0,0,0,8" />
+                                   TextWrapping="Wrap" MaxHeight="72" Margin="0,14.8,0,3.3" />
                         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
                             <Button x:Name="DownloadBtn" Content="下载" Padding="20,8" Click="OnDownload" IsEnabled="False" />
                             <Button x:Name="PreviewBtn" Content="预览" Padding="20,8" Margin="10,0,0,0" Click="OnPreview" IsEnabled="False" />
                             <TextBlock x:Name="DownloadHint" Text="" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="#6B7680" />
                         </StackPanel>
-                        <Image x:Name="DetailThumb" DockPanel.Dock="Top" MaxHeight="180" Stretch="Uniform" HorizontalAlignment="Left" Margin="0,0,0,10" />
-                        <StackPanel>
-                            <TextBlock Text="画质档位" Foreground="#6B7680" Margin="0,0,0,2" />
-                            <ComboBox x:Name="TierCombo" Width="180" HorizontalAlignment="Left" Margin="0,0,0,10" />
-                            <TextBlock Text="来源" Foreground="#6B7680" Margin="0,0,0,2" />
-                            <TextBlock x:Name="DetailSource" Text="-" Margin="0,0,0,10" />
-                            <TextBlock Text="直链" Foreground="#6B7680" Margin="0,0,0,2" />
-                            <TextBox x:Name="DetailUrl" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="120" VerticalScrollBarVisibility="Auto" />
-                        </StackPanel>
+                        <!-- 字段区与封面图叠放：字段靠左，封面固定在右侧（未选资源时无图，不占位） -->
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock Text="画质档位" Foreground="#6B7680" Width="704.8" HorizontalAlignment="Left" Margin="5.8,10.4,0,0" />
+                                <ComboBox x:Name="TierCombo" Width="180" HorizontalAlignment="Left" Margin="25.8,6.8,0,0" />
+                                <TextBlock Text="来源" Foreground="#6B7680" Width="704.8" HorizontalAlignment="Left" Margin="9.8,4.8,0,0" />
+                                <TextBlock x:Name="DetailSource" Text="-" Width="704.8" HorizontalAlignment="Left" Margin="9.8,2.1,0,0" />
+                                <TextBlock Text="直链" Foreground="#6B7680" Width="704.8" HorizontalAlignment="Left" Margin="9.8,10,0,0" />
+                                <TextBox x:Name="DetailUrl" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="120"
+                                         VerticalScrollBarVisibility="Auto" Width="704.8" HorizontalAlignment="Left" Margin="0,164.3,0,0" />
+                            </StackPanel>
+                            <!-- 封面框：固定 436×256 且无背景，未选资源时不可见；有图时图按 Uniform 缩在框内，不会撑爆面板 -->
+                            <Border x:Name="DetailThumbBox" Width="436" Height="256"
+                                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8.4,13,0">
+                                <Image x:Name="DetailThumb" Stretch="Uniform" />
+                            </Border>
+                        </Grid>
                     </DockPanel>
                 </Border>
             </Grid>
