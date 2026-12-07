@@ -1419,7 +1419,7 @@ public partial class App : Application
         Console.WriteLine($"[Info/batch] 清单 {domains.Count} / 已完成 {done.Count} / 本轮 {todo.Count}");
 
         Directory.CreateDirectory(Path.GetDirectoryName(outPath)!);
-        using var dyn = new DynamicProbe();
+        var dyn = new DynamicProbe();
         dyn.Show();
         await Task.Delay(500);
         var svc = new ProbeService(dyn);
@@ -1434,12 +1434,13 @@ public partial class App : Application
             int candidates = 0;
             bool staticOk = false, dynamicOk = false;
             string finalUrl = "";
+            bool guardTripped = false;
             try
             {
-                var r = await svc.ProbeAsync("https://" + domain + "/", CancellationToken.None);
+                var r = await GuardedProbeAsync(svc, "https://" + domain + "/");
                 if (r.Status != "BLOCKED" && !r.StaticOk && !r.DynamicOk)
                 {
-                    var r2 = await svc.ProbeAsync("http://" + domain + "/", CancellationToken.None);
+                    var r2 = await GuardedProbeAsync(svc, "http://" + domain + "/");
                     if (r2.StaticOk || r2.DynamicOk) { scheme = "http"; r = r2; }
                     else { reason = "https 与 http 均未取得页面"; err = (r.Error ?? r.Reason ?? "") + " | http: " + (r2.Error ?? r2.Reason ?? ""); }
                 }
@@ -1451,7 +1452,19 @@ public partial class App : Application
                 else if (candidates == 0) { outcome = "NO_CANDIDATE"; reason = r.Reason ?? "未发现媒体资源"; }
                 else { outcome = "OK"; reason = ""; }
             }
+            catch (SiteTimeoutException)
+            {
+                outcome = "FETCH_FAIL"; reason = "单站总超时（护栏 240s）"; err = "疑似动态腿/渲染器挂起，已重建动态腿后继续";
+                guardTripped = true;
+            }
             catch (Exception ex) { outcome = "FETCH_FAIL"; reason = "异常 " + ex.GetType().Name; err = ex.Message; }
+            if (guardTripped)
+            {
+                var freshDyn = await RecreateDynamicProbeAsync(dyn);
+                if (freshDyn == null) { RdLog.Error("batch", "动态腿重建失败，批次终止（probebatch 断点续跑可恢复）"); Shutdown(3); return; }
+                dyn = freshDyn;
+                svc = new ProbeService(dyn);
+            }
             sw.Stop();
             if (outcome == "OK") ok++; else if (outcome == "NO_CANDIDATE") noCand++; else fetchFail++;
 
@@ -1461,6 +1474,52 @@ public partial class App : Application
                 Console.WriteLine($"[Info/batch] {n}/{todo.Count} OK={ok} 无候选={noCand} 抓取失败={fetchFail}");
         }
         Console.WriteLine($"[Info/batch] 完成 OK={ok} 无候选={noCand} 抓取失败={fetchFail}");
+        try { dyn.Dispose(); } catch { }
         Shutdown(0);
+    }
+
+    /// 单站单次探测护栏：双腿+动态重试+manifest 富化的有界叠加实测最坏 ≈ 215-228s（csftr.com 215s），
+    /// 240s 只拦「无界挂起」（WebView2 渲染器卡死类，V1 长尾来源）；触发抛 SiteTimeoutException。
+    private static readonly TimeSpan SiteGuardCap = TimeSpan.FromSeconds(240);
+
+    private static async Task<ProbeResult> GuardedProbeAsync(ProbeService service, string url)
+    {
+        var t = service.ProbeAsync(url, CancellationToken.None);
+        var finished = await Task.WhenAny(t, Task.Delay(SiteGuardCap));
+        if (finished != t) throw new SiteTimeoutException();
+        return await t;
+    }
+
+    /// 护栏触发后重建动态腿：WebView2 渲染器卡死不重建会毒化整个 worker（V1 11.4h 长尾来源）。
+    /// UserDataFolder 锁随浏览器进程退出异步释放 → 失败重试 3 次（间隔 5s，失败实例先释放）。
+    private static async Task<DynamicProbe?> RecreateDynamicProbeAsync(DynamicProbe old)
+    {
+        try { old.Dispose(); } catch { }
+        for (int attempt = 1; attempt <= 3; attempt++)
+        {
+            DynamicProbe? fresh = null;
+            try
+            {
+                fresh = new DynamicProbe();
+                fresh.Show();
+                await Task.Delay(500);
+                await fresh.EnsureReadyAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(90));
+                RdLog.Warn("batch", "动态腿已重建（第 " + attempt + " 次尝试成功）");
+                return fresh;
+            }
+            catch (Exception ex)
+            {
+                if (fresh != null) { try { fresh.Dispose(); } catch { } }
+                RdLog.Warn("batch", "动态腿重建失败（第 " + attempt + " 次）: " + ex.Message);
+                await Task.Delay(5000);
+            }
+        }
+        return null;
+    }
+
+    /// 护栏超时专用异常：与普通探测异常分开处理（需要重建动态腿）。
+    private sealed class SiteTimeoutException : Exception
+    {
+        public SiteTimeoutException() : base("单站总超时（护栏 240s）") { }
     }
 }
