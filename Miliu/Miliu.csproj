@@ -6,6 +6,14 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <!-- 成品化：图标与文件属性元数据（显示名已由「觅流 Miliu」改为 Rip） -->
+    <ApplicationIcon>Assets\rip.ico</ApplicationIcon>
+    <AssemblyTitle>Rip</AssemblyTitle>
+    <Product>Rip</Product>
+    <Company>3168586690ziv</Company>
+    <Description>Rip — 网页视频探测与下载工具（Windows 版）</Description>
+    <!-- 成品名：Release 出 Rip.exe；Debug 保持 Miliu.exe，不打断现有脚本与交接词命令 -->
+    <AssemblyName Condition="'$(Configuration)' == 'Release'">Rip</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,6 +26,13 @@
       <Output TaskParameter="ConsoleOutput" PropertyName="VersionOutput" />
     </Exec>
     <Message Importance="high" Text="版本信息由 count-code-lines.ps1 打印（CODE_LINES / FIX_ROUND / DISPLAY_VERSION）" />
+  </Target>
+
+  <!-- 成品化：发布时随包带上 ffmpeg（HLS 合流/预览/缩略图必需）与 version.txt（版本号显示必需） -->
+  <Target Name="BundleRuntime" AfterTargets="Publish">
+    <Copy SourceFiles="..\tools\ffmpeg.exe" DestinationFolder="$(PublishDir)" Condition="Exists('..\tools\ffmpeg.exe')" />
+    <Copy SourceFiles="..\build\generated\version.txt" DestinationFolder="$(PublishDir)" Condition="Exists('..\build\generated\version.txt')" />
+    <Message Importance="high" Text="已随包分发 ffmpeg.exe 与 version.txt → $(PublishDir)" />
   </Target>
 
 </Project>

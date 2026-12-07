@@ -14,10 +14,15 @@ public static class VersionInfo
     {
         try
         {
-            var generated = @"D:\Projects\miliu-windows\build\generated\version.txt";
-            if (File.Exists(generated))
+            // 成品：version.txt 随包放在 exe 同目录；开发机：构建期生成的 build/generated/version.txt
+            foreach (var p in new[]
             {
-                var s = File.ReadAllText(generated).Trim();
+                Path.Combine(AppContext.BaseDirectory, "version.txt"),
+                @"D:\Projects\miliu-windows\build\generated\version.txt",
+            })
+            {
+                if (!File.Exists(p)) continue;
+                var s = File.ReadAllText(p).Trim();
                 if (System.Text.RegularExpressions.Regex.IsMatch(s, @"^v[0-9]+\.[0-9]+$")) { Display = s; return; }
             }
         }
