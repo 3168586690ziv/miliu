@@ -12,26 +12,56 @@ using Miliu.Infra;
 namespace Miliu.Probe;
 
 public sealed record DynamicResult(
-    bool Ok, string? FinalUrl, List<string> MediaUrls, string? Error, int NavMs, string? Title = null);
+    bool Ok, string? FinalUrl, List<string> MediaUrls, string? Error, int NavMs, string? Title = null,
+    Dictionary<string, string>? Families = null);
 
 public sealed class DynamicProbe : IDisposable
 {
     private const string CollectJs = """
         (() => {
-          const out = { dom: [], perf: [], title: "" };
+          const out = { dom: [], perf: [], media: [], title: "" };
           const MEDIA = /\.(m3u8|mpd|mp4|webm|mkv|mov|m4v|flv|ts|mp3|m4a|aac|ogg|wav)([?#]|$)/i;
           const push = (u) => { if (u) out.dom.push(String(u)); };
           try { out.title = String(document.title || ""); } catch (e) {}
+          let pid = 0;
+          // 播放器身份：同一个 <video>/<audio> 元素及其全部 <source> 共享一个 family ID。
+          // 这是 Mac 版 data-rd-player 的等价物——跨 CDN 的同一段视频（同文件名、不同域名）
+          // 靠它才能认成同族；只看 URL 形态永远合不了。
+          const familyOf = (el) => {
+            let host = el;
+            while (host && host.tagName && host.tagName.toLowerCase() !== 'video'
+                   && host.tagName.toLowerCase() !== 'audio') {
+              host = host.parentElement;
+            }
+            if (!host) host = el;
+            if (!host.__rdPid) {
+              host.__rdPid = 'p' + (++pid);
+              try { host.setAttribute('data-rd-pid', host.__rdPid); } catch (e) {}
+            }
+            return host.__rdPid;
+          };
           try {
             document.querySelectorAll('video,audio,source,a[href]').forEach(el => {
               const tag = el.tagName.toLowerCase();
               if (tag === 'a') {
                 const h = el.getAttribute('href');
                 if (h && MEDIA.test(h)) push(h);
-              } else {
-                const s = el.currentSrc || el.src || el.getAttribute('src');
-                if (s && MEDIA.test(s)) push(s);
+                return;
               }
+              const s = el.currentSrc || el.src || el.getAttribute('src');
+              if (s && MEDIA.test(s)) {
+                push(s);
+                // 只在 media 里带 family（DOM 顺序收集保持原样，避免影响既有去重口径）
+                out.media.push({ url: String(s), family: familyOf(el) });
+              }
+            });
+          } catch (e) {}
+          // 播放器库声明的画质源（videojs / jwplayer），与上面同一套 family
+          try {
+            document.querySelectorAll('video').forEach(v => {
+              if (v.__rdPid) return;
+              const s = v.currentSrc || v.src;
+              if (s && MEDIA.test(s)) out.media.push({ url: String(s), family: familyOf(v) });
             });
           } catch (e) {}
           try {
@@ -229,6 +259,8 @@ public sealed class DynamicProbe : IDisposable
         var finalUrl = _wv.CoreWebView2.Source;
         var media = new List<string>();
         string? title = null;
+        // 播放器身份表：url → family（跨 CDN 的同一段视频靠它认出同族）
+        var families = new Dictionary<string, string>(StringComparer.Ordinal);
         try
         {
             // 渲染器卡死时 ExecuteScriptAsync 永不返回（实测 binancezh.info：导航 1ms 失败后整体挂起 >12 分钟）——必须限时
@@ -238,6 +270,16 @@ public sealed class DynamicProbe : IDisposable
             using var doc = JsonDocument.Parse(raw);
             if (doc.RootElement.TryGetProperty("dom", out var dom))
                 foreach (var v in dom.EnumerateArray()) media.Add(v.GetString() ?? "");
+            // 播放器身份表：url → family（跨 CDN 的同一段视频靠它认出同族）
+            if (doc.RootElement.TryGetProperty("media", out var mediaArr))
+            {
+                foreach (var m in mediaArr.EnumerateArray())
+                {
+                    var u = m.TryGetProperty("url", out var uu) ? uu.GetString() : null;
+                    var f = m.TryGetProperty("family", out var ff) ? ff.GetString() : null;
+                    if (!string.IsNullOrEmpty(u) && !string.IsNullOrEmpty(f)) families[u] = f;
+                }
+            }
             if (doc.RootElement.TryGetProperty("perf", out var perf))
                 foreach (var v in perf.EnumerateArray()) media.Add(v.GetString() ?? "");
             if (doc.RootElement.TryGetProperty("title", out var t))
@@ -263,7 +305,7 @@ public sealed class DynamicProbe : IDisposable
             _wsHits.Clear();
         }
 
-        return new DynamicResult(ok, finalUrl, media.Where(s => !string.IsNullOrEmpty(s)).ToList(), null, (int)sw.ElapsedMilliseconds, title);
+        return new DynamicResult(ok, finalUrl, media.Where(s => !string.IsNullOrEmpty(s)).ToList(), null, (int)sw.ElapsedMilliseconds, title, families);
     }
 
     public void Dispose()

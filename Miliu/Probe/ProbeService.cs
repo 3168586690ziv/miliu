@@ -113,7 +113,14 @@ public sealed class ProbeService
                     if (hit.Source.Length < 4) hit.Source += "+dyn";
                     continue;
                 }
-                merged.Add(new MediaCandidate { Url = noFrag, Ext = ext, Kind = MediaExt.KindOf(ext), Source = "dyn" });
+                merged.Add(new MediaCandidate
+                {
+                    Url = noFrag,
+                    Ext = ext,
+                    Kind = MediaExt.KindOf(ext),
+                    Source = "dyn",
+                    PlayerFamily = dyn.Families != null && dyn.Families.TryGetValue(raw, out var fam) ? fam : null,
+                });
             }
             RdLog.Info("probe", $"动态腿 {url} -> 合并后 {merged.Count} 候选");
         }
@@ -137,6 +144,40 @@ public sealed class ProbeService
             catch (Exception ex)
             {
                 RdLog.Warn("probe", $"manifest 拉取失败 {man.Url} :: {ex.Message}");
+            }
+        }
+
+        // 清理前先补一轮档位推断：静态腿的 Tiers 原本要等 AggregateFamilies 才填，
+        // 这里提前补上，否则「静态腿已覆盖该档位」这条证据永远不成立。
+        foreach (var m in merged.Where(m => m.Kind != "Image" && m.Tiers.Count == 0))
+        {
+            var inferred = QualityFamily.TierFromUrl(m.Url);
+            if (inferred != null) m.Tiers.Add(inferred);
+        }
+
+        // ── 冗余 dyn 清除（关键：hanime2 这类站点会在多个镜像域名重复提供同一段视频）──
+        // 证据要求三条同时成立，绝不因为同名就乱删：
+        //   ① dyn 条目的末段文件名主干与某个静态视频相同（409661-720p.mp4 → 409661）
+        //   ② dyn 的档位非空，且该档位在静态腿那一行里已经存在
+        //   ③ 静态腿那一行档位更全（覆盖 dyn 的档位）
+        // 满足即为备用镜像，丢弃 dyn 条目。
+        var staticVids = merged.Where(m => m.Kind == "Video" && !m.Source.Contains("dyn")).ToList();
+        if (staticVids.Count > 0)
+        {
+            foreach (var d in merged.Where(m => m.Source.Contains("dyn") && m.Kind == "Video").ToList())
+            {
+                var dStem = FileStemOf(d.Url);
+                var dTiers = d.Tiers.Count > 0 ? d.Tiers : (QualityFamily.TierFromUrl(d.Url) is { } t ? new List<string> { t } : new List<string>());
+                if (dStem == null || dTiers.Count == 0) continue;
+                var hit = staticVids.FirstOrDefault(s =>
+                    FileStemOf(s.Url) == dStem &&
+                    s.Tiers.Count > 0 &&
+                    dTiers.All(t => s.Tiers.Contains(t)));
+                if (hit != null)
+                {
+                    merged.Remove(d);
+                    RdLog.Info("probe", $"丢弃冗余镜像 {d.Url}（主干={dStem} 档位={string.Join(",", dTiers)} 已被静态腿 {hit.Tiers.Count} 档覆盖）");
+                }
             }
         }
 
@@ -420,8 +461,20 @@ public sealed class ProbeService
                 if (claimed[j]) continue;
                 var other = byIdentity[j];
                 if (other.Kind == "Image") continue;
-                if (!Uri.TryCreate(other.Url, UriKind.Absolute, out var otherUri)) continue;
-                if (QualityFamily.Same(headUri, otherUri)) family.Add(other);
+
+                // ① 播放器身份优先（Mac videoFamilyID 语义）：同一个 <video> 元素声明的所有源，
+                //    哪怕跨 CDN 域名不同，也必然是同一段视频的不同画质。
+                bool samePlayer = !string.IsNullOrEmpty(head.PlayerFamily)
+                               && head.PlayerFamily == other.PlayerFamily;
+                // ② URL 形态判据（静态腿/无播放器身份的候选）
+                bool sameShape = !samePlayer
+                              && Uri.TryCreate(head.Url, UriKind.Absolute, out var headUri2)
+                              && Uri.TryCreate(other.Url, UriKind.Absolute, out var otherUri)
+                              && QualityFamily.Same(headUri2, otherUri);
+                // ③ 跨 CDN 镜像（同一文件在不同域名下；要求末段文件名+路径结构+档位三重一致）
+                bool sameMirror = !samePlayer && !sameShape && QualityFamily.SameMirror(head, other);
+
+                if (samePlayer || sameShape || sameMirror) family.Add(other);
             }
 
             if (family.Count == 1)
@@ -454,6 +507,46 @@ public sealed class ProbeService
             claimed[i] = true;
         }
         return outList;
+    }
+
+    /// 媒体 ID：从 URL 末段取出与站点无关的身份主干。
+    /// 剥掉分辨率后缀（-720p / _1080p / 720x1280 段）与扩展名，剩下的就是媒体标识。
+    /// 例：409661-720p.mp4 → 409661；movie-1080p.mp4 → movie；abc/720x1280/a.mp4 → abc/a
+    private static string? MediaIdOf(string url)
+    {
+        try
+        {
+            var u = new Uri(url);
+            var segs = u.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries)
+                .Where(s => !QualityFamily.TryResolutionToken(s, out _, out _))
+                .ToList();
+            if (segs.Count == 0) return null;
+            var last = segs[^1];
+            var dot = last.LastIndexOf('.');
+            if (dot > 0) last = last[..dot];
+            last = System.Text.RegularExpressions.Regex.Replace(last, @"[-_]\d{3,4}p$", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            segs[^1] = last;
+            return string.Join("/", segs);
+        }
+        catch { return null; }
+    }
+
+    /// 文件名主干（去掉扩展名与分辨率后缀）：409661-720p.mp4 → 409661；movie-1080p.mp4 → movie
+    /// 只用末段，不掺目录（镜像站点的目录结构常不同，末段文件名才是稳定标识）。
+    private static string? FileStemOf(string url)
+    {
+        try
+        {
+            var path = new Uri(url).AbsolutePath;
+            var last = path.Split('/', StringSplitOptions.RemoveEmptyEntries).LastOrDefault();
+            if (string.IsNullOrEmpty(last)) return null;
+            var dot = last.LastIndexOf('.');
+            if (dot > 0) last = last[..dot];
+            last = System.Text.RegularExpressions.Regex.Replace(last, @"[-_]\d{3,4}p$", "",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            return last.Length > 0 ? last : null;
+        }
+        catch { return null; }
     }
 
     /// 档位排序权重（数字越大越高清）

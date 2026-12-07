@@ -55,6 +55,29 @@ public static class QualityFamilySelfTest
         Check(QualityFamily.TierFromUrl("https://x.com/vid/320x568/a.mp4") == null,
             "no-fake-tier", "320x568 低清不生成档位");
 
+        // 10-13. 跨 CDN 镜像判据（实测 hanime2：同一段视频在不同镜像域名同名同档）
+        static MediaCandidate mk(string url, string tier) => new()
+        {
+            Url = url, Kind = "Video", Ext = "mp4",
+            Tiers = tier.Length > 0 ? new List<string> { tier } : new List<string>(),
+        };
+        Check(QualityFamily.SameMirror(
+                mk("https://a.cdn1.com/409661-720p.mp4", "720p"),
+                mk("https://b.cdn2.com/409661-720p.mp4", "720p")),
+            "mirror-cross-cdn", "不同 CDN 同名同档 → 同族");
+        Check(!QualityFamily.SameMirror(
+                mk("https://a.cdn1.com/409661-720p.mp4", "720p"),
+                mk("https://b.cdn2.com/409661-1080p.mp4", "1080p")),
+            "mirror-diff-tier", "同名不同档不合并");
+        Check(!QualityFamily.SameMirror(
+                mk("https://a.cdn1.com/movie1-720p.mp4", "720p"),
+                mk("https://b.cdn2.com/movie2-720p.mp4", "720p")),
+            "mirror-diff-stem", "同名档但主干不同不合并");
+        Check(QualityFamily.SameMirror(
+                mk("https://a.cdn1.com/409661-720p.mp4", ""),
+                mk("https://b.cdn2.com/409661-720p.mp4", "")),
+            "mirror-tier-from-url", "无显式档位但文件名带 720p → 从 URL 推断出档位，仍可合并");
+
         Console.WriteLine($"[Info/qf] {total - fail}/{total} 通过");
         return fail;
     }

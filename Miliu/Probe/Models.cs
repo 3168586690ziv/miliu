@@ -19,6 +19,11 @@ public sealed class MediaCandidate
     public bool Drm { get; set; }                      // DASH ContentProtection / FairPlay
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Title { get; set; }
+    /// 播放器身份（动态腿注入脚本给的 data-rd-pid，等价 Mac 版 videoFamilyID）：
+    /// 同一个 video 元素及其全部 source 共享一个值。跨 CDN 的同一段视频靠它合并，
+    /// 只看 URL 形态合不了（实测同一视频的两个 720p 只差域名）。
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? PlayerFamily { get; set; }
 }
 
 public sealed class ProbeResult

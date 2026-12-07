@@ -108,6 +108,29 @@ public static class QualityFamily
         return false;
     }
 
+    /// 跨 CDN 镜像判据（保守）：同一媒体的不同 CDN 域名，文件名主干与目录结构完全一致。
+    /// 实测 hanime2 这类站点：同一段视频的 720p 在多个镜像域名下同名同路径，
+    /// 只差 host。判据要求「末段文件名完全相同」+「路径对称（段数相同）」+「档位相同」，
+    /// 三条同时成立才合并 —— 避免把不同站的同名文件误并。
+    public static bool SameMirror(MediaCandidate a, MediaCandidate b)
+    {
+        if (a.Kind == "Image" || b.Kind == "Image") return false;
+        if (!Uri.TryCreate(a.Url, UriKind.Absolute, out var ua)) return false;
+        if (!Uri.TryCreate(b.Url, UriKind.Absolute, out var ub)) return false;
+        if (string.Equals(ua.Host, ub.Host, StringComparison.OrdinalIgnoreCase)) return false;  // 同 host 走 Same()
+
+        var sa = ua.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        var sb = ub.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (sa.Length == 0 || sa.Length != sb.Length) return false;          // 结构必须对称
+        if (!string.Equals(sa[^1], sb[^1], StringComparison.OrdinalIgnoreCase)) return false;  // 末段文件名必须完全相同
+
+        // 档位必须一致且非空（档位是「这是同一段视频」的佐证，不是猜的）
+        var ta = a.Tiers.Count > 0 ? a.Tiers : (TierFromUrl(a.Url) is { } t1 ? new List<string> { t1 } : new());
+        var tb = b.Tiers.Count > 0 ? b.Tiers : (TierFromUrl(b.Url) is { } t2 ? new List<string> { t2 } : new());
+        if (ta.Count == 0 || tb.Count == 0) return false;
+        return ta.Intersect(tb, StringComparer.Ordinal).Any();
+    }
+
     /// 从 URL 推测画质档位（360p / 480p / 720p…），
     /// 只认分辨率分量与文件名后缀，不伪造标准档。
     /// 竖屏 720x1280 的高度是短边 720，所以取 min(w,h)。
