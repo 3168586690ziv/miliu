@@ -1,7 +1,7 @@
 <Window x:Class="Miliu.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="RIP（Windows）" Width="1080" Height="660"
+        Title="Rip" Width="1080" Height="660"
         MinWidth="760" MinHeight="438" Background="#F5F6F8"
         Loaded="OnLoaded" Closing="OnClosing">
     <DockPanel>
