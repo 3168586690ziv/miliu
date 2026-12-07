@@ -45,14 +45,15 @@ public sealed partial class MainWindow : Window
         StartProgressWave();
     }
 
-    /// 进度条「后浪推前浪」：把共享渐变刷的 X 平移一个周期（36px），靠 RepeatBehavior 无限循环。
+    /// 进度条「后浪推前浪」：把共享渐变刷的 X 平移一个周期（1.5 倍条宽），靠 RepeatBehavior 无限循环。
+    /// 周期里只有中段 16% 是亮带，所以任何时刻最多一条波纹：扫到头 → 空一小段 → 下一条从左边推进来。
     /// 只有「下载中」的行会用这把刷子（见 XAML 里的 DataTrigger），其余状态是静止纯色。
     private void StartProgressWave()
     {
         if (FindResource("WaveBrush") is not LinearGradientBrush wave) return;
-        if (wave.Transform is not TranslateTransform shift) return;
+        if (wave.RelativeTransform is not TranslateTransform shift) return;
         shift.BeginAnimation(TranslateTransform.XProperty,
-            new DoubleAnimation(0, 36, new Duration(TimeSpan.FromSeconds(0.9)))
+            new DoubleAnimation(0, 1.5, new Duration(TimeSpan.FromSeconds(1.5)))
             { RepeatBehavior = RepeatBehavior.Forever });
     }
 
