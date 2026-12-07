@@ -1,0 +1,15 @@
+[Warn/tls] 证书拒绝 verdict=RejectRevoked :: RejectRevoked flags=Revoked
+[Warn/static] HttpClient 传输失败 https://revoked.badssl.com/ :: The remote certificate was rejected by the provided RemoteCertificateValidationCallback.
+[Warn/static] HttpClient 失败（传输失败: The remote certificate was rejected by the provided RemoteCertificateValidationCallback.），curl 回退 https://revoked.badssl.com/
+[Warn/static] curl 传输失败 exit=35 :: curl: (35) schannel: next InitializeSecurityContext failed: CRYPT_E_REVOKED (0x80092010) - 证书已被吊销。
+[Warn/static] curl 传输失败 exit=35 :: curl: (35) schannel: next InitializeSecurityContext failed: CRYPT_E_REVOKED (0x80092010) - 证书已被吊销。
+TEST_RESULT stage=tls-real-revoked status=PASS reason=已吊销站应被拒，实际 ok=False err=传输失败: The remote certificate was rejected by the provided RemoteCertificateValidationCallback.
+[Warn/tls] 证书拒绝 verdict=RejectUntrusted :: RejectUntrusted flags=NotTimeValid
+[Warn/static] HttpClient 传输失败 https://expired.badssl.com/ :: The remote certificate was rejected by the provided RemoteCertificateValidationCallback.
+[Warn/static] HttpClient 失败（传输失败: The remote certificate was rejected by the provided RemoteCertificateValidationCallback.），curl 回退 https://expired.badssl.com/
+[Warn/static] curl 传输失败 exit=35 :: curl: (35) schannel: next InitializeSecurityContext failed: SEC_E_CERT_EXPIRED (0x80090328) - 收到的证书已过期。
+[Warn/static] curl 传输失败 exit=35 :: curl: (35) schannel: next InitializeSecurityContext failed: SEC_E_CERT_EXPIRED (0x80090328) - 收到的证书已过期。
+TEST_RESULT stage=tls-real-expired status=PASS reason=已过期站应被拒，实际 ok=False err=传输失败: The remote certificate was rejected by the provided RemoteCertificateValidationCallback.
+[Info/static] GET https://badssl.com/ -> 200 len=11635 hops=0 backend=http
+TEST_RESULT stage=tls-real-good status=PASS reason=正常站应放行，实际 ok=True err=(无)
+[Info/tlstest] 3/3 通过

@@ -1,10 +1,10 @@
-ï»¿TEST_RESULT stage=aes-fixture status=PASS reason=ï¿½ï¿½ï¿½ï¿½ fixture ï¿½ï¿½ï¿½ï¿½
-TEST_RESULT stage=aes-manifest-detect status=PASS reason=ï¿½åµ¥ï¿½ï¿½ METHOD=AES-128
-TEST_RESULT stage=aes-enrich status=PASS reason=RDManifestParser ï¿½È¼ï¿½ï¿½Ð¶ï¿½ Encrypted=true / DRM=false
-TEST_RESULT stage=aes-rewrite-key status=PASS reason=KEY URI ï¿½ï¿½Ö¸ï¿½ï¿½ï¿½Ø£ï¿½ï¿½ï¿½Ð±ï¿½Ü£ï¿½
-TEST_RESULT stage=aes-rewrite-segs status=PASS reason=ï¿½ï¿½Æ¬È«ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½ï¿½ï¿½
-TEST_RESULT stage=aes-merge status=PASS reason=ï¿½ï¿½ï¿½Üºï¿½ï¿½ï¿½ 417755 ï¿½Ö½ï¿½
-TEST_RESULT stage=aes-duration status=PASS reason=Ê±ï¿½ï¿½ 6.0s > 5s
+TEST_RESULT stage=aes-fixture status=PASS reason=¼ÓÃÜ fixture Éú³É
+TEST_RESULT stage=aes-manifest-detect status=PASS reason=Çåµ¥º¬ METHOD=AES-128
+TEST_RESULT stage=aes-enrich status=PASS reason=RDManifestParser µÈ¼ÛÅÐ¶¨ Encrypted=true / DRM=false
+TEST_RESULT stage=aes-rewrite-key status=PASS reason=KEY URI ¸ÄÖ¸±¾µØ£¨ÕýÐ±¸Ü£©
+TEST_RESULT stage=aes-rewrite-segs status=PASS reason=·ÖÆ¬È«²¿¸ÄÖ¸±¾µØ
+TEST_RESULT stage=aes-merge status=PASS reason=½âÃÜºÏÁ÷ 417755 ×Ö½Ú
+TEST_RESULT stage=aes-duration status=PASS reason=Ê±³¤ 6.0s > 5s
 TEST_RESULT stage=aes-codec status=PASS reason=codec=h264
-TEST_RESULT stage=aes-plain-no-false-positive status=PASS reason=ï¿½ï¿½ï¿½ï¿½ï¿½åµ¥ï¿½ï¿½ï¿½ï¿½
+TEST_RESULT stage=aes-plain-no-false-positive status=PASS reason=Ã÷ÎÄÇåµ¥ÁãÎó±¨
 [Info/aestest] ALL AES CHECKS PASSED

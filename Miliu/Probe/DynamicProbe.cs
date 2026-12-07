@@ -174,20 +174,22 @@ public sealed class DynamicProbe : IDisposable
         if (!_envReady)
         {
             // 进程级代理（环境变量 MILIU_PROXY）：经自定义环境注入 --proxy-server，不改系统设置
+            // 环境创建/内核就绪均限时：批量场景 ct=None 时无界等待 = 整个 worker 挂死
             var proxy = Environment.GetEnvironmentVariable("MILIU_PROXY");
             if (proxy is { Length: > 0 })
             {
                 var env = await CoreWebView2Environment.CreateAsync(null, _profileDir,
-                    new CoreWebView2EnvironmentOptions { AdditionalBrowserArguments = "--proxy-server=" + proxy });
-                await _wv.EnsureCoreWebView2Async(env);
+                    new CoreWebView2EnvironmentOptions { AdditionalBrowserArguments = "--proxy-server=" + proxy })
+                    .WaitAsync(TimeSpan.FromSeconds(90), ct);
+                await _wv.EnsureCoreWebView2Async(env).WaitAsync(TimeSpan.FromSeconds(90), ct);
             }
             else
             {
-                await _wv.EnsureCoreWebView2Async();
+                await _wv.EnsureCoreWebView2Async().WaitAsync(TimeSpan.FromSeconds(90), ct);
             }
             _envReady = true;
         }
-        await _ready.Task.WaitAsync(ct);
+        await _ready.Task.WaitAsync(TimeSpan.FromSeconds(60), ct);
         RdLog.Info("dyn", "WebView2 ready, wired=" + _wired);
     }
 
@@ -229,7 +231,10 @@ public sealed class DynamicProbe : IDisposable
         string? title = null;
         try
         {
-            var raw = await _wv.CoreWebView2.ExecuteScriptAsync(CollectJs);
+            // 渲染器卡死时 ExecuteScriptAsync 永不返回（实测 binancezh.info：导航 1ms 失败后整体挂起 >12 分钟）——必须限时
+            string raw;
+            try { raw = await _wv.CoreWebView2.ExecuteScriptAsync(CollectJs).WaitAsync(TimeSpan.FromSeconds(15)); }
+            catch (TimeoutException) { RdLog.Warn("dyn", "ExecuteScript 超时 15s（渲染器无响应），按空结果继续"); raw = "{}"; }
             using var doc = JsonDocument.Parse(raw);
             if (doc.RootElement.TryGetProperty("dom", out var dom))
                 foreach (var v in dom.EnumerateArray()) media.Add(v.GetString() ?? "");

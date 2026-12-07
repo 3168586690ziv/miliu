@@ -1,9 +1,9 @@
-ï»¿[Info/download] ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ backend=http bytes=1048576 -> D:\Projects\miliu-windows\build\integtest\t1.bin.part
+[Info/download] ÏÂÔØÍê³É backend=http bytes=1048576 -> D:\Projects\miliu-windows\build\integtest\t1.bin.part
 TEST_RESULT stage=integ-single status=PASS reason=bytes=1048576 
-[Info/download] ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ backend=http bytes=1048576 -> D:\Projects\miliu-windows\build\integtest\t2.bin.part
-TEST_RESULT stage=integ-resume status=PASS reason=ï¿½ï¿½ï¿½ï¿½ï¿½Ü³ï¿½=1048576 
-[Info/download] ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ backend=http bytes=1048576 -> D:\Projects\miliu-windows\build\integtest\t3.bin.part
+[Info/download] ÏÂÔØÍê³É backend=http bytes=1048576 -> D:\Projects\miliu-windows\build\integtest\t2.bin.part
+TEST_RESULT stage=integ-resume status=PASS reason=Ðø´«×Ü³¤=1048576 
+[Info/download] ÏÂÔØÍê³É backend=http bytes=1048576 -> D:\Projects\miliu-windows\build\integtest\t3.bin.part
 TEST_RESULT stage=integ-multi status=PASS reason=bytes=1048576 backend=http 
-TEST_RESULT stage=integ-fakeblocked status=PASS reason=file:// ï¿½É²ï¿½ï¿½Ô¾Ü¾ï¿½ verdict=BlockedScheme
-TEST_RESULT stage=integ-space-precheck-over status=PASS reason=Ä¿ï¿½ï¿½ï¿½Ê£ï¿½ï¿½Õ¼ä²»ï¿½ã£ºÊ£ï¿½ï¿½ 2631018MBï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¾ï¿½ï¿½ 4398046511103MB + ï¿½ï¿½ï¿½ï¿½ 1024MB
-TEST_RESULT stage=integ-space-precheck-ok status=PASS reason=ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+TEST_RESULT stage=integ-fakeblocked status=PASS reason=file:// ÓÉ²ßÂÔ¾Ü¾ø verdict=BlockedScheme
+TEST_RESULT stage=integ-space-precheck-over status=PASS reason=Ä¿±ê¾íÊ£Óà¿Õ¼ä²»×ã£ºÊ£Óà 376031MB£¬±¾ÅúÔÚÍ¾Ðè 4398046511103MB + ±£µ× 1024MB
+TEST_RESULT stage=integ-space-precheck-ok status=PASS reason=½¡¿µ¾í²»×èÈû

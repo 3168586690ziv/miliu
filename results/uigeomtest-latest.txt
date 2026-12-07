@@ -10,8 +10,8 @@ TEST_RESULT stage=uigeom-min-right-inside status=PASS reason=详情标题 295,69.240
 TEST_RESULT stage=uigeom-min-nooverlap status=PASS reason=列表右沿 270.0 ≤ 详情左沿 295.0
 TEST_RESULT stage=uigeom-ratio-default status=PASS reason=默认窗口左右比 0.300（应 0.300）
 TEST_RESULT stage=uigeom-ratio-floor status=PASS reason=默认窗口左栏 319.2 ≥ 280
-TEST_RESULT stage=uigeom-version-format status=PASS reason=版本号 v4709.48
-TEST_RESULT stage=uigeom-version-fixround status=PASS reason=v4709.48 应以 .48 结尾（PROJECT_VERSION.json 唯一来源）
+TEST_RESULT stage=uigeom-version-format status=PASS reason=版本号 v4966.48
+TEST_RESULT stage=uigeom-version-fixround status=PASS reason=v4966.48 应以 .48 结尾（PROJECT_VERSION.json 唯一来源）
 TEST_RESULT stage=uigeom-version-small status=PASS reason=FontSize=11
 TEST_RESULT stage=uigeom-version-lightgray status=PASS reason=#9AA3AC
 TEST_RESULT stage=uigeom-version-nohit status=PASS reason=IsHitTestVisible=false

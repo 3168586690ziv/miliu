@@ -1,17 +1,17 @@
-ï»¿TEST_RESULT stage=wal-roundtrip status=PASS reason=ï¿½ï¿½Â¼ 4 ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 0
-TEST_RESULT stage=wal-replay status=PASS reason=ï¿½Ø·ï¿½Ë³ï¿½ï¿½/ï¿½ï¿½ï¿½ï¿½/ï¿½ï¿½ï¿½ï¿½Ì¬
-TEST_RESULT stage=wal-terminal status=PASS reason=ï¿½ï¿½Ì¬ï¿½ï¿½ï¿½ï¿½Õ¼Î»
-TEST_RESULT stage=wal-throttle status=PASS reason=5% ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½0ï¿½ï¿½5ï¿½ï¿½10 ï¿½ï¿½ï¿½ï¿½Ò»ï¿½Î£ï¿½
-TEST_RESULT stage=wal-tail status=PASS reason=Ëºï¿½ï¿½Î²ï¿½Ğ±ï¿½ï¿½Õ±ï¿½/ï¿½Ø¶Ï£ï¿½ï¿½ï¿½Ç°ï¿½ï¿½Â¼ï¿½ï¿½ï¿½ï¿½
-TEST_RESULT stage=wal-kill-child status=PASS reason=ï¿½Ó½ï¿½ï¿½ï¿½ï¿½ï¿½Í¾ï¿½ï¿½Ç¿É±
-TEST_RESULT stage=wal-kill-recovered status=PASS reason=Ç¿É±ï¿½ï¿½Ö¸ï¿½ 1 ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
-TEST_RESULT stage=wal-kill-progress status=PASS reason=ï¿½ï¿½ï¿½Ç±ï¿½É±Ê±ï¿½ï¿½Í¾ï¿½Ç¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 60%
-TEST_RESULT stage=wal-kill-wasrunning status=PASS reason=wasRunning=trueï¿½ï¿½ï¿½Ö¸ï¿½Îª Interrupted ï¿½ï¿½ï¿½å£©
-TEST_RESULT stage=wal-kill-quality status=PASS reason=ï¿½ï¿½ï¿½ï¿½ 720p ï¿½ï¿½ï¿½Ú£ï¿½ï¿½ï¿½Óºï¿½ï¿½ï¿½ï¿½ï¿½Ôªï¿½ï¿½ï¿½İ²ï¿½ï¿½ï¿½ï¿½ï¿½
-TEST_RESULT stage=wal-kill-terminal status=PASS reason=ï¿½ï¿½Ì¬ï¿½ï¿½ï¿½ë¿ªï¿½ï¿½ï¿½Ğ£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
-TEST_RESULT stage=wal-compact-rule-lines status=PASS reason=>200 ï¿½ï¿½ï¿½ï¿½Ñ¹ï¿½ï¿½
-TEST_RESULT stage=wal-compact-rule-terminal status=PASS reason=41 ï¿½ï¿½ / 5 ï¿½ï¿½ > 4*5+20 ï¿½ï¿½Ñ¹ï¿½ï¿½
-TEST_RESULT stage=wal-compact-rule-no status=PASS reason=40 ï¿½ï¿½ / 5 ï¿½ï¿½ = ï¿½ß½ç²»Ñ¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Mac ï¿½ï¿½Ò»ï¿½Â£ï¿½
-TEST_RESULT stage=wal-compact-rule-no2 status=PASS reason=40 ï¿½ï¿½ / 8 ï¿½î²»Ñ¹ï¿½ï¿½
-TEST_RESULT stage=wal-compact-atomic status=PASS reason=È«ï¿½ï¿½Ì¬Ñ¹ï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½ï¿½ï¿½Ö¾
+TEST_RESULT stage=wal-roundtrip status=PASS reason=¼ÇÂ¼ 4 Ìõ»µĞĞ 0
+TEST_RESULT stage=wal-replay status=PASS reason=ÖØ·ÅË³Ğò/½ø¶È/ÔËĞĞÌ¬
+TEST_RESULT stage=wal-terminal status=PASS reason=ÖÕÌ¬ºó²»ÔÙÕ¼Î»
+TEST_RESULT stage=wal-throttle status=PASS reason=5% ²½½ø½ÚÁ÷£¨0¡ú5¡ú10 ¸÷¼ÇÒ»´Î£©
+TEST_RESULT stage=wal-tail status=PASS reason=ËºÁÑÎ²ĞĞ±»ÊÕ±à/½Ø¶Ï£¬ÏÈÇ°¼ÇÂ¼ÍêÕû
+TEST_RESULT stage=wal-kill-child status=PASS reason=×Ó½ø³ÌÔÚÍ¾±»Ç¿É±
+TEST_RESULT stage=wal-kill-recovered status=PASS reason=Ç¿É±ºó»Ö¸´ 1 ¸öÈÎÎñ
+TEST_RESULT stage=wal-kill-progress status=PASS reason=ÕıÊÇ±»É±Ê±ÔÚÍ¾ÄÇ¸ö£¬½ø¶È 60%
+TEST_RESULT stage=wal-kill-wasrunning status=PASS reason=wasRunning=true£¨»Ö¸´Îª Interrupted ÓïÒå£©
+TEST_RESULT stage=wal-kill-quality status=PASS reason=»­ÖÊ 720p ÈÔÔÚ£¨Èë¶Óºó»ØÌîµÄÔªÊı¾İ²»¶ª£©
+TEST_RESULT stage=wal-kill-terminal status=PASS reason=ÖÕÌ¬¼´Àë¿ª¶ÓÁĞ£¬²»¸´»î
+TEST_RESULT stage=wal-compact-rule-lines status=PASS reason=>200 ĞĞĞèÑ¹Ëõ
+TEST_RESULT stage=wal-compact-rule-terminal status=PASS reason=41 ĞĞ / 5 »î > 4*5+20 ĞèÑ¹Ëõ
+TEST_RESULT stage=wal-compact-rule-no status=PASS reason=40 ĞĞ / 5 »î = ±ß½ç²»Ñ¹Ëõ£¨Óë Mac °æÒ»ÖÂ£©
+TEST_RESULT stage=wal-compact-rule-no2 status=PASS reason=40 ĞĞ / 8 »î²»Ñ¹Ëõ
+TEST_RESULT stage=wal-compact-atomic status=PASS reason=È«ÖÕÌ¬Ñ¹ËõºóÎª¿ÕÈÕÖ¾
 [Info/waltest] ALL WAL CHECKS PASSED
