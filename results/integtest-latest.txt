@@ -1,9 +1,0 @@
-[Info/download] 下载完成 backend=http bytes=1048576 -> D:\Projects\miliu-windows\build\integtest\t1.bin.part
-TEST_RESULT stage=integ-single status=PASS reason=bytes=1048576 
-[Info/download] 下载完成 backend=http bytes=1048576 -> D:\Projects\miliu-windows\build\integtest\t2.bin.part
-TEST_RESULT stage=integ-resume status=PASS reason=续传总长=1048576 
-[Info/download] 下载完成 backend=http bytes=1048576 -> D:\Projects\miliu-windows\build\integtest\t3.bin.part
-TEST_RESULT stage=integ-multi status=PASS reason=bytes=1048576 backend=http 
-TEST_RESULT stage=integ-fakeblocked status=PASS reason=file:// 由策略拒绝 verdict=BlockedScheme
-TEST_RESULT stage=integ-space-precheck-over status=PASS reason=目标卷剩余空间不足：剩余 376031MB，本批在途需 4398046511103MB + 保底 1024MB
-TEST_RESULT stage=integ-space-precheck-ok status=PASS reason=健康卷不阻塞
