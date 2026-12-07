@@ -75,9 +75,14 @@
                             <StackPanel>
                                 <TextBlock Text="画质档位" Foreground="#6B7680" Width="704.8" HorizontalAlignment="Left" Margin="5.8,10.4,0,0" />
                                 <ComboBox x:Name="TierCombo" Width="180" HorizontalAlignment="Left" Margin="25.8,6.8,0,0" />
-                                <TextBlock Text="来源" Foreground="#6B7680" Width="704.8" HorizontalAlignment="Left" Margin="9.8,4.8,0,0" />
-                                <TextBlock x:Name="DetailSource" Text="-" Width="704.8" HorizontalAlignment="Left" Margin="9.8,2.1,0,0" />
-                                <TextBlock Text="直链" Foreground="#6B7680" Width="704.8" HorizontalAlignment="Left" Margin="-0.2,205.32,0,0" />
+                                <!-- 来源区：标签与来源信息都放在这块 252×136 的区域里，来源信息过长时自动换行 -->
+                                <Border x:Name="SourceBox" Width="252" Height="136" HorizontalAlignment="Left" Margin="1.8,32.7,0,0">
+                                    <StackPanel>
+                                        <TextBlock x:Name="LabelSource" Text="来源" Foreground="#6B7680" />
+                                        <TextBlock x:Name="DetailSource" Text="-" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="直链" Foreground="#6B7680" Width="704.8" HorizontalAlignment="Left" Margin="-0.2,74,0,0" />
                                 <TextBox x:Name="DetailUrl" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="120"
                                          VerticalScrollBarVisibility="Auto" Width="704.8" HorizontalAlignment="Left" Margin="-0.2,4.76,0,0" />
                             </StackPanel>
