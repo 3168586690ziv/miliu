@@ -1145,6 +1145,77 @@ public partial class App : Application
         return result;
     }
 
+    // 几何导出：把当前窗口（顶栏/底栏 + 当前可见页）里所有「会被调整的控件」真实矩形打成 JSON 行。
+    // 口径：坐标原点 = 窗口内容区左上角（不含标题栏）；单位 = WPF 逻辑像素（100% 缩放下与屏幕像素 1:1）。
+    // 只收 Border/Button/TextBlock/TextBox/ComboBox/ListView/Image/StatusBar/RadioButton/Grid/StackPanel/DockPanel/GridViewColumnHeader，
+    // 跳过模板内部零件（滚动条、ListBoxItem 等）以免噪音；非 ASCII 一律转 \uXXXX，任何控制台代码页下都不乱码。
+    private static void EmitGeomDump(Window win, string pageTag)
+    {
+        static bool Want(FrameworkElement fe) => fe is Border or Button or TextBlock or TextBox or ComboBox
+            or ListView or Image or System.Windows.Controls.Primitives.StatusBar or RadioButton
+            or Grid or StackPanel or DockPanel or GridViewColumnHeader;
+
+        static string TextOf(FrameworkElement fe) => fe switch
+        {
+            TextBlock tb => tb.Text ?? "",
+            TextBox tx => tx.Text ?? "",
+            Button b => b.Content as string ?? "",
+            RadioButton rb => rb.Content as string ?? "",
+            ComboBox cb => cb.Text ?? "",
+            GridViewColumnHeader gch => gch.Content as string ?? "",
+            _ => "",
+        };
+
+        // 模板内部零件整棵跳过：按钮/页签/下拉/列头的内层 Border 及其文字，外层真实控件已经够用。
+        static bool SkipName(string n) => n is "bd" or "border" or "templateRoot" or "splitBorder"
+            or "HeaderBorder" or "HeaderPressBorder" or "HeaderHoverBorder";
+
+        static string Esc(string s)
+        {
+            var sb = new StringBuilder();
+            foreach (var ch in s)
+            {
+                if (ch == '\\') sb.Append("\\\\");
+                else if (ch == '"') sb.Append("\\\"");
+                else if (ch < 0x20 || ch > 0x7E) sb.Append($"\\u{(int)ch:X4}");
+                else sb.Append(ch);
+            }
+            return sb.ToString();
+        }
+
+        if (win.Content is not DependencyObject root) return;
+        var rootFe = win.Content as FrameworkElement;
+        Console.WriteLine($"GEOM_DUMP_BEGIN page={pageTag} outer={win.ActualWidth:F2}x{win.ActualHeight:F2} client={rootFe?.ActualWidth ?? 0:F2}x{rootFe?.ActualHeight ?? 0:F2}");
+
+        int auto = 0;
+        void Walk(DependencyObject o, int depth, string parentId)
+        {
+            int n = System.Windows.Media.VisualTreeHelper.GetChildrenCount(o);
+            for (int i = 0; i < n; i++)
+            {
+                var c = System.Windows.Media.VisualTreeHelper.GetChild(o, i);
+                string id = parentId;
+                if (c is FrameworkElement fe)
+                {
+                    // 不可见子树整棵跳过：折叠页的子元素还留着上一轮的 ActualWidth，直接量会量到残留值。
+                    if (!fe.IsVisible || SkipName(fe.Name)) continue;
+                    if (Want(fe))
+                    {
+                        var r = RectOf(win, fe);
+                        if (!r.IsEmpty)
+                        {
+                            id = fe.Name.Length > 0 ? fe.Name : $"auto{auto++}_{fe.GetType().Name}";
+                            Console.WriteLine("GEOM " + $"{{\"page\":\"{pageTag}\",\"id\":\"{Esc(id)}\",\"type\":\"{fe.GetType().Name}\",\"name\":\"{Esc(fe.Name)}\",\"text\":\"{Esc(TextOf(fe))}\",\"x\":{r.X:F2},\"y\":{r.Y:F2},\"w\":{r.Width:F2},\"h\":{r.Height:F2},\"depth\":{depth},\"parent\":\"{Esc(parentId)}\"}}");
+                        }
+                    }
+                }
+                Walk(c, depth + 1, id);
+            }
+        }
+        Walk(root, 0, "");
+        Console.WriteLine($"GEOM_DUMP_END page={pageTag}");
+    }
+
     private async Task RunUiGeomTestAsync()
     {
         int fail = 0, total = 0;
@@ -1289,6 +1360,12 @@ public partial class App : Application
                 { Check(false, $"uigeom-tab-{name}", "页签无 SelectionItemPattern"); continue; }
                 sip.Select();
                 await PumpAsync(win, 4);
+
+                // ---- 6b. 几何导出（1:1 HTML 布局稿的起始值 / 改完后比对目标几何）----
+                // 先把详情标题恢复默认文案：第 5 节塞过超长标题，会污染默认几何。
+                win.DetailTitle.Text = "（未选择资源）";
+                await PumpAsync(win, 2);
+                EmitGeomDump(win, name == "探测" ? "probe" : name == "下载" ? "downloads" : "settings");
 
                 int visible = new[] { win.PageProbe, win.PageDownloads, win.PageSettings }.Count(g => g.Visibility == Visibility.Visible);
                 Check(visible == 1, $"uigeom-tab-{name}-single", $"可见页数 {visible}（应恰好 1）");
