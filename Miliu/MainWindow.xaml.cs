@@ -41,7 +41,6 @@ public sealed partial class MainWindow : Window
         VersionText.Text = VersionInfo.Display;
         PrefDownloadDir.Text = _prefs.DownloadDir;
         PrefPerf.SelectedIndex = _prefs.PerformanceStandard ? 1 : 0;
-        PrefDirHint.Text = "实际生效路径：" + _prefs.DownloadDir;
         StartProgressWave();
     }
 
@@ -295,7 +294,6 @@ public sealed partial class MainWindow : Window
         if (PrefDownloadDir == null || PrefPerf == null) return;
         _prefs = new Prefs(PrefDownloadDir.Text.Trim(), PrefPerf.SelectedIndex == 1);
         _prefs.Save();
-        if (PrefDirHint != null) PrefDirHint.Text = "实际生效路径：" + _prefs.DownloadDir;
     }
 
     private void OnBrowse(object sender, RoutedEventArgs e)

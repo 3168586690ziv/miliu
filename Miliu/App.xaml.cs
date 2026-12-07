@@ -1153,7 +1153,7 @@ public partial class App : Application
     {
         static bool Want(FrameworkElement fe) => fe is Border or Button or TextBlock or TextBox or ComboBox
             or ListView or Image or System.Windows.Controls.Primitives.StatusBar or RadioButton
-            or Grid or StackPanel or DockPanel or GridViewColumnHeader;
+            or Grid or StackPanel or DockPanel or Canvas or GridViewColumnHeader;
 
         static string TextOf(FrameworkElement fe) => fe switch
         {
@@ -1392,7 +1392,7 @@ public partial class App : Application
 
             // ---- 7. 设置页：控件在页内、互不重叠（Mac UIX-4..9 等价）----
             var setRect = RectOf(win, win.PageSettings);
-            var setControls = new List<FrameworkElement> { win.PrefDownloadDir, win.PrefPerf, win.PrefDirHint };
+            var setControls = new List<FrameworkElement> { win.PrefDownloadDir, win.PrefPerf, win.LabelDownloadDir, win.LabelPerf };
             setControls.AddRange(FindVisual<Button>(win.PageSettings));
             foreach (var c in setControls)
             {
