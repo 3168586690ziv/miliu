@@ -15,6 +15,8 @@ namespace Miliu;
 public sealed record DownloadRow(string UrlShort, string State, string SizeText, string Backend, string Path)
 {
     public string Key { get; init; } = Guid.NewGuid().ToString("N");
+    public double Progress { get; init; }             // 0-100，驱动进度条
+    public string ProgressText { get; init; } = "";   // 进度条右侧的百分比文字
 }
 
 public sealed partial class MainWindow : Window
@@ -223,8 +225,8 @@ public sealed partial class MainWindow : Window
         {
             var pct = p.Total.HasValue && p.Total.Value > 0 ? (double)p.Done / p.Total.Value * 100.0 : 0;
             wal.AppendProgress(jobId, pct);   // WAL 内部 5% 步进节流
-            var text = pct > 0 ? $"下载中 {pct:F0}%" : "下载中";
-            _ = ReplaceRow(row, r => r with { State = text });
+            // 状态列不再带百分比，百分比挪到进度条右侧
+            _ = ReplaceRow(row, r => r with { State = "下载中", Progress = pct, ProgressText = pct > 0 ? $"{pct:F0}%" : "" });
         });
         await ReplaceRow(row, r => r with { State = "下载中" });
         try
@@ -250,6 +252,8 @@ public sealed partial class MainWindow : Window
                 SizeText = outcome.Ok ? $"{outcome.Bytes / 1024.0 / 1024.0:F1} MB" : "-",
                 Backend = outcome.Backend,
                 Path = outcome.Ok ? outcome.FilePath : (outcome.Error ?? ""),
+                Progress = outcome.Ok ? 100 : r.Progress,
+                ProgressText = outcome.Ok ? "100%" : r.ProgressText,
             });
             if (!outcome.Ok) DownloadHint.Text = "失败：" + outcome.Error;
         }

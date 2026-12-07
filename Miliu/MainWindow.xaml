@@ -104,8 +104,23 @@
                             <GridViewColumn Header="地址" Width="380" DisplayMemberBinding="{Binding UrlShort}" />
                             <GridViewColumn Header="状态" Width="110" DisplayMemberBinding="{Binding State}" />
                             <GridViewColumn Header="大小" Width="110" DisplayMemberBinding="{Binding SizeText}" />
-                            <GridViewColumn Header="后端" Width="70" DisplayMemberBinding="{Binding Backend}" />
-                            <GridViewColumn Header="保存路径" Width="300" DisplayMemberBinding="{Binding Path}" />
+                            <!-- 进度：进度条 + 右侧百分比（原「后端」「保存路径」两列已删，位置让给进度） -->
+                            <GridViewColumn Header="进度" Width="370">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <ProgressBar Grid.Column="0" Value="{Binding Progress}" Maximum="100"
+                                                         Height="14" VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1" Text="{Binding ProgressText}" MinWidth="42"
+                                                       Margin="8,0,0,0" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
                         </GridView>
                     </ListView.View>
                 </ListView>
