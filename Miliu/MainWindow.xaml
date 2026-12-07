@@ -77,13 +77,13 @@
                                 <ComboBox x:Name="TierCombo" Width="180" HorizontalAlignment="Left" Margin="25.8,6.8,0,0" />
                                 <TextBlock Text="来源" Foreground="#6B7680" Width="704.8" HorizontalAlignment="Left" Margin="9.8,4.8,0,0" />
                                 <TextBlock x:Name="DetailSource" Text="-" Width="704.8" HorizontalAlignment="Left" Margin="9.8,2.1,0,0" />
-                                <TextBlock Text="直链" Foreground="#6B7680" Width="704.8" HorizontalAlignment="Left" Margin="9.8,10,0,0" />
+                                <TextBlock Text="直链" Foreground="#6B7680" Width="704.8" HorizontalAlignment="Left" Margin="-0.2,205.32,0,0" />
                                 <TextBox x:Name="DetailUrl" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="120"
-                                         VerticalScrollBarVisibility="Auto" Width="704.8" HorizontalAlignment="Left" Margin="0,164.3,0,0" />
+                                         VerticalScrollBarVisibility="Auto" Width="704.8" HorizontalAlignment="Left" Margin="-0.2,4.76,0,0" />
                             </StackPanel>
                             <!-- 封面框：固定 436×256 且无背景，未选资源时不可见；有图时图按 Uniform 缩在框内，不会撑爆面板 -->
                             <Border x:Name="DetailThumbBox" Width="436" Height="256"
-                                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8.4,13,0">
+                                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14.38,9,0">
                                 <Image x:Name="DetailThumb" Stretch="Uniform" />
                             </Border>
                         </Grid>
