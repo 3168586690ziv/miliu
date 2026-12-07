@@ -862,7 +862,7 @@ public partial class App : Application
             if (recovered.Count > 0)
                 RdLog.Warn("cli", $"WAL 恢复：{recovered.Count} 个历史中断任务（本轮继续，恢复执行列入后续轮次）");
             var summary = new StringBuilder();
-            summary.AppendLine($"# RIP Windows 版下载实测 — {DateTime.Now:yyyyMMdd-HHmmss}");
+            summary.AppendLine($"# Rip Windows 版下载实测 — {DateTime.Now:yyyyMMdd-HHmmss}");
             summary.AppendLine();
             var dlResults = new List<object>();
             foreach (var url in urls)
@@ -1058,7 +1058,7 @@ public partial class App : Application
             var failed = results.Count(r => r.Status != "OK" && r.Status != "BLOCKED");
             var totalCandidates = results.Sum(r => r.Candidates.Count);
             var summary = new StringBuilder();
-            summary.AppendLine($"# RIP Windows 版探测实测 — {ts}");
+            summary.AppendLine($"# Rip Windows 版探测实测 — {ts}");
             summary.AppendLine();
             summary.AppendLine($"- URL 数：{results.Count}（OK {ok} / BLOCKED {blocked} / FAILED {failed}）");
             summary.AppendLine($"- 候选资源总数：{totalCandidates}");
