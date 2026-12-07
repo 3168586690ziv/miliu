@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
 using Miliu.Download;
 using Miliu.Infra;
@@ -41,6 +42,18 @@ public sealed partial class MainWindow : Window
         PrefDownloadDir.Text = _prefs.DownloadDir;
         PrefPerf.SelectedIndex = _prefs.PerformanceStandard ? 1 : 0;
         PrefDirHint.Text = "实际生效路径：" + _prefs.DownloadDir;
+        StartProgressWave();
+    }
+
+    /// 进度条「后浪推前浪」：把共享渐变刷的 X 平移一个周期（36px），靠 RepeatBehavior 无限循环。
+    /// 只有「下载中」的行会用这把刷子（见 XAML 里的 DataTrigger），其余状态是静止纯色。
+    private void StartProgressWave()
+    {
+        if (FindResource("WaveBrush") is not LinearGradientBrush wave) return;
+        if (wave.Transform is not TranslateTransform shift) return;
+        shift.BeginAnimation(TranslateTransform.XProperty,
+            new DoubleAnimation(0, 36, new Duration(TimeSpan.FromSeconds(0.9)))
+            { RepeatBehavior = RepeatBehavior.Forever });
     }
 
     private void NavChanged(object sender, RoutedEventArgs e)
