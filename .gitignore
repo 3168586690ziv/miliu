@@ -2,7 +2,14 @@ bin/
 obj/
 *.user
 .vs/
-tools/
 build/
 downloads/
+results/
 *.zip
+
+# tools/：ffmpeg / ffprobe（各 139 MB）与 ffmpeg-lgpl.zip 绝不入库；
+# 但安装器脚本、图标脚本、布局台脚本必须入库，否则成品无法复现。
+tools/*
+!tools/*.py
+!tools/*.ps1
+!tools/*.iss
