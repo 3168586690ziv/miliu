@@ -1,14 +1,19 @@
 ﻿# aggregate-batch.ps1 — 汇总 probebatch 逐站 JSONL → results/batch-summary.md
 # 口径：三类互斥结果 OK / NO_CANDIDATE / FETCH_FAIL；两个失败率分母均为清单站点数。
-param([string]$Dir = 'D:\Projects\miliu-windows')
+param(
+    [string]$Dir = 'D:\Projects\miliu-windows',
+    [string]$Glob = 'batch-w*.jsonl',
+    [string]$ListPath = '',
+    [string]$OutPath = ''
+)
 
 $ErrorActionPreference = 'Stop'
-$listPath = Join-Path $Dir 'build\sitelist\domains-3000.txt'
+if (-not $ListPath) { $ListPath = Join-Path $Dir 'build\sitelist\domains-3000.txt' }
 $listed = @(Get-Content $listPath | Where-Object { $_.Trim().Length -gt 0 })
 $listedCount = $listed.Count
 
 $rows = @{}
-$files = Get-ChildItem -Path (Join-Path $Dir 'results') -Filter 'batch-w*.jsonl' -ErrorAction SilentlyContinue
+$files = Get-ChildItem -Path (Join-Path $Dir 'results') -Filter $Glob -ErrorAction SilentlyContinue
 foreach ($f in $files) {
     foreach ($line in [System.IO.File]::ReadLines($f.FullName)) {
         if ([string]::IsNullOrWhiteSpace($line)) { continue }
@@ -111,7 +116,7 @@ if ($missing.Count -gt 0) {
     [void]$md.AppendLine('')
     [void]$md.AppendLine(($missing | Select-Object -First 20) -join ', ')
 }
-$outPath = Join-Path $Dir 'results\batch-summary.md'
+if (-not $OutPath) { $OutPath = Join-Path $Dir 'results\batch-summary.md' }
 [void][System.IO.File]::WriteAllText($outPath, $md.ToString(), (New-Object System.Text.UTF8Encoding($false)))
 Write-Output "listed=$listedCount recorded=$recorded notrun=$($missing.Count)"
 Write-Output "OK=$ok ($okRate%) NO_CANDIDATE=$noCand ($noCandRate%) FETCH_FAIL=$fetchFail ($fetchFailRate%)"
