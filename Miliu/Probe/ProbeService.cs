@@ -366,16 +366,20 @@ public sealed class ProbeService
 
     private static List<MediaCandidate> AggregateFamilies(List<MediaCandidate> list)
     {
-        var outList = new List<MediaCandidate>();
+        // 第一层：按 URL 身份去重（同 URL 不同签名参数合为一条，保留最新签名的）
+        var byIdentity = new List<MediaCandidate>();
         foreach (var g in list.GroupBy(c => IdentityKey(c.Url)))
         {
             var items = g.ToList();
             if (items.Count == 1)
             {
                 var solo = items[0];
-                var t = TierFromUrl(solo.Url);
-                if (t != null && solo.Tiers.Count == 0) solo.Tiers.Add(t);
-                outList.Add(solo);
+                if (solo.Tiers.Count == 0)
+                {
+                    var t = QualityFamily.TierFromUrl(solo.Url);
+                    if (t != null) solo.Tiers.Add(t);
+                }
+                byIdentity.Add(solo);
                 continue;
             }
             // 代表选取：新鲜签名优先（RDLinkExpiryEpoch 大者），其次分片范围终点大者
@@ -383,12 +387,79 @@ public sealed class ProbeService
                 .OrderByDescending(c => LinkExpiryEpoch(c.Url))
                 .ThenByDescending(c => RangeEnd(c.Url))
                 .First();
-            var t2 = TierFromUrl(best.Url);
-            if (t2 != null && best.Tiers.Count == 0) best.Tiers.Add(t2);
+            if (best.Tiers.Count == 0)
+            {
+                var t2 = QualityFamily.TierFromUrl(best.Url);
+                if (t2 != null) best.Tiers.Add(t2);
+            }
             var freshCount = items.Count(c => LinkExpiryEpoch(c.Url) > 0);
             best.Source = items[0].Source + $"(族{items.Count}" + (freshCount > 0 ? $"·新签{freshCount}" : "") + ")";
-            outList.Add(best);
+            byIdentity.Add(best);
+        }
+
+        // 第二层：同族画质变体聚合（Mac RDSameQualityVariantFamily 语义）
+        //   同一段视频的 …/480x852/a.mp4 与 …/720x1280/a.mp4 合成一行，
+        //   各成员档位汇总到 Tiers，档位切换仍在界面的「画质档位」下拉里完成。
+        var outList = new List<MediaCandidate>();
+        var claimed = new bool[byIdentity.Count];
+        for (int i = 0; i < byIdentity.Count; i++)
+        {
+            if (claimed[i]) continue;
+            var head = byIdentity[i];
+            // 图片不参与同族合并（图片没有画质变体概念）
+            if (head.Kind == "Image" || !Uri.TryCreate(head.Url, UriKind.Absolute, out var headUri))
+            {
+                outList.Add(head);
+                claimed[i] = true;
+                continue;
+            }
+
+            var family = new List<MediaCandidate> { head };
+            for (int j = i + 1; j < byIdentity.Count; j++)
+            {
+                if (claimed[j]) continue;
+                var other = byIdentity[j];
+                if (other.Kind == "Image") continue;
+                if (!Uri.TryCreate(other.Url, UriKind.Absolute, out var otherUri)) continue;
+                if (QualityFamily.Same(headUri, otherUri)) family.Add(other);
+            }
+
+            if (family.Count == 1)
+            {
+                outList.Add(head);
+                claimed[i] = true;
+                continue;
+            }
+
+            // 代表：档位最多者优先，其次 Tiers 最高档优先，保证「有档位的那条」当行
+            var rep = family
+                .OrderByDescending(c => c.Tiers.Count > 0)
+                .ThenByDescending(c => c.Tiers.Count)
+                .ThenByDescending(c => c.Tiers.Select(TierRank).DefaultIfEmpty(0).Max())
+                .First();
+            var mergedTiers = new SortedSet<string>(StringComparer.Ordinal);
+            foreach (var m in family)
+            {
+                foreach (var t in m.Tiers) mergedTiers.Add(t);
+                if (m.Tiers.Count == 0)
+                {
+                    var inferred = QualityFamily.TierFromUrl(m.Url);
+                    if (inferred != null) mergedTiers.Add(inferred);
+                }
+            }
+            rep.Tiers = mergedTiers.OrderByDescending(TierRank).ToList();
+            rep.Source = (rep.Source.Contains("(族") ? rep.Source : rep.Source) + $"(画质族{family.Count})";
+            outList.Add(rep);
+            foreach (var m in family) claimed[byIdentity.IndexOf(m)] = true;
+            claimed[i] = true;
         }
         return outList;
+    }
+
+    /// 档位排序权重（数字越大越高清）
+    private static int TierRank(string tier)
+    {
+        var digits = new string(tier.TakeWhile(char.IsAsciiDigit).ToArray());
+        return int.TryParse(digits, out var v) ? v : 0;
     }
 }

@@ -41,7 +41,28 @@ public sealed partial class MainWindow : Window
         VersionText.Text = VersionInfo.Display;
         PrefDownloadDir.Text = _prefs.DownloadDir;
         PrefPerf.SelectedIndex = _prefs.PerformanceStandard ? 1 : 0;
+        PrefVideoOnly.IsChecked = _prefs.VideoOnly;
+        PrefImageOnly.IsChecked = _prefs.ImageOnly;
+        ApplyFilter();
         StartProgressWave();
+    }
+
+    /// 内容过滤（对齐 Mac 版语义）：只显示视频 = 排除图片；只显示图片 = 只保留图片；同开 = 空。
+    private void FilterChanged(object sender, RoutedEventArgs e)
+    {
+        if (PrefVideoOnly == null || PrefImageOnly == null) return;
+        _prefs = _prefs with { VideoOnly = PrefVideoOnly.IsChecked == true, ImageOnly = PrefImageOnly.IsChecked == true };
+        _prefs.Save();
+        ApplyFilter();
+    }
+
+    private void ApplyFilter()
+    {
+        if (_lastProbe == null) return;
+        IEnumerable<MediaCandidate> q = _lastProbe.Candidates;
+        if (_prefs.VideoOnly) q = q.Where(c => c.Kind != "Image");
+        if (_prefs.ImageOnly) q = q.Where(c => c.Kind == "Image");
+        CandidateList.ItemsSource = q.ToList();
     }
 
     /// 进度条「后浪推前浪」：把共享渐变刷的 X 平移一个周期（1.5 倍条宽），靠 RepeatBehavior 无限循环。
@@ -180,13 +201,20 @@ public sealed partial class MainWindow : Window
             var path = await Preview.PreviewService.GenerateThumbnailAsync(thumbCand, referer);
             if (path != null && _selected == c)
             {
+                // 必须先把文件读进内存再删：BitmapImage 用 OnLoad 也要先完成解码，
+                // 否则文件被删掉后图像为空（此前就是这里导致部分缩略图空白）。
+                byte[] bytes;
+                try { bytes = await File.ReadAllBytesAsync(path); }
+                catch { return; }
+
                 var bmp = new System.Windows.Media.Imaging.BitmapImage();
                 bmp.BeginInit();
                 bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
-                bmp.UriSource = new Uri(path);
+                bmp.StreamSource = new MemoryStream(bytes);   // 从内存读，与临时文件解耦
                 bmp.EndInit();
+                bmp.Freeze();
                 DetailThumb.Source = bmp;
-                try { File.Delete(path); } catch { }
+                try { File.Delete(path); } catch { }          // 内存副本已就绪，可以安全删临时文件
             }
         }
         catch { /* 缩略图失败不影响主流程 */ }
@@ -323,6 +351,8 @@ public sealed partial class MainWindow : Window
 
 public sealed record Prefs(string DownloadDir, bool PerformanceStandard)
 {
+    public bool VideoOnly { get; init; }
+    public bool ImageOnly { get; init; }
     private static string File => AppPaths.PrefsFile;
     public static Prefs Load()
     {
@@ -333,7 +363,10 @@ public sealed record Prefs(string DownloadDir, bool PerformanceStandard)
             // 被 catch 吞掉后每次启动都回落默认值，等于「下载位置 / 下载性能」从来没存下来过。
             var dir = doc.RootElement.GetProperty("DownloadDir").GetString();
             if (string.IsNullOrWhiteSpace(dir)) dir = AppPaths.DefaultDownloadDir;
-            return new Prefs(dir, doc.RootElement.GetProperty("PerformanceStandard").GetBoolean());
+            var vo = doc.RootElement.TryGetProperty("VideoOnly", out var vp) && vp.GetBoolean();
+            var io = doc.RootElement.TryGetProperty("ImageOnly", out var ip) && ip.GetBoolean();
+            return new Prefs(dir, doc.RootElement.GetProperty("PerformanceStandard").GetBoolean())
+            { VideoOnly = vo, ImageOnly = io };
         }
         catch { return new(AppPaths.DefaultDownloadDir, true); }
     }

@@ -102,6 +102,13 @@ public partial class App : Application
             _ = RunTlsTestAsync();
             return;
         }
+        if (e.Args.Length >= 1 && e.Args[0] == "qftest")
+        {
+            // 同族画质变体判据自检（无窗口，纯逻辑）
+            var f = Probe.QualityFamilySelfTest.Run();
+            Shutdown(f == 0 ? 0 : 1);
+            return;
+        }
         if (e.Args.Length >= 1 && e.Args[0] == "uigeomtest")
         {
             _ = RunUiGeomTestAsync();
@@ -1153,7 +1160,7 @@ public partial class App : Application
     {
         static bool Want(FrameworkElement fe) => fe is Border or Button or TextBlock or TextBox or ComboBox
             or ListView or Image or System.Windows.Controls.Primitives.StatusBar or RadioButton
-            or Grid or StackPanel or DockPanel or Canvas or GridViewColumnHeader;
+            or Grid or StackPanel or DockPanel or Canvas or CheckBox or GridViewColumnHeader;
 
         static string TextOf(FrameworkElement fe) => fe switch
         {
@@ -1392,7 +1399,7 @@ public partial class App : Application
 
             // ---- 7. 设置页：控件在页内、互不重叠（Mac UIX-4..9 等价）----
             var setRect = RectOf(win, win.PageSettings);
-            var setControls = new List<FrameworkElement> { win.PrefDownloadDir, win.PrefPerf, win.LabelDownloadDir, win.LabelPerf };
+            var setControls = new List<FrameworkElement> { win.PrefDownloadDir, win.PrefPerf, win.LabelDownloadDir, win.LabelPerf, win.PrefVideoOnly, win.PrefImageOnly };
             setControls.AddRange(FindVisual<Button>(win.PageSettings));
             foreach (var c in setControls)
             {
