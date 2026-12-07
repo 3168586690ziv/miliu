@@ -5,14 +5,17 @@
         MinWidth="760" MinHeight="438" Background="#F5F6F8"
         Loaded="OnLoaded" Closing="OnClosing">
     <Window.Resources>
-        <!-- 进度条「后浪推前浪」：36px 一个周期的明暗渐变 + Repeat 平铺；OnLoaded 里把 X 平移一个周期即无缝循环 -->
-        <LinearGradientBrush x:Key="WaveBrush" MappingMode="Absolute" StartPoint="0,0" EndPoint="36,0" SpreadMethod="Repeat">
+        <!-- 进度条「后浪推前浪」：周期 = 1.5 倍条宽，波纹只占周期中段 16% —— 任何时刻最多一条，
+             从左边扫到右边推完一波，空一小段，下一条才从左边推进来。OnLoaded 里把 X 平移一个周期即无缝循环。 -->
+        <LinearGradientBrush x:Key="WaveBrush" StartPoint="0,0" EndPoint="1.5,0" SpreadMethod="Repeat">
             <GradientStop Color="#1A66D6" Offset="0" />
+            <GradientStop Color="#1A66D6" Offset="0.42" />
             <GradientStop Color="#8CC2FF" Offset="0.5" />
+            <GradientStop Color="#1A66D6" Offset="0.58" />
             <GradientStop Color="#1A66D6" Offset="1" />
-            <LinearGradientBrush.Transform>
+            <LinearGradientBrush.RelativeTransform>
                 <TranslateTransform />
-            </LinearGradientBrush.Transform>
+            </LinearGradientBrush.RelativeTransform>
         </LinearGradientBrush>
     </Window.Resources>
     <DockPanel>
