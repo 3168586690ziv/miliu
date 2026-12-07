@@ -1,0 +1,274 @@
+// DynamicProbe.cs — 动态渲染腿（移植自 WebProbe.m / RDHybridPageProbe.m 的 WebKit 腿语义）
+//   WebView2 离屏渲染：导航 → 收集 DOM 媒体 + performance 资源 + 网络层全量 URL。
+using System.Collections.Concurrent;
+using System.IO;
+using System.Text.Json;
+using System.Windows;
+using System.Windows.Controls;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.Wpf;
+using Miliu.Infra;
+
+namespace Miliu.Probe;
+
+public sealed record DynamicResult(
+    bool Ok, string? FinalUrl, List<string> MediaUrls, string? Error, int NavMs, string? Title = null);
+
+public sealed class DynamicProbe : IDisposable
+{
+    private const string CollectJs = """
+        (() => {
+          const out = { dom: [], perf: [], title: "" };
+          const MEDIA = /\.(m3u8|mpd|mp4|webm|mkv|mov|m4v|flv|ts|mp3|m4a|aac|ogg|wav)([?#]|$)/i;
+          const push = (u) => { if (u) out.dom.push(String(u)); };
+          try { out.title = String(document.title || ""); } catch (e) {}
+          try {
+            document.querySelectorAll('video,audio,source,a[href]').forEach(el => {
+              const tag = el.tagName.toLowerCase();
+              if (tag === 'a') {
+                const h = el.getAttribute('href');
+                if (h && MEDIA.test(h)) push(h);
+              } else {
+                const s = el.currentSrc || el.src || el.getAttribute('src');
+                if (s && MEDIA.test(s)) push(s);
+              }
+            });
+          } catch (e) {}
+          try {
+            performance.getEntriesByType('resource').forEach(r => {
+              const n = r.name || '';
+              if (MEDIA.test(n) || /manifest|playlist|hls|dash|master/i.test(n)) out.perf.push(n);
+            });
+          } catch (e) {}
+          return out;
+        })()
+        """;
+
+    private readonly Window _win;
+    private readonly WebView2 _wv;
+    private readonly string _profileDir;
+    private bool _envReady;
+
+    /// 供 cookie 导入等外部接线使用的 CoreWebView2（EnsureReady 之后有效）。
+    public CoreWebView2? Core => _wv.CoreWebView2;
+    private readonly TaskCompletionSource<bool> _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly ConcurrentDictionary<string, byte> _netUrls = new();
+    private readonly object _bodiesGate = new();
+    private readonly List<string> _bodyHits = new();
+    private readonly List<string> _wsHits = new();
+    private volatile bool _wired;
+
+    public DynamicProbe()
+    {
+        _win = new Window
+        {
+            Title = "Miliu probe",
+            Width = 1280,
+            Height = 800,
+            ShowInTaskbar = false,
+            ShowActivated = false,
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Left = -32000,
+            Top = -32000,
+        };
+        _profileDir = Environment.GetEnvironmentVariable("MILIU_WV2_PROFILE") is { Length: > 0 } wvProfile
+            ? wvProfile
+            : Miliu.Infra.AppPaths.Wv2DataDir;
+        _wv = new WebView2
+        {
+            CreationProperties = new CoreWebView2CreationProperties
+            {
+                // 并发批量探测时每个进程必须用独立 profile：WebView2 不允许多进程共享同一 UserDataFolder
+                UserDataFolder = _profileDir,
+            },
+        };
+        _win.Content = new Grid { Children = { _wv } };
+        _wv.CoreWebView2InitializationCompleted += (_, e) =>
+        {
+            if (!e.IsSuccess) { _ready.TrySetException(e.InitializationException ?? new Exception("WebView2 init failed")); return; }
+            var core = _wv.CoreWebView2;
+            core.Settings.AreDevToolsEnabled = false;
+            core.Settings.IsStatusBarEnabled = false;
+            core.IsMuted = true;                       // 探测全程静音（用户音响不再出声）
+            core.Settings.AreHostObjectsAllowed = false;
+            core.NewWindowRequested += (_, args) => { args.Handled = true; };   // 弹窗一律拒绝
+            core.WebResourceRequested += (_, args) =>
+            {
+                try { _netUrls.TryAdd(args.Request.Uri, 0); } catch { }
+                // 不拦截：让请求照常进行
+            };
+            core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All);
+            // body-scan（Mac 版 RealBodyScanTests 语义）：接口响应体 JSON/文本里的媒体 URL
+            core.WebResourceResponseReceived += async (_, args) =>
+            {
+                try
+                {
+                    string? ct = args.Response?.Headers?.GetHeader("Content-Type");
+                    if (string.IsNullOrEmpty(ct)) return;
+                    var mime = ct.Split(';')[0].Trim().ToLowerInvariant();
+                    if (!(mime.StartsWith("text/") || mime.Contains("json") || mime.Contains("xml"))) return;
+                    var content = await args.Response!.GetContentAsync();
+                    if (content == null) return;
+                    await using var ms = new MemoryStream();
+                    var buf = new byte[64 * 1024];
+                    int total = 0, n;
+                    while (total < 2 * 1024 * 1024 && (n = await content.ReadAsync(buf.AsMemory(0, buf.Length))) > 0)
+                    {
+                        ms.Write(buf, 0, n);
+                        total += n;
+                    }
+                    var text = System.Text.Encoding.UTF8.GetString(ms.ToArray());
+                    if (total >= 2 * 1024 * 1024) return;   // 超大响应体不扫（截断会产生假 URL）
+                    foreach (System.Text.RegularExpressions.Match m in
+                        System.Text.RegularExpressions.Regex.Matches(text,
+                            @"https?:\\?/\\?/[\w\-.~:/?#\[\]@!$&'()*+,;=%\\]+?\.(?:m3u8|mpd|mp4|m4s|webm|mkv|ts|mp3|m4a|aac)(?:\?[\w\-.~:/?#\[\]@!$&'()*+,;=%\\]*)?",
+                            System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                    {
+                        var hit = m.Value.Replace("\\/", "/").Replace("\\u0026", "&");
+                        lock (_bodiesGate) { if (_bodyHits.Count < 500) _bodyHits.Add(hit); }
+                    }
+                }
+                catch { /* 单个响应失败不拖累整条链 */ }
+            };
+            // WebSocket 帧扫描（Mac 版 websocket-scan.sh 语义：CDP Network 域，文本帧内的媒体 URL）
+            //   CallDevToolsProtocolMethodAsync 必须 UI 线程调用：异步方法捕获 WPF 上下文，不开 Task.Run
+            _ = InitWebSocketScanAsync(core);
+            _wired = true;
+            _ready.TrySetResult(true);
+        };
+    }
+
+    private async Task InitWebSocketScanAsync(CoreWebView2 core)
+    {
+        try
+        {
+            await core.CallDevToolsProtocolMethodAsync("Network.enable", "{}");
+            var receiver = core.GetDevToolsProtocolEventReceiver("Network.webSocketFrameReceived");
+            receiver.DevToolsProtocolEventReceived += (_, args) =>
+            {
+                try
+                {
+                    var json = args.ParameterObjectAsJson ?? "";
+                    if (json.Length > 512 * 1024) return;   // 超大帧不扫
+                    foreach (System.Text.RegularExpressions.Match m in
+                        System.Text.RegularExpressions.Regex.Matches(json,
+                            @"(https?:\\?/\\?/[\w\-.~:/?#\[\]@!$&'()*+,;=%\\]+?\.(?:m3u8|mpd|mp4|m4s|webm|mkv|ts|mp3|m4a|aac)(?:\?[\w\-.~:/?#\[\]@!$&'()*+,;=%\\]*)?)",
+                            System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                    {
+                        var hit = m.Value.Replace("\\/", "/").Replace("\\u0026", "&");
+                        lock (_bodiesGate) { if (_wsHits.Count < 300) _wsHits.Add(hit); }
+                    }
+                }
+                catch { /* 单帧失败不拖累整条链 */ }
+            };
+            RdLog.Info("dyn", "WebSocket 帧扫描已启用");
+        }
+        catch (Exception ex) { RdLog.Warn("dyn", "WebSocket 扫描启用失败: " + ex.Message); }
+    }
+
+    public void Show() => _win.Show();
+
+    public async Task EnsureReadyAsync(CancellationToken ct)
+    {
+        _win.Show();
+        if (!_envReady)
+        {
+            // 进程级代理（环境变量 MILIU_PROXY）：经自定义环境注入 --proxy-server，不改系统设置
+            // 环境创建/内核就绪均限时：批量场景 ct=None 时无界等待 = 整个 worker 挂死
+            var proxy = Environment.GetEnvironmentVariable("MILIU_PROXY");
+            if (proxy is { Length: > 0 })
+            {
+                var env = await CoreWebView2Environment.CreateAsync(null, _profileDir,
+                    new CoreWebView2EnvironmentOptions { AdditionalBrowserArguments = "--proxy-server=" + proxy })
+                    .WaitAsync(TimeSpan.FromSeconds(90), ct);
+                await _wv.EnsureCoreWebView2Async(env).WaitAsync(TimeSpan.FromSeconds(90), ct);
+            }
+            else
+            {
+                await _wv.EnsureCoreWebView2Async().WaitAsync(TimeSpan.FromSeconds(90), ct);
+            }
+            _envReady = true;
+        }
+        await _ready.Task.WaitAsync(TimeSpan.FromSeconds(60), ct);
+        RdLog.Info("dyn", "WebView2 ready, wired=" + _wired);
+    }
+
+    public async Task<DynamicResult> ProbeAsync(string url, CancellationToken ct, int navTimeoutSec = 50)
+    {
+        await EnsureReadyAsync(ct);   // 幂等：确保 CoreWebView2 就绪
+        _wv.CoreWebView2.IsMuted = true;   // 每个 URL 探测前再确认静音
+        _netUrls.Clear();             // 每个 URL 独立收集，不跨站混入
+        var navCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var navTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+
+        EventHandler<CoreWebView2NavigationCompletedEventArgs>? onDone = null;
+        onDone = (_, e) =>
+        {
+            _wv.CoreWebView2.NavigationCompleted -= onDone;
+            RdLog.Info("dyn", $"NavigationCompleted success={e.IsSuccess} ms={sw.ElapsedMilliseconds}");
+            navTcs.TrySetResult(e.IsSuccess);
+        };
+        _wv.CoreWebView2.NavigationCompleted += onDone;
+
+        _wv.CoreWebView2.Navigate(url);
+        bool ok;
+        try
+        {
+            ok = await navTcs.Task.WaitAsync(TimeSpan.FromSeconds(navTimeoutSec), navCts.Token);
+        }
+        catch (TimeoutException)
+        {
+            _wv.CoreWebView2.NavigationCompleted -= onDone;
+            return new DynamicResult(false, null, new List<string>(), "导航超时（" + navTimeoutSec + "s）", (int)sw.ElapsedMilliseconds);
+        }
+
+        // 等待窗口期：媒体清单常在导航完成后异步出现
+        await Task.Delay(3000, CancellationToken.None);
+
+        var finalUrl = _wv.CoreWebView2.Source;
+        var media = new List<string>();
+        string? title = null;
+        try
+        {
+            // 渲染器卡死时 ExecuteScriptAsync 永不返回（实测 binancezh.info：导航 1ms 失败后整体挂起 >12 分钟）——必须限时
+            string raw;
+            try { raw = await _wv.CoreWebView2.ExecuteScriptAsync(CollectJs).WaitAsync(TimeSpan.FromSeconds(15)); }
+            catch (TimeoutException) { RdLog.Warn("dyn", "ExecuteScript 超时 15s（渲染器无响应），按空结果继续"); raw = "{}"; }
+            using var doc = JsonDocument.Parse(raw);
+            if (doc.RootElement.TryGetProperty("dom", out var dom))
+                foreach (var v in dom.EnumerateArray()) media.Add(v.GetString() ?? "");
+            if (doc.RootElement.TryGetProperty("perf", out var perf))
+                foreach (var v in perf.EnumerateArray()) media.Add(v.GetString() ?? "");
+            if (doc.RootElement.TryGetProperty("title", out var t))
+            {
+                title = t.GetString();
+                if (!string.IsNullOrWhiteSpace(title))
+                {
+                    title = title.Replace("&nbsp;", " ").Trim();
+                    if (title.Length > 300) title = title[..300];
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            RdLog.Warn("dyn", "ExecuteScript 失败: " + ex.Message);
+        }
+        foreach (var u in _netUrls) media.Add(u.Key);
+        lock (_bodiesGate)
+        {
+            media.AddRange(_bodyHits);   // body-scan：接口响应体 JSON/文本里发现的媒体 URL
+            _bodyHits.Clear();
+            media.AddRange(_wsHits);     // WebSocket 帧：文本/JSON 帧内的媒体 URL
+            _wsHits.Clear();
+        }
+
+        return new DynamicResult(ok, finalUrl, media.Where(s => !string.IsNullOrEmpty(s)).ToList(), null, (int)sw.ElapsedMilliseconds, title);
+    }
+
+    public void Dispose()
+    {
+        try { _wv?.Dispose(); } catch { }
+        try { _win.Close(); } catch { }
+    }
+}

@@ -1,0 +1,350 @@
+// MainWindow.xaml.cs — 主窗口：探测页（左列表+状态栏/右详情）· 下载页 · 设置页 · 顶栏网址行（仅探测页）· 右上角版本号
+//   版本号链路对齐 AGENTS.md：v<行数>.<fixRound>，构建期生成，顶栏右上角小字浅灰不可交互。
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using Miliu.Download;
+using Miliu.Infra;
+using Miliu.Probe;
+
+namespace Miliu;
+
+public sealed record DownloadRow(string UrlShort, string State, string SizeText, string Backend, string Path)
+{
+    public string Key { get; init; } = Guid.NewGuid().ToString("N");
+    public double Progress { get; init; }             // 0-100，驱动进度条
+    public string ProgressText { get; init; } = "0%"; // 进度条右侧的百分比文字（一律显示，0% 也显示）
+}
+
+public sealed partial class MainWindow : Window
+{
+    private DynamicProbe? _dyn;
+    private ProbeService? _svc;
+    private ProbeResult? _lastProbe;
+    private MediaCandidate? _selected;
+    private readonly ObservableCollection<DownloadRow> _downloadRows = new();
+    private Prefs _prefs = Prefs.Load();
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        DownloadList.ItemsSource = _downloadRows;
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        VersionInfo.Load();
+        VersionText.Text = VersionInfo.Display;
+        PrefDownloadDir.Text = _prefs.DownloadDir;
+        PrefPerf.SelectedIndex = _prefs.PerformanceStandard ? 1 : 0;
+        StartProgressWave();
+    }
+
+    /// 进度条「后浪推前浪」：把共享渐变刷的 X 平移一个周期（1.5 倍条宽），靠 RepeatBehavior 无限循环。
+    /// 周期里只有中段 16% 是亮带，所以任何时刻最多一条波纹：扫到头 → 空一小段 → 下一条从左边推进来。
+    /// 只有「下载中」的行会用这把刷子（见 XAML 里的 DataTrigger），其余状态是静止纯色。
+    private void StartProgressWave()
+    {
+        if (FindResource("WaveBrush") is not LinearGradientBrush wave) return;
+        if (wave.RelativeTransform is not TranslateTransform shift) return;
+        shift.BeginAnimation(TranslateTransform.XProperty,
+            new DoubleAnimation(0, 1.5, new Duration(TimeSpan.FromSeconds(1.5)))
+            { RepeatBehavior = RepeatBehavior.Forever });
+    }
+
+    private void NavChanged(object sender, RoutedEventArgs e)
+    {
+        if (PageProbe == null) return;   // XAML 初始化期间触发
+        PageProbe.Visibility = TabProbe.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        PageDownloads.Visibility = TabDownloads.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        PageSettings.Visibility = TabSettings.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        AnimateProbeInputRow(TabProbe.IsChecked == true);
+    }
+
+    /// 顶栏的网址输入行只在探测页出现：切页时先淡出/淡入，动画结束再真正折叠/展开，避免突然消失。
+    /// 每次过渡都先清掉上一段动画并显式写入起点值，连点页签也不会跳变。
+    private void AnimateProbeInputRow(bool show)
+    {
+        var targets = new FrameworkElement[] { UrlInput, ProbeBtn, ModeCombo };
+        foreach (var t in targets) t.BeginAnimation(UIElement.OpacityProperty, null);
+        if (show)
+        {
+            foreach (var t in targets) { t.Visibility = Visibility.Visible; t.Opacity = 0; }
+            var fadeIn = new DoubleAnimation(0, 1, new Duration(TimeSpan.FromMilliseconds(180)))
+            { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut } };
+            foreach (var t in targets) t.BeginAnimation(UIElement.OpacityProperty, fadeIn);
+        }
+        else
+        {
+            foreach (var t in targets) t.Opacity = 1;
+            var fadeOut = new DoubleAnimation(1, 0, new Duration(TimeSpan.FromMilliseconds(180)))
+            { EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn } };
+            fadeOut.Completed += (_, _) =>
+            {
+                if (TabProbe.IsChecked != true)
+                    foreach (var t in targets) t.Visibility = Visibility.Collapsed;
+            };
+            foreach (var t in targets) t.BeginAnimation(UIElement.OpacityProperty, fadeOut);
+        }
+    }
+
+    // ---- 探测 ----
+    private async void OnProbe(object sender, RoutedEventArgs e)
+    {
+        // 批量探测（Mac 版语义：一次粘贴多个网址，≤20 个，排队串行，结果跨网址按资源身份去重聚合）
+        var urls = UrlInput.Text
+            .Split(new[] { '\r', '\n', ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries)
+            .Where(s => s.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Take(20)
+            .ToList();
+        if (urls.Count == 0) { ProbeStatus.Text = "请输入网址"; return; }
+        if (_dyn == null)
+        {
+            _dyn = new DynamicProbe();
+            _dyn.Show();                     // 离屏隐藏窗口（全程静音）
+            await Task.Delay(400);
+        }
+        _svc ??= new ProbeService(_dyn);
+        ProbeBtn.IsEnabled = false;
+        ProbeStatus.Text = $"探测中…（{urls.Count} 个网址）";
+        try
+        {
+            var site = ModeCombo.SelectedIndex == 1;
+            ProbeResult merged = new() { InputUrl = string.Join(" | ", urls), Status = "OK" };
+            var seenIds = new HashSet<string>(StringComparer.Ordinal);
+            var done = 0;
+            foreach (var url in urls)
+            {
+                ProbeResult r;
+                try { r = site ? await _svc.ProbeSiteAsync(url) : await _svc.ProbeAsync(url, CancellationToken.None); }
+                catch (Exception ex) { r = new ProbeResult { InputUrl = url, Status = "FAILED", Error = ex.Message }; }
+                done++;
+                if (string.IsNullOrEmpty(merged.FinalUrl)) merged.FinalUrl = r.FinalUrl;
+                merged.Title ??= r.Title;
+                foreach (var c in r.Candidates)
+                    if (seenIds.Add(ProbeService.IdentityKey(c.Url)))
+                        merged.Candidates.Add(c);
+                ProbeStatus.Text = $"探测中…（{done}/{urls.Count}）　累计候选 {merged.Candidates.Count}";
+            }
+            merged.Candidates = merged.Candidates
+                .OrderByDescending(c => c.Tiers.Count)
+                .ThenByDescending(c => c.Kind == "Manifest" ? 2 : c.Kind == "Video" ? 1 : 0)
+                .ToList();
+            _lastProbe = merged;
+            CandidateList.ItemsSource = merged.Candidates;
+            ProbeStatus.Text = $"OK　候选 {merged.Candidates.Count}（{urls.Count} 个网址去重后）"
+                             + (merged.Title != null ? "　" + merged.Title : "");
+        }
+        catch (Exception ex)
+        {
+            ProbeStatus.Text = "探测异常：" + ex.Message;
+        }
+        finally { ProbeBtn.IsEnabled = true; }
+    }
+
+    private void OnCandidateSelected(object sender, SelectionChangedEventArgs e)
+    {
+        _selected = CandidateList.SelectedItem as MediaCandidate;
+        if (_selected == null) { DownloadBtn.IsEnabled = false; return; }
+        DetailTitle.Text = _lastProbe?.Title ?? "（未知标题）";
+        DetailSource.Text = _selected.Source;
+        DetailUrl.Text = _selected.Url;
+        TierCombo.ItemsSource = _selected.Tiers.Count > 0 ? _selected.Tiers : new[] { "（无档位）" };
+        TierCombo.SelectedIndex = 0;
+        var previewable = _selected.Kind is "Video" or "Manifest" && !_selected.Drm;
+        DownloadBtn.IsEnabled = _selected.Kind is "Video" or "Manifest";
+        PreviewBtn.IsEnabled = previewable;
+        _ = LoadThumbnailAsync(_selected);
+    }
+
+    private async Task LoadThumbnailAsync(MediaCandidate c)
+    {
+        DetailThumb.Source = null;
+        var referer = string.IsNullOrEmpty(_lastProbe?.FinalUrl) ? null : _lastProbe?.FinalUrl;
+        try
+        {
+            // 同族内取新鲜签名的候选（裸链 403 时用带签名的 CDN 链抽帧）
+            var thumbCand = c;
+            if (_lastProbe != null)
+            {
+                var id = ProbeService.IdentityKey(c.Url);
+                var fresh = ProbeService.RankForDownload(_lastProbe, DateTimeOffset.UtcNow.ToUnixTimeSeconds())
+                    .FirstOrDefault(x => ProbeService.IdentityKey(x.Url) == id);
+                if (fresh != null) thumbCand = fresh;
+            }
+            var path = await Preview.PreviewService.GenerateThumbnailAsync(thumbCand, referer);
+            if (path != null && _selected == c)
+            {
+                var bmp = new System.Windows.Media.Imaging.BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                bmp.UriSource = new Uri(path);
+                bmp.EndInit();
+                DetailThumb.Source = bmp;
+                try { File.Delete(path); } catch { }
+            }
+        }
+        catch { /* 缩略图失败不影响主流程 */ }
+    }
+
+    private async void OnPreview(object sender, RoutedEventArgs e)
+    {
+        if (_selected == null) return;
+        var cand = _selected;
+        var referer = string.IsNullOrEmpty(_lastProbe?.FinalUrl) ? null : _lastProbe?.FinalUrl;
+        PreviewBtn.IsEnabled = false;
+        DownloadHint.Text = "准备预览…";
+        try
+        {
+            var plan = await Preview.PreviewService.PrepareAsync(cand, referer);
+            if (!plan.Ok)
+            {
+                DownloadHint.Text = plan.Error;
+                return;
+            }
+            DownloadHint.Text = plan.Kind == "hls-sample" ? "HLS 抽样预览（前 10 秒）" : "";
+            Preview.PreviewWindow.ShowPreview(_lastProbe?.Title ?? cand.Ext, plan.Source!, plan.Kind == "hls-sample");
+        }
+        finally { PreviewBtn.IsEnabled = true; }
+    }
+
+    // ---- 下载 ----
+    private async void OnDownload(object sender, RoutedEventArgs e)
+    {
+        if (_selected == null || _lastProbe == null || _svc == null) return;
+        var cand = _selected;
+        var referer = string.IsNullOrEmpty(_lastProbe.FinalUrl) ? null : _lastProbe.FinalUrl;
+        var dest = _prefs.DownloadDir;
+        Directory.CreateDirectory(dest);
+        var name = Downloader.FileNameFrom(cand.Url,
+            string.IsNullOrEmpty(_lastProbe.Title) ? null : _lastProbe.Title + "." + cand.Ext);
+        var row = new DownloadRow(Shorten(cand.Url), "排队中", "-", "-", dest + "\\…");
+        _downloadRows.Add(row);
+        DownloadBtn.IsEnabled = false;
+        DownloadHint.Text = "已加入下载队列";
+        TabDownloads.IsChecked = true;
+
+        var jobId = Guid.NewGuid().ToString("N")[..12];
+        var wal = new QueueWal(AppPaths.QueueWalFile);
+        wal.AppendEnqueued(new Dictionary<string, object?> { ["id"] = jobId, ["url"] = cand.Url, ["quality"] = cand.Tiers.LastOrDefault() ?? "" }, _downloadRows.Count - 1);
+        wal.AppendStarted(jobId);
+        var connections = _prefs.PerformanceStandard ? 20 : 2;   // 性能档：省电 2 / 标准 20（对齐 Mac 版）
+        var progress = new Progress<(long Done, long? Total)>(p =>
+        {
+            var pct = p.Total.HasValue && p.Total.Value > 0 ? (double)p.Done / p.Total.Value * 100.0 : 0;
+            wal.AppendProgress(jobId, pct);   // WAL 内部 5% 步进节流
+            // 状态列不再带百分比，百分比挪到进度条右侧（一律显示，条子长度由 MinWidth 固定）
+            _ = ReplaceRow(row, r => r with { State = "下载中", Progress = pct, ProgressText = $"{pct:F0}%" });
+        });
+        await ReplaceRow(row, r => r with { State = "下载中" });
+        try
+        {
+            DownloadOutcome outcome;
+            if (cand.Ext == "m3u8")
+            {
+                var tier = cand.Tiers.Count > 0 ? cand.Tiers.Max() : null;
+                var h = await HlsDownloader.DownloadAsync(cand.Url, referer, dest, name, tier, CancellationToken.None, progress);
+                outcome = h.Ok
+                    ? new DownloadOutcome(true, new FileInfo(h.FilePath).Length, h.FilePath, null, "hls")
+                    : new DownloadOutcome(false, 0, "", h.Error, "hls");
+            }
+            else
+            {
+                outcome = await Downloader.DownloadToFileAsync(cand.Url, referer, dest, name, CancellationToken.None, progress, connections);
+            }
+            wal.AppendTerminal(jobId, outcome.Ok ? 0 : 1);
+            wal.CompactIfNeeded();
+            await ReplaceRow(row, r => r with
+            {
+                State = outcome.Ok ? "已成功" : "已失败",
+                SizeText = outcome.Ok ? $"{outcome.Bytes / 1024.0 / 1024.0:F1} MB" : "-",
+                Backend = outcome.Backend,
+                Path = outcome.Ok ? outcome.FilePath : (outcome.Error ?? ""),
+                Progress = outcome.Ok ? 100 : r.Progress,
+                ProgressText = outcome.Ok ? "100%" : r.ProgressText,
+            });
+            if (!outcome.Ok) DownloadHint.Text = "失败：" + outcome.Error;
+        }
+        catch (Exception ex)
+        {
+            wal.AppendTerminal(jobId, 1);
+            await ReplaceRow(row, r => r with { State = "已失败", Path = ex.Message });
+        }
+        finally { DownloadBtn.IsEnabled = true; }
+    }
+
+    private static string Shorten(string url) => url.Length <= 52 ? url : url[..49] + "…";
+
+    private async Task ReplaceRow(DownloadRow old, Func<DownloadRow, DownloadRow> map)
+    {
+        var idx = _downloadRows.IndexOf(old);
+        if (idx < 0) return;
+        _downloadRows[idx] = map(old);
+        await Task.CompletedTask;
+    }
+
+    // ---- 设置 ----
+    private void PrefChanged(object sender, RoutedEventArgs e)
+    {
+        if (PrefDownloadDir == null || PrefPerf == null) return;
+        // XAML 初始化期间 TextBox 还是空的，此时不能把空路径写进设置（否则下载会落到空目录）
+        if (string.IsNullOrWhiteSpace(PrefDownloadDir.Text)) return;
+        _prefs = new Prefs(PrefDownloadDir.Text.Trim(), PrefPerf.SelectedIndex == 1);
+        _prefs.Save();
+    }
+
+    private void OnBrowse(object sender, RoutedEventArgs e)
+    {
+        var dlg = new Microsoft.Win32.OpenFolderDialog { Title = "选择下载位置" };
+        if (dlg.ShowDialog(this) == true)
+            PrefDownloadDir.Text = dlg.FolderName;
+    }
+
+    private void OnOpenLogs(object sender, RoutedEventArgs e)
+    {
+        Directory.CreateDirectory(RdLog.LogDir);
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+        {
+            FileName = RdLog.LogDir,
+            UseShellExecute = true,
+        });
+    }
+
+    private void OnClosing(object sender, CancelEventArgs e)
+    {
+        try { _dyn?.Dispose(); } catch { }
+    }
+}
+
+public sealed record Prefs(string DownloadDir, bool PerformanceStandard)
+{
+    private static string File => AppPaths.PrefsFile;
+    public static Prefs Load()
+    {
+        try
+        {
+            var doc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(File));
+            // 序列化用的是属性原名（PascalCase），读取必须同名 —— 原先读 camelCase 必然抛 KeyNotFound，
+            // 被 catch 吞掉后每次启动都回落默认值，等于「下载位置 / 下载性能」从来没存下来过。
+            var dir = doc.RootElement.GetProperty("DownloadDir").GetString();
+            if (string.IsNullOrWhiteSpace(dir)) dir = AppPaths.DefaultDownloadDir;
+            return new Prefs(dir, doc.RootElement.GetProperty("PerformanceStandard").GetBoolean());
+        }
+        catch { return new(AppPaths.DefaultDownloadDir, true); }
+    }
+    public void Save()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(File)!);
+            System.IO.File.WriteAllText(File,
+                System.Text.Json.JsonSerializer.Serialize(this, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+        }
+        catch { /* 设置写不进去不阻塞主流程 */ }
+    }
+}

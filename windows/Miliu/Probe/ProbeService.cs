@@ -1,0 +1,394 @@
+// ProbeService.cs — 双腿合并编排 + HLS/DASH 画质解析（对齐 RDHybridPageProbe / RDManifestParser / RDQualityTier 语义）
+using System.Net;
+using System.Net.Http;
+using System.Text.RegularExpressions;
+using Miliu.Infra;
+using Miliu.Policy;
+
+namespace Miliu.Probe;
+
+public sealed class ProbeService
+{
+    private static readonly HttpClient Http = new(new HttpClientHandler
+    {
+        AllowAutoRedirect = false,
+        AutomaticDecompression = DecompressionMethods.All,
+        SslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls13,
+        UseProxy = true,
+    });
+
+    static ProbeService()
+    {
+        Http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent",
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) " +
+            "Chrome/131.0.0.0 Safari/537.36");
+        Http.Timeout = TimeSpan.FromSeconds(20);
+    }
+
+    private readonly StaticProbe _static = new();
+    private readonly DynamicProbe _dynamic;
+
+    public ProbeService(DynamicProbe dynamic) => _dynamic = dynamic;
+
+    public async Task<ProbeResult> ProbeAsync(string url, CancellationToken ct)
+    {
+        var result = new ProbeResult { InputUrl = url };
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+
+        // ── 边界先行：文本阶段 URL 策略 ──
+        var textDecision = UrlPolicy.EvaluateTextUrl(url);
+        if (!textDecision.Allowed)
+        {
+            result.Status = "BLOCKED";
+            result.Reason = textDecision.UserMessage;
+            RdLog.Warn("probe", $"BLOCKED {url} :: {textDecision.Verdict}");
+            return result;
+        }
+
+        // ── 静态腿 ──
+        List<MediaCandidate> merged = new();
+        string? pageHtml = null, baseUrl = url;
+        try
+        {
+            var st = await _static.FetchWithPolicyAsync(url, ct);
+            result.StaticMs = sw.ElapsedMilliseconds;
+            result.StaticOk = st.Ok;
+            if (!st.Ok) result.Error = st.Error;
+            if (st.Ok)
+            {
+                baseUrl = st.FinalUrl!;
+                result.FinalUrl = st.FinalUrl!;
+                pageHtml = st.Html;
+                merged.AddRange(_static.Scan(pageHtml!, baseUrl, result.FinalUrl));
+                RdLog.Info("probe", $"静态腿 {url} -> {merged.Count} 候选");
+            }
+            else
+            {
+                RdLog.Warn("probe", $"静态腿失败 {url} :: {st.Error}");
+            }
+        }
+        catch (Exception ex)
+        {
+            RdLog.Warn("probe", $"静态腿异常 {url} :: {ex.GetType().Name}: {ex.Message}");
+        }
+
+        // ── 动态腿（WebView2 离屏，失败或零媒体时重试一次——douyin 类站点常一击不中）──
+        try
+        {
+            var dyn = await _dynamic.ProbeAsync(url, ct);
+            if (!dyn.Ok && dyn.MediaUrls.Count == 0)
+            {
+                RdLog.Warn("probe", $"动态腿未定稿（{dyn.Error}），重试一次 {url}");
+                dyn = await _dynamic.ProbeAsync(url, ct, 20);   // 重试是第二机会：预热后渲染更快，20s 足够；死主机不再白等满额
+            }
+            result.DynamicMs = dyn.NavMs;
+            result.DynamicOk = dyn.Ok;
+            if (!dyn.Ok && result.Error == null) result.Error = dyn.Error;
+            if (dyn.Ok)
+            {
+                if (string.IsNullOrEmpty(result.FinalUrl)) result.FinalUrl = dyn.FinalUrl ?? "";
+                baseUrl = string.IsNullOrEmpty(result.FinalUrl) ? baseUrl : result.FinalUrl;
+            }
+            if (string.IsNullOrEmpty(result.Title) && !string.IsNullOrEmpty(dyn.Title))
+                result.Title = dyn.Title;
+            foreach (var raw in dyn.MediaUrls)
+            {
+                string abs;
+                try
+                {
+                    var u = raw.Replace("\\/", "/");
+                    abs = u.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                        ? new Uri(u).AbsoluteUri
+                        : new Uri(new Uri(baseUrl), u).AbsoluteUri;
+                }
+                catch { continue; }
+                if (!UrlPolicy.EvaluateTextUrl(abs).Allowed) continue;
+                var noFrag = abs.Split('#')[0];
+                var ext = StaticProbe.PathExtensionOf(noFrag);
+                if (ext.Length == 0) continue;
+                if (MediaExt.KindOf(ext) == "Unknown") continue;   // 只保留已知媒体类型（防 html/js/字体混入）
+                if (merged.Any(m => m.Url == noFrag))
+                {
+                    var hit = merged.First(m => m.Url == noFrag);
+                    if (hit.Source.Length < 4) hit.Source += "+dyn";
+                    continue;
+                }
+                merged.Add(new MediaCandidate { Url = noFrag, Ext = ext, Kind = MediaExt.KindOf(ext), Source = "dyn" });
+            }
+            RdLog.Info("probe", $"动态腿 {url} -> 合并后 {merged.Count} 候选");
+        }
+        catch (Exception ex)
+        {
+            RdLog.Warn("probe", $"动态腿异常 {url} :: {ex.GetType().Name}: {ex.Message}");
+        }
+
+        // ── 画质富化：master manifest 拉取（≤5 个，逐个 10s）──
+        var manifests = merged.Where(m => m.Kind == "Manifest").Take(5).ToList();
+        foreach (var man in manifests)
+        {
+            try
+            {
+                var fetch = await _static.FetchViaAsync(man.Url, result.FinalUrl, ct);
+                if (fetch.Ok && fetch.Html != null)
+                    EnrichManifest(man, fetch.Html, man.Url);
+                else
+                    RdLog.Warn("probe", $"manifest 拉取失败 {man.Url} :: {fetch.Error}");
+            }
+            catch (Exception ex)
+            {
+                RdLog.Warn("probe", $"manifest 拉取失败 {man.Url} :: {ex.Message}");
+            }
+        }
+
+        // ── 分片收口与同族聚合（对齐 Mac 版 segment-filter 语义）──
+        merged = AggregateFamilies(merged);
+
+        merged = merged
+            .OrderByDescending(c => c.Tiers.Count)
+            .ThenByDescending(c => c.Kind == "Manifest" ? 2 : c.Kind == "Video" ? 1 : 0)
+            .ToList();
+
+        result.Candidates = merged;
+        result.Status = merged.Count > 0 ? "OK" : "FAILED";
+        if (merged.Count == 0) result.Reason = "未发现媒体资源";
+        if (string.IsNullOrEmpty(result.Title) && pageHtml != null)
+            result.Title = StaticProbe.ExtractTitle(pageHtml);
+        RdLog.Info("probe", $"完成 {url} 状态={result.Status} 候选={merged.Count} 总耗时={sw.ElapsedMilliseconds}ms");
+        return result;
+    }
+
+    /// 解析 master playlist / MPD：画质档位、AES-128、DRM（METHOD=NONE 不误报）。
+    public static void EnrichManifest(MediaCandidate man, string body, string manifestUrl)
+    {
+        if (man.Ext == "m3u8")
+        {
+            var variants = new List<QualityVariant>();
+            var lines = body.Split('\n');
+            for (int i = 0; i < lines.Length; i++)
+            {
+                var line = lines[i].Trim();
+                if (line.StartsWith("#EXT-X-STREAM-INF", StringComparison.OrdinalIgnoreCase))
+                {
+                    var res = Regex.Match(line, @"RESOLUTION=(\d+)x(\d+)", RegexOptions.IgnoreCase);
+                    var bw = Regex.Match(line, @"BANDWIDTH=(\d+)", RegexOptions.IgnoreCase);
+                    var uri = lines.Skip(i + 1).FirstOrDefault(l => !string.IsNullOrWhiteSpace(l) && !l.StartsWith('#'))?.Trim();
+                    if (uri != null)
+                    {
+                        var abs = uri.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                            ? uri : new Uri(new Uri(manifestUrl), uri).AbsoluteUri;
+                        variants.Add(new QualityVariant(
+                            res.Success ? int.Parse(res.Groups[1].Value) : 0,
+                            res.Success ? int.Parse(res.Groups[2].Value) : 0,
+                            bw.Success ? long.Parse(bw.Groups[1].Value) : 0, abs));
+                    }
+                }
+                // AES-128 显式加密（KEYFORMAT 默认 identity；FairPlay 属 DRM）
+                var key = Regex.Match(line, @"#EXT-X-KEY:METHOD=([A-Za-z0-9-]+)", RegexOptions.IgnoreCase);
+                if (key.Success)
+                {
+                    if (key.Groups[1].Value.Equals("AES-128", StringComparison.OrdinalIgnoreCase))
+                        man.Encrypted = true;
+                    if (key.Groups[1].Value.Equals("SAMPLE-AES", StringComparison.OrdinalIgnoreCase))
+                        man.Drm = true;   // SAMPLE-AES 常伴随 FairPlay
+                    // METHOD=NONE：HLS 标准的「明确不加密」，不误报
+                }
+                if (line.Contains("KEYFORMAT=", StringComparison.OrdinalIgnoreCase) &&
+                    line.Contains("com.apple.streamingkeydelivery", StringComparison.OrdinalIgnoreCase))
+                    man.Drm = true;
+            }
+            man.Variants = variants
+                .OrderByDescending(v => v.Height)
+                .ThenByDescending(v => v.Bandwidth)
+                .ToList();
+            man.Tiers = man.Variants.Select(v => TierOf(v.Height)).Distinct().ToList();
+        }
+        else if (man.Ext == "mpd")
+        {
+            var variants = new List<QualityVariant>();
+            // 同时支持自闭合 <Representation .../> 与配对 <Representation ...>...</Representation>
+            foreach (Match m in Regex.Matches(body,
+                @"<Representation\b[^>]*?(?:/>|>(?:(?!</Representation>).)*?</Representation>)",
+                RegexOptions.IgnoreCase | RegexOptions.Singleline))
+            {
+                var seg = m.Value;
+                var h = Regex.Match(seg, @"(?:height=""(\d+)""|<Height>(\d+)</Height>)", RegexOptions.IgnoreCase);
+                var w = Regex.Match(seg, @"(?:width=""(\d+)""|<Width>(\d+)</Width>)", RegexOptions.IgnoreCase);
+                var bw = Regex.Match(seg, @"bandwidth=""(\d+)""", RegexOptions.IgnoreCase);
+                if (h.Success)
+                    variants.Add(new QualityVariant(
+                        w.Success ? int.Parse(w.Groups[1].Value) : 0,
+                        int.Parse(h.Groups[1].Value),
+                        bw.Success ? long.Parse(bw.Groups[1].Value) : 0, manifestUrl));
+            }
+            if (body.Contains("ContentProtection", StringComparison.OrdinalIgnoreCase)) man.Drm = true;
+            man.Variants = variants.OrderByDescending(v => v.Height).ToList();
+            man.Tiers = man.Variants.Select(v => TierOf(v.Height)).Distinct().ToList();
+        }
+    }
+
+    /// 六档画质映射（360p / 480p / 720p / 1080p / 1440p / 2160p）。
+    public static string TierOf(int height) => height switch
+    {
+        >= 2000 => "2160p",
+        >= 1300 => "1440p",
+        >= 900 => "1080p",
+        >= 650 => "720p",
+        >= 450 => "480p",
+        _ => "360p",
+    };
+
+    /// 总站模式（MultiPageResourceProbe 语义）：首页双腿 → 提取同源子页 + 翻页形态
+    /// → 静态扫描每个子页（动态腿仅首页，控制时长）→ 跨页按资源身份去重聚合。
+    public async Task<ProbeResult> ProbeSiteAsync(string url, int maxSubPages = 6, CancellationToken ct = default)
+    {
+        var result = await ProbeAsync(url, ct);
+        if (result.Status == "BLOCKED") return result;
+
+        var baseUrl = string.IsNullOrEmpty(result.FinalUrl) ? url : result.FinalUrl;
+        var seenIds = result.Candidates.Select(c => IdentityKey(c.Url)).ToHashSet(StringComparer.Ordinal);
+        var sourcePages = 1;
+
+        try
+        {
+            var st = await _static.FetchWithPolicyAsync(url, ct);
+            if (!st.Ok || st.Html == null) return result;
+            var links = SubpageLinks.Extract(st.Html, baseUrl);
+            var pages = new List<string>();
+            pages.AddRange(links);
+            foreach (var p in SubpageLinks.PaginationCandidates(baseUrl)) pages.Add(p);
+            var uniq = pages.Distinct().Take(maxSubPages).ToList();
+            RdLog.Info("probe", $"总站模式 {url}：候选子页 {links.Count} + 翻页 {pages.Count - links.Count}，实取 {uniq.Count}");
+
+            foreach (var page in uniq)
+            {
+                try
+                {
+                    var ps = await _static.FetchWithPolicyAsync(page, ct);
+                    if (!ps.Ok || ps.Html == null) continue;
+                    var pageCands = _static.Scan(ps.Html, ps.FinalUrl!, ps.FinalUrl!);
+                    var fresh = 0;
+                    foreach (var c in pageCands)
+                    {
+                        var id = IdentityKey(c.Url);
+                        if (!seenIds.Add(id)) continue;
+                        result.Candidates.Add(c);
+                        fresh++;
+                    }
+                    if (fresh > 0) sourcePages++;
+                }
+                catch (Exception ex)
+                {
+                    RdLog.Warn("probe", $"子页扫描失败 {page} :: {ex.Message}");
+                }
+            }
+            result.Candidates = result.Candidates
+                .OrderByDescending(c => c.Tiers.Count)
+                .ThenByDescending(c => c.Kind == "Manifest" ? 2 : c.Kind == "Video" ? 1 : 0)
+                .ToList();
+            RdLog.Info("probe", $"总站完成 {url}：{result.Candidates.Count} 候选，跨 {sourcePages} 页");
+        }
+        catch (Exception ex)
+        {
+            RdLog.Warn("probe", $"总站模式异常 {url} :: {ex.Message}");
+        }
+        return result;
+    }
+
+    /// 下载用候选排名（Mac 版 DownloadLinkRefresher 语义）：
+    /// 新鲜签名 > 未知 > 过期；同档位内档位多者优先、最高档大者优先、直链优先。
+    public static IEnumerable<MediaCandidate> RankForDownload(ProbeResult r, long now)
+    {
+        static int FreshRank(MediaCandidate c, long n)
+        {
+            var e = LinkExpiryEpoch(c.Url);
+            if (e > n) return 1;   // Fresh
+            if (e == 0) return 0;  // Unknown：不参与让位，也不因此拒绝
+            return -1;             // Expired：让位
+        }
+        return r.Candidates
+            .Where(c => c.Kind is "Video" or "Manifest")
+            .OrderByDescending(c => FreshRank(c, now))
+            .ThenByDescending(c => c.Tiers.Count)
+            .ThenByDescending(c => c.Tiers
+                .Select(t => int.TryParse(t.TrimEnd('p'), out var n) ? n : 0)
+                .DefaultIfEmpty(0).Max())
+            .ThenBy(c => c.Ext == "m3u8" ? 0 : 1);
+    }
+
+    /// 链接过期时刻：只认 expires/expire/expiry/exp 四键，以及 token/secure/signature/sig
+    /// 逗号后的纯十进制尾缀（9–12 位、>1e9）；解析不出一律 0（Unknown），绝不猜。
+    public static long LinkExpiryEpoch(string url)
+    {
+        var m = Regex.Match(url, @"[?&](?:expires|expire|expiry|exp)=(\d{9,12})\b", RegexOptions.IgnoreCase);
+        if (m.Success && long.TryParse(m.Groups[1].Value, out var e1) && e1 > 1_000_000_000) return e1;
+        m = Regex.Match(url, @"[?&](?:token|secure|signature|sig)=[^&=]+,(\d{9,12})\b", RegexOptions.IgnoreCase);
+        if (m.Success && long.TryParse(m.Groups[1].Value, out var e2) && e2 > 1_000_000_000) return e2;
+        return 0;
+    }
+
+    private static long RangeEnd(string url)
+    {
+        var m = Regex.Match(url, @"[?&](?:end|bre)=(\d{1,15})\b", RegexOptions.IgnoreCase);
+        return m.Success && long.TryParse(m.Groups[1].Value, out var v) ? v : 0;
+    }
+
+    /// 直链文件名里的画质段（-720p. / -1080p. 等）→ 六档之一。
+    public static string? TierFromUrl(string url)
+    {
+        var m = Regex.Match(url, @"-(\d{3,4})p\.(?:mp4|m4v|mov|webm|ts|m3u8)", RegexOptions.IgnoreCase);
+        return m.Success ? TierOf(int.Parse(m.Groups[1].Value)) : null;
+    }
+
+    private static readonly string[] IdentityStripKeys =
+        { "secure", "token", "signature", "sig", "expires", "expire", "expiry", "exp",
+          "index", "start", "end", "brs", "bre" };
+
+    /// 资源身份键：去掉签名/会话/分片范围参数后的 URL（同一视频的多分片/多签名归为一族）。
+    public static string IdentityKey(string url)
+    {
+        try
+        {
+            var u = new Uri(url);
+            var kept = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var qs = u.Query.StartsWith('?') ? u.Query[1..] : "";
+            foreach (var kv in qs.Split('&', StringSplitOptions.RemoveEmptyEntries))
+            {
+                var eq = kv.IndexOf('=');
+                var k = eq >= 0 ? kv[..eq] : kv;
+                if (Array.IndexOf(IdentityStripKeys, k.ToLowerInvariant()) >= 0) continue;
+                kept[k] = eq >= 0 ? kv[(eq + 1)..] : "";
+            }
+            var rebuilt = string.Join("&", kept.Select(p => $"{p.Key}={p.Value}"));
+            return $"{u.Scheme}://{u.Host}{u.AbsolutePath}" + (rebuilt.Length > 0 ? "?" + rebuilt : "");
+        }
+        catch { return url; }
+    }
+
+    private static List<MediaCandidate> AggregateFamilies(List<MediaCandidate> list)
+    {
+        var outList = new List<MediaCandidate>();
+        foreach (var g in list.GroupBy(c => IdentityKey(c.Url)))
+        {
+            var items = g.ToList();
+            if (items.Count == 1)
+            {
+                var solo = items[0];
+                var t = TierFromUrl(solo.Url);
+                if (t != null && solo.Tiers.Count == 0) solo.Tiers.Add(t);
+                outList.Add(solo);
+                continue;
+            }
+            // 代表选取：新鲜签名优先（RDLinkExpiryEpoch 大者），其次分片范围终点大者
+            var best = items
+                .OrderByDescending(c => LinkExpiryEpoch(c.Url))
+                .ThenByDescending(c => RangeEnd(c.Url))
+                .First();
+            var t2 = TierFromUrl(best.Url);
+            if (t2 != null && best.Tiers.Count == 0) best.Tiers.Add(t2);
+            var freshCount = items.Count(c => LinkExpiryEpoch(c.Url) > 0);
+            best.Source = items[0].Source + $"(族{items.Count}" + (freshCount > 0 ? $"·新签{freshCount}" : "") + ")";
+            outList.Add(best);
+        }
+        return outList;
+    }
+}

@@ -1,0 +1,184 @@
+<Window x:Class="Miliu.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Rip" Width="1080" Height="660"
+        MinWidth="760" MinHeight="438" Background="#F5F6F8"
+        Loaded="OnLoaded" Closing="OnClosing">
+    <Window.Resources>
+        <!-- 进度条「后浪推前浪」：周期 = 1.5 倍条宽，波纹只占周期中段 16% —— 任何时刻最多一条，
+             从左边扫到右边推完一波，空一小段，下一条才从左边推进来。OnLoaded 里把 X 平移一个周期即无缝循环。 -->
+        <LinearGradientBrush x:Key="WaveBrush" StartPoint="0,0" EndPoint="1.5,0" SpreadMethod="Repeat">
+            <GradientStop Color="#1A1A1A" Offset="0" />
+            <GradientStop Color="#1A1A1A" Offset="0.42" />
+            <GradientStop Color="#6B7680" Offset="0.5" />
+            <GradientStop Color="#1A1A1A" Offset="0.58" />
+            <GradientStop Color="#1A1A1A" Offset="1" />
+            <LinearGradientBrush.RelativeTransform>
+                <TranslateTransform />
+            </LinearGradientBrush.RelativeTransform>
+        </LinearGradientBrush>
+    </Window.Resources>
+    <DockPanel>
+        <!-- 顶栏：探测页专属的网址输入行（切页时淡入淡出）+ 右上角版本号 -->
+        <Border DockPanel.Dock="Top" Height="44.2" Background="#FFFFFF" BorderBrush="#E3E6EA"
+                BorderThickness="0,0,0,1" Padding="8,6,8,0">
+            <Grid Height="31.8" VerticalAlignment="Top">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="660*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="170*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="UrlInput" Grid.Column="0" FontSize="14" Padding="8,6"
+                         VerticalContentAlignment="Center"
+                         ToolTip="输入网址（总站模式会提取同源子页+翻页）" />
+                <Button x:Name="ProbeBtn" Grid.Column="1" Content="探测" Margin="6,0,0,0" Padding="16,6" Click="OnProbe" />
+                <ComboBox x:Name="ModeCombo" Grid.Column="2" Margin="6,0,0,0" Width="90" SelectedIndex="0" VerticalContentAlignment="Center">
+                    <ComboBoxItem Content="当前页" />
+                    <ComboBoxItem Content="总站" />
+                </ComboBox>
+                <!-- 版本号控件（AGENTS.md 第 4 节：小字号、浅灰、不可交互、不遮挡） -->
+                <TextBlock x:Name="VersionText" Grid.Column="4" Text="" FontSize="11" Foreground="#9AA3AC"
+                           VerticalAlignment="Top" Margin="0,12,10.9,0" IsHitTestVisible="False" />
+            </Grid>
+        </Border>
+
+        <!-- 底栏：三个页签（RadioButton 当页签） -->
+        <Border DockPanel.Dock="Bottom" Height="30" Background="#FFFFFF" BorderBrush="#E3E6EA"
+                BorderThickness="0,1,0,0" Padding="6,0,0,0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
+                <RadioButton x:Name="TabProbe" Content="探测" GroupName="nav" IsChecked="True" Style="{StaticResource TabStyle}" Checked="NavChanged" />
+                <RadioButton x:Name="TabDownloads" Content="下载" GroupName="nav" Style="{StaticResource TabStyle}" Checked="NavChanged" Margin="4,0,0,0" />
+                <RadioButton x:Name="TabSettings" Content="设置" GroupName="nav" Style="{StaticResource TabStyle}" Checked="NavChanged" Margin="4,0,0,0" />
+            </StackPanel>
+        </Border>
+
+        <Grid>
+            <!-- ===== 探测页（左栏列表+状态栏，右栏详情；默认 左3右7） ===== -->
+            <Grid x:Name="PageProbe" Visibility="Visible">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*" MinWidth="280" />
+                    <ColumnDefinition Width="7*" />
+                </Grid.ColumnDefinitions>
+                <DockPanel Grid.Column="0" Margin="10,7.8,10,3">
+                    <StatusBar DockPanel.Dock="Bottom">
+                        <StatusBarItem><TextBlock x:Name="ProbeStatus" Text="就绪" MinWidth="61" /></StatusBarItem>
+                    </StatusBar>
+                    <ListView x:Name="CandidateList" Padding="0,16,0,0" SelectionChanged="OnCandidateSelected">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="类型" Width="60" DisplayMemberBinding="{Binding Kind}" />
+                                <GridViewColumn Header="画质" Width="100" DisplayMemberBinding="{Binding TiersText}" />
+                                <GridViewColumn Header="摘要" Width="116" DisplayMemberBinding="{Binding Summary}" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+                </DockPanel>
+                <Border Grid.Column="1" Margin="0,10,10,3" Background="#FFFFFF" CornerRadius="6" BorderBrush="#E3E6EA" BorderThickness="1">
+                    <DockPanel Margin="14">
+                        <TextBlock x:Name="DetailTitle" DockPanel.Dock="Top" Text="（未选择资源）" FontSize="16" FontWeight="SemiBold"
+                                   TextWrapping="Wrap" MaxHeight="72" Margin="0,14.8,0,3.3" />
+                        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
+                            <Button x:Name="DownloadBtn" Content="下载" Padding="20,8" Click="OnDownload" IsEnabled="False" />
+                            <Button x:Name="PreviewBtn" Content="预览" Padding="20,8" Margin="10,0,0,0" Click="OnPreview" IsEnabled="False" />
+                            <TextBlock x:Name="DownloadHint" Text="" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="#6B7680" />
+                        </StackPanel>
+                        <!-- 字段区与封面图叠放：字段靠左，封面固定在右侧（未选资源时无图，不占位） -->
+                        <Grid>
+                            <StackPanel>
+                                <TextBlock Text="画质档位" Foreground="#6B7680" Width="704.8" HorizontalAlignment="Left" Margin="0,10.4,0,0" />
+                                <ComboBox x:Name="TierCombo" Width="180" HorizontalAlignment="Left" Margin="0,6.8,0,0" />
+                                <!-- 来源区：标签与来源信息都放在这块 252×136 的区域里，来源信息过长时自动换行 -->
+                                <Border x:Name="SourceBox" Width="252" Height="136" HorizontalAlignment="Left" Margin="0,32.7,0,0">
+                                    <StackPanel>
+                                        <TextBlock x:Name="LabelSource" Text="来源" Foreground="#6B7680" />
+                                        <TextBlock x:Name="DetailSource" Text="-" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="直链" Foreground="#6B7680" Width="704.8" HorizontalAlignment="Left" Margin="0,74,0,0" />
+                                <TextBox x:Name="DetailUrl" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="120"
+                                         VerticalScrollBarVisibility="Auto" Width="704.8" HorizontalAlignment="Left" Margin="0,4.76,0,0" />
+                            </StackPanel>
+                            <!-- 封面框：固定 436×256 且无背景，未选资源时不可见；有图时图按 Uniform 缩在框内，不会撑爆面板 -->
+                            <Border x:Name="DetailThumbBox" Width="436" Height="256"
+                                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14.38,9,0">
+                                <Image x:Name="DetailThumb" Stretch="Uniform" />
+                            </Border>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- ===== 下载页 ===== -->
+            <Grid x:Name="PageDownloads" Visibility="Collapsed">
+                <ListView x:Name="DownloadList" Margin="10">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="Height" Value="22" />
+                            <Setter Property="VerticalContentAlignment" Value="Center" />
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="地址" Width="380" DisplayMemberBinding="{Binding UrlShort}" />
+                            <GridViewColumn Header="状态" Width="110" DisplayMemberBinding="{Binding State}" />
+                            <GridViewColumn Header="大小" Width="110" DisplayMemberBinding="{Binding SizeText}" />
+                            <!-- 进度：进度条 + 右侧百分比（原「后端」「保存路径」两列已删，位置让给进度） -->
+                            <GridViewColumn Header="进度" Width="370">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <ProgressBar Grid.Column="0" Value="{Binding Progress}" Maximum="100"
+                                                         Height="14" VerticalAlignment="Center">
+                                                <ProgressBar.Style>
+                                                    <Style TargetType="ProgressBar">
+                                                        <Setter Property="Foreground" Value="#1A1A1A" />
+                                                        <Style.Triggers>
+                                                            <!-- 只有「下载中」用流动渐变，其余状态是静止纯色 -->
+                                                            <DataTrigger Binding="{Binding State}" Value="下载中">
+                                                                <Setter Property="Foreground" Value="{StaticResource WaveBrush}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ProgressBar.Style>
+                                            </ProgressBar>
+                                            <TextBlock Grid.Column="1" Text="{Binding ProgressText}" MinWidth="42"
+                                                       Margin="8,0,0,0" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </Grid>
+
+            <!-- ===== 设置页（绝对定位：主人逐项拖过，坐标以导出清单为准） ===== -->
+            <Grid x:Name="PageSettings" Visibility="Collapsed">
+                <Canvas x:Name="SettingsStack" Width="502" Height="514.8" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12,0,0,0">
+                    <TextBlock x:Name="LabelDownloadDir" Text="下载位置" Foreground="#6B7680"
+                               Canvas.Left="0" Canvas.Top="0" Width="240.2" />
+                    <Canvas x:Name="DirRow" Canvas.Left="0" Canvas.Top="18" Width="446" Height="29.2">
+                        <TextBox x:Name="PrefDownloadDir" Canvas.Left="0" Canvas.Top="0" Width="344" Height="29.2"
+                                 Padding="8,6" TextChanged="PrefChanged" />
+                        <Button x:Name="BtnBrowse" Content="浏览…" Canvas.Left="350" Canvas.Top="0" Width="90" Height="29.2"
+                                Padding="10,6" Click="OnBrowse" />
+                    </Canvas>
+                    <TextBlock x:Name="LabelPerf" Text="下载性能（省电 = 2 连接，标准 = 20 连接）" Foreground="#6B7680"
+                               Canvas.Left="0" Canvas.Top="80" Width="240.2" />
+                    <ComboBox x:Name="PrefPerf" Canvas.Left="0" Canvas.Top="100" Width="276" Height="40"
+                              VerticalContentAlignment="Center" SelectedIndex="1" SelectionChanged="PrefChanged">
+                        <ComboBoxItem Content="省电" /><ComboBoxItem Content="标准" />
+                    </ComboBox>
+                    <Button x:Name="BtnOpenLogs" Content="打开日志文件夹" Canvas.Left="0" Canvas.Top="180" Width="110" Height="29.2"
+                            Padding="12,6" Click="OnOpenLogs" />
+                </Canvas>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>
