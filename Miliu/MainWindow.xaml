@@ -158,24 +158,26 @@
                 </ListView>
             </Grid>
 
-            <!-- ===== 设置页 ===== -->
+            <!-- ===== 设置页（绝对定位：主人逐项拖过，坐标以导出清单为准） ===== -->
             <Grid x:Name="PageSettings" Visibility="Collapsed">
-                <StackPanel Margin="16" MaxWidth="640" HorizontalAlignment="Left">
-                    <TextBlock Text="下载位置" Foreground="#6B7680" Margin="0,0,0,4" />
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBox x:Name="PrefDownloadDir" Padding="8,6" TextChanged="PrefChanged" />
-                        <Button Grid.Column="1" Content="浏览…" Margin="8,0,0,0" Padding="10,6" Click="OnBrowse" />
-                    </Grid>
-                    <TextBlock x:Name="PrefDirHint" Text="" Foreground="#6B7680" Margin="0,4,0,14" />
-                    <TextBlock Text="下载性能（省电 = 2 连接，标准 = 20 连接）" Foreground="#6B7680" Margin="0,0,0,4" />
-                    <ComboBox x:Name="PrefPerf" Width="180" HorizontalAlignment="Left" SelectedIndex="1" SelectionChanged="PrefChanged">
+                <Canvas x:Name="SettingsStack" Width="502" Height="514.8" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12,0,0,0">
+                    <TextBlock x:Name="LabelDownloadDir" Text="下载位置" Foreground="#6B7680"
+                               Canvas.Left="0" Canvas.Top="0" Width="240.2" />
+                    <Canvas x:Name="DirRow" Canvas.Left="0" Canvas.Top="18" Width="446" Height="29.2">
+                        <TextBox x:Name="PrefDownloadDir" Canvas.Left="0" Canvas.Top="0" Width="344" Height="29.2"
+                                 Padding="8,6" TextChanged="PrefChanged" />
+                        <Button x:Name="BtnBrowse" Content="浏览…" Canvas.Left="350" Canvas.Top="4" Width="90" Height="29.2"
+                                Padding="10,6" Click="OnBrowse" />
+                    </Canvas>
+                    <TextBlock x:Name="LabelPerf" Text="下载性能（省电 = 2 连接，标准 = 20 连接）" Foreground="#6B7680"
+                               Canvas.Left="0" Canvas.Top="80" Width="240.2" />
+                    <ComboBox x:Name="PrefPerf" Canvas.Left="0" Canvas.Top="100" Width="276" Height="40"
+                              VerticalContentAlignment="Center" SelectedIndex="1" SelectionChanged="PrefChanged">
                         <ComboBoxItem Content="省电" /><ComboBoxItem Content="标准" />
                     </ComboBox>
-                    <Button Content="打开日志文件夹" Margin="0,24,0,0" Padding="12,6" Click="OnOpenLogs" HorizontalAlignment="Left" />
-                </StackPanel>
+                    <Button x:Name="BtnOpenLogs" Content="打开日志文件夹" Canvas.Left="4" Canvas.Top="180" Width="110" Height="29.2"
+                            Padding="12,6" Click="OnOpenLogs" />
+                </Canvas>
             </Grid>
         </Grid>
     </DockPanel>
