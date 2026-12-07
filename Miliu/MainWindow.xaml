@@ -27,14 +27,14 @@
                     <ColumnDefinition Width="660*" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="166*" />
+                    <ColumnDefinition Width="170*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBox x:Name="UrlInput" Grid.Column="0" FontSize="14" Padding="8,6"
                          VerticalContentAlignment="Center"
                          ToolTip="输入网址（总站模式会提取同源子页+翻页）" />
                 <Button x:Name="ProbeBtn" Grid.Column="1" Content="探测" Margin="6,0,0,0" Padding="16,6" Click="OnProbe" />
-                <ComboBox x:Name="ModeCombo" Grid.Column="2" Margin="10,0,0,0" Width="90" SelectedIndex="0" VerticalContentAlignment="Center">
+                <ComboBox x:Name="ModeCombo" Grid.Column="2" Margin="6,0,0,0" Width="90" SelectedIndex="0" VerticalContentAlignment="Center">
                     <ComboBoxItem Content="当前页" />
                     <ComboBoxItem Content="总站" />
                 </ComboBox>
