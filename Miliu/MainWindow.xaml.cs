@@ -190,6 +190,7 @@ public sealed partial class MainWindow : Window
                 ShowThumbProgress(true, seq);
                 var img = await Preview.ThumbnailService.GetAsync(first, referer, CancellationToken.None,
                     new Progress<Preview.ThumbProgress>(p => ShowThumbProgressValue(p, seq)));
+                await Task.Delay(150);   // 进度条在 100% 停留 150ms，用户能看清「到顶」再消失
                 ShowThumbProgress(false, seq);
                 var filterNote = shown.Count != merged.Candidates.Count
                     ? $"（已过滤，共 {merged.Candidates.Count}）" : "";
@@ -238,7 +239,11 @@ public sealed partial class MainWindow : Window
             if (img != null && _selected == c) DetailThumb.Source = img;
         }
         catch (Exception ex) { RdLog.Warn("thumb", "缩略图异常: " + ex.Message); }
-        finally { ShowThumbProgress(false, seq); }
+        finally
+        {
+            await Task.Delay(150);   // 进度条在 100% 停留 150ms，用户能看清「到顶」再消失
+            ShowThumbProgress(false, seq);
+        }
     }
 
     /// 缩略图加载进度条：显示/隐藏（seq 守卫——过期请求不再动 UI）

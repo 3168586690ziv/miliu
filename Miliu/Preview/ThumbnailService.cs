@@ -22,8 +22,12 @@ public static class ThumbnailService
     private static readonly ConcurrentDictionary<string, Lazy<Task<ImageSource?>>> Cache = new(StringComparer.Ordinal);
     private static readonly SemaphoreSlim Gate = new(6, 6);   // 全局 ffmpeg 并发上限（竞速 6 条链同时跑）
 
-    private const int RaceCap = 6;            // 单个媒体同时竞速的链数上限
-    private const int ChainTimeoutSec = 12;   // 单链预算：竞速下墙钟不再叠加，12s 足够慢 CDN 出图
+    private const int RaceCap = 12;           // 竞速池上限：整族链都排队，Gate 限 6 并发，失败即补位
+    private const int ChainTimeoutSec = 10;   // 单链预算：挂死的链 10s 就让出槽位给排队的快链（实测成功链 ≤8.1s）
+
+    // 域名出图速度记忆：同站点多次探测会学到哪个镜像 CDN 快，用它给候选链排序压尾部
+    private static readonly ConcurrentDictionary<string, (long TotalMs, int Count)> HostStats =
+        new(StringComparer.OrdinalIgnoreCase);
 
     /// 取缩略图（成功返回已 Freeze 的 BitmapSource，可跨线程绑定）。失败返回 null。
     /// progress：实时进度（首个调用方驱动；复用缓存/进行中请求的调用方只收到「复用」与终态）。
@@ -153,6 +157,7 @@ public static class ThumbnailService
         catch { onDone?.Invoke(); return null; }
         try
         {
+            var t0 = Stopwatch.GetTimestamp();
             var path = await PreviewService.GenerateThumbnailFromUrlAsync(url, referer, ct, ChainTimeoutSec).ConfigureAwait(false);
             if (path == null) return null;
             // 先读进内存再删临时文件：BitmapImage 延迟解码，先删会得到空图。
@@ -166,6 +171,7 @@ public static class ThumbnailService
             bmp.StreamSource = new MemoryStream(bytes);
             bmp.EndInit();
             bmp.Freeze();
+            RecordHostSpeed(url, Stopwatch.GetElapsedTime(t0).TotalMilliseconds);
             RdLog.Info("thumb", $"缩略图就绪 {bytes.Length}B :: {url}");
             return bmp;
         }
@@ -198,16 +204,43 @@ public static class ThumbnailService
         }
     }
 
-    /// 候选链顺序：带签名的链优先（实测无签名的静态链 403，带 secure 的镜像链可抽帧），
-    /// 同签名状态内**低档位优先**——缩略图只要一帧，小文件 Range 取数少、抽帧更快。
+    /// 候选链顺序：带签名的链优先（实测无签名的静态链 403，带 secure 的镜像链可抽帧）；
+    /// 同签名状态内按**该域名历史出图速度**升序（同站点多次探测会学到哪个镜像 CDN 快），再**低档位优先**
+    /// （缩略图只要一帧，小文件 Range 取数少、抽帧更快）。
+    /// 同身份（同文件不同签名）只留最新签名一条——重复抽同一个文件白占并发槽位。
     private static IEnumerable<string> CandidateUrls(MediaCandidate c)
     {
         var all = new List<string> { c.Url };
         if (c.FamilyUrls != null) all.AddRange(c.FamilyUrls);
-        return all.Distinct(StringComparer.Ordinal)
+        return all
+            .GroupBy(ProbeService.IdentityKey, StringComparer.Ordinal)
+            .Select(g => g.OrderByDescending(ProbeService.LinkExpiryEpochPublic).First())
             .OrderByDescending(u => ProbeService.LinkExpiryEpochPublic(u) > 0)
+            .ThenBy(HostSpeedMs)
             .ThenBy(TierNumber)
             .ToList();
+    }
+
+    /// 域名历史平均出图耗时（毫秒）；未知域名排中间（3000ms），避免冷启动把陌生域名全排最后。
+    private static long HostSpeedMs(string url)
+    {
+        try
+        {
+            var host = new Uri(url).Host;
+            return HostStats.TryGetValue(host, out var s) && s.Count > 0 ? s.TotalMs / s.Count : 3000;
+        }
+        catch { return 3000; }
+    }
+
+    /// 只记成功链的耗时（失败含被取消的落败链，记进去会污染排序）
+    private static void RecordHostSpeed(string url, double ms)
+    {
+        try
+        {
+            var host = new Uri(url).Host;
+            HostStats.AddOrUpdate(host, _ => ((long)ms, 1), (_, old) => (old.TotalMs + (long)ms, old.Count + 1));
+        }
+        catch { /* 统计失败不影响出图 */ }
     }
 
     /// 档位数字（480p→480；无档位→排最后）。只用于排序，不影响档位显示。
