@@ -40,10 +40,18 @@ public sealed partial class MainWindow : Window
     {
         VersionInfo.Load();
         VersionText.Text = VersionInfo.Display;
-        PrefDownloadDir.Text = _prefs.DownloadDir;
-        PrefPerf.SelectedIndex = _prefs.PerformanceStandard ? 1 : 0;
-        PrefVideoOnly.IsChecked = _prefs.VideoOnly;
-        PrefImageOnly.IsChecked = _prefs.ImageOnly;
+        // 程序化设 UI 期间抑制 PrefChanged/FilterChanged 回存：不抑制的话，
+        // 「先设位置（此时性能下拉还是 XAML 默认 1）→ 后设性能」的顺序会把存档里的
+        // 性能档/两个过滤开关全部反向覆盖（实测：VideoOnly=true 重启后必变 false）
+        _loadingPrefs = true;
+        try
+        {
+            PrefDownloadDir.Text = _prefs.DownloadDir;
+            PrefPerf.SelectedIndex = _prefs.PerformanceStandard ? 1 : 0;
+            PrefVideoOnly.IsChecked = _prefs.VideoOnly;
+            PrefImageOnly.IsChecked = _prefs.ImageOnly;
+        }
+        finally { _loadingPrefs = false; }
         ApplyFilter();
         StartProgressWave();
         WarmUpProbe();
@@ -70,6 +78,7 @@ public sealed partial class MainWindow : Window
     /// 内容过滤（对齐 Mac 版语义）：只显示视频 = 排除图片；只显示图片 = 只保留图片；同开 = 空。
     private void FilterChanged(object sender, RoutedEventArgs e)
     {
+        if (_loadingPrefs) return;
         if (PrefVideoOnly == null || PrefImageOnly == null) return;
         _prefs = _prefs with { VideoOnly = PrefVideoOnly.IsChecked == true, ImageOnly = PrefImageOnly.IsChecked == true };
         _prefs.Save();
@@ -393,12 +402,16 @@ public sealed partial class MainWindow : Window
     }
 
     // ---- 设置 ----
+    private bool _loadingPrefs;   // OnLoaded 程序化设 UI 时置位：抑制事件回存（否则 XAML 默认值会反过来覆盖存档）
     private void PrefChanged(object sender, RoutedEventArgs e)
     {
+        if (_loadingPrefs) return;
         if (PrefDownloadDir == null || PrefPerf == null) return;
         // XAML 初始化期间 TextBox 还是空的，此时不能把空路径写进设置（否则下载会落到空目录）
         if (string.IsNullOrWhiteSpace(PrefDownloadDir.Text)) return;
-        _prefs = new Prefs(PrefDownloadDir.Text.Trim(), PrefPerf.SelectedIndex == 1);
+        // 必须 with 保字段：位置构造 new Prefs(...) 会把 VideoOnly/ImageOnly 打回 false
+        // （实测：重启后「只显示视频/图片」全被抹成关，就是这行干的）
+        _prefs = _prefs with { DownloadDir = PrefDownloadDir.Text.Trim(), PerformanceStandard = PrefPerf.SelectedIndex == 1 };
         _prefs.Save();
     }
 
