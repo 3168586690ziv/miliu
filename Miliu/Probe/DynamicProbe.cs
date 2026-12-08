@@ -385,11 +385,12 @@ public sealed class DynamicProbe : IDisposable
 
         await CollectOnceAsync();
 
-        // 兜底 1：完整 load 还没到 → 再等 2.5s 并补收一次（晚到的网络层 URL 不丢）
+        // 兜底 1：完整 load 还没到 → 再等 1.2s 并补收一次（晚到的网络层 URL 不丢）。
+        // 实测那些 load 要 4s 的页，原先白等 2.5s 把探测拖到 4.6s；收紧后约 3.3s。
         if (!navTcs.Task.IsCompleted)
         {
-            try { await navTcs.Task.WaitAsync(TimeSpan.FromSeconds(2.5), navCts.Token); } catch { }
-            await Task.Delay(500, CancellationToken.None);
+            try { await navTcs.Task.WaitAsync(TimeSpan.FromSeconds(1.2), navCts.Token); } catch { }
+            await Task.Delay(300, CancellationToken.None);
             await CollectOnceAsync();
         }
         // 兜底 2：仍零媒体 → 完整等 load 再等 3s 重收（旧语义，保证快路径不丢发现）
