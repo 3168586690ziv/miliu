@@ -37,6 +37,14 @@ public static class ThumbnailService
     {
         Cache.Clear();
         UrlCache.Clear();
+        // 磁盘缓存也要清：否则阶段 B 关了预取、清了内存缓存，仍会读盘瞬时返回，
+        // 进度条按「120ms 内完成不显示」规则不会出现（实测取证踩到过）
+        try
+        {
+            if (Directory.Exists(AppPaths.ThumbCacheDir))
+                foreach (var f in Directory.GetFiles(AppPaths.ThumbCacheDir, "*.jpg")) File.Delete(f);
+        }
+        catch { /* 清缓存失败不影响取证主流程 */ }
     }
 
     /// 探测期预取：抽单条链并按 URL 身份缓存（后续整族请求会命中）。
@@ -113,13 +121,12 @@ public static class ThumbnailService
             finally { Gate.Release(); }
         }
 
-        // 全链并发竞速：最多 6 条同时抽帧，第一个出图即取消其余（原来逐条串行 12s：
+        // 全链并发竞速：最多 Gate 条同时抽帧，第一个出图即取消其余（原来逐条串行 12s：
         // N 条链最坏 N×12s，单链挂死会把整族拖死——实测 409579 首链超时 12s 后第二条 2.6s 出图）。
         var urls = CandidateUrls(c).Take(RaceCap).ToList();
         var total = urls.Count;
         var done = 0;
         var finished = 0;   // 终态后不再上报：落败链被取消后的回调会晚到，不能把 100% 打回 76%
-        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
 
         // 进度 = 已完成链占比 + 未完成链的时间进度（单调不减：链完成只会让占比上升）
         void Report(string stage)
@@ -133,34 +140,43 @@ public static class ThumbnailService
             progress.Report(new ThumbProgress(pct, stage, Volatile.Read(ref done), total, elapsed));
         }
 
-        Report("抽帧中");
-        // 100ms 心跳：进度条实时走动（由真实已用时间驱动，不是假动画）
-        using var ticker = new PeriodicTimer(TimeSpan.FromMilliseconds(100));
-        var tickTask = Task.Run(async () =>
-        {
-            try { while (await ticker.WaitForNextTickAsync(cts.Token).ConfigureAwait(false)) Report("抽帧中"); }
-            catch { /* 取消/结束即停 */ }
-        }, CancellationToken.None);
-
         void OnChainDone() { Interlocked.Increment(ref done); Report("抽帧中"); }
 
         ImageSource? best = null;
-        try
+        // 整族失败后补一轮竞速：实测 bkcdn 连接被重置（-10054）、playhubconnect 慢超时这类
+        // 瞬时故障，隔 600ms 重试能救回（CDN 抖动时成功率曾探到 80% 线）
+        for (int attempt = 0; attempt < 2 && best == null; attempt++)
         {
-            var tasks = urls.Select(u => RaceOneAsync(u, referer, cts.Token, OnChainDone)).ToList();
-            while (tasks.Count > 0)
+            if (attempt == 1)
             {
-                var completedTask = await Task.WhenAny(tasks).ConfigureAwait(false);
-                tasks.Remove(completedTask);
-                var img = await completedTask.ConfigureAwait(false);
-                if (img != null) { best = img; break; }
+                try { await Task.Delay(600, ct).ConfigureAwait(false); } catch { break; }
+                Volatile.Write(ref done, 0);   // 进度计数按新一轮重算
             }
-        }
-        finally
-        {
-            cts.Cancel();   // 取消落败链（RunFfmpeg 会杀进程，不留残留）
-            ticker.Dispose();
-            try { await tickTask.ConfigureAwait(false); } catch { }
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            // 100ms 心跳：进度条实时走动（由真实已用时间驱动，不是假动画）
+            using var ticker = new PeriodicTimer(TimeSpan.FromMilliseconds(100));
+            var tickTask = Task.Run(async () =>
+            {
+                try { while (await ticker.WaitForNextTickAsync(cts.Token).ConfigureAwait(false)) Report("抽帧中"); }
+                catch { /* 取消/结束即停 */ }
+            }, CancellationToken.None);
+            try
+            {
+                var tasks = urls.Select(u => RaceOneAsync(u, referer, cts.Token, OnChainDone)).ToList();
+                while (tasks.Count > 0)
+                {
+                    var completedTask = await Task.WhenAny(tasks).ConfigureAwait(false);
+                    tasks.Remove(completedTask);
+                    var img = await completedTask.ConfigureAwait(false);
+                    if (img != null) { best = img; break; }
+                }
+            }
+            finally
+            {
+                cts.Cancel();   // 取消落败链（RunFfmpeg 会杀进程，不留残留）
+                ticker.Dispose();
+                try { await tickTask.ConfigureAwait(false); } catch { }
+            }
         }
 
         Volatile.Write(ref finished, 1);   // 终态闸门：此后落败链的晚到回调全部丢弃
@@ -200,6 +216,51 @@ public static class ThumbnailService
         finally { onDone?.Invoke(); }
     }
 
+    /// 磁盘缓存路径：按 URL 身份（去签名）取 SHA256 前 24 位做文件名，避免非法字符
+    private static string? DiskPathOf(string url)
+    {
+        try
+        {
+            var key = ProbeService.IdentityKey(url);
+            var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                System.Text.Encoding.UTF8.GetBytes(key)))[..24];
+            return Path.Combine(AppPaths.ThumbCacheDir, hash + ".jpg");
+        }
+        catch { return null; }
+    }
+
+    private static ImageSource? TryLoadDisk(string url)
+    {
+        var path = DiskPathOf(url);
+        if (path == null || !File.Exists(path)) return null;
+        try
+        {
+            var bytes = File.ReadAllBytes(path);
+            if (bytes.Length < 500) return null;
+            var bmp = new BitmapImage();
+            bmp.BeginInit();
+            bmp.CacheOption = BitmapCacheOption.OnLoad;
+            bmp.StreamSource = new MemoryStream(bytes);
+            bmp.EndInit();
+            bmp.Freeze();
+            RdLog.Info("thumb", $"磁盘缓存命中 {bytes.Length}B :: {url}");
+            return bmp;
+        }
+        catch { return null; }
+    }
+
+    private static void TrySaveDisk(string url, byte[] bytes)
+    {
+        var path = DiskPathOf(url);
+        if (path == null) return;
+        try
+        {
+            Directory.CreateDirectory(AppPaths.ThumbCacheDir);
+            File.WriteAllBytes(path, bytes);
+        }
+        catch { /* 缓存写失败不影响出图 */ }
+    }
+
     /// 真正抽一条链（预取与竞速共用）
     private static async Task<ImageSource?> ExtractOneAsync(string url, string? referer, CancellationToken ct)
     {
@@ -210,6 +271,10 @@ public static class ThumbnailService
         catch { return null; }
         try
         {
+            // 磁盘缓存命中：复探同一页时直接读盘（冷抽 1.6–3.7s → 读盘几十毫秒）
+            var cached = TryLoadDisk(url);
+            if (cached != null) return cached;
+
             var t0 = Stopwatch.GetTimestamp();
             var path = await PreviewService.GenerateThumbnailFromUrlAsync(url, referer, ct, ChainTimeoutSec).ConfigureAwait(false);
             if (path == null) return null;
@@ -224,6 +289,7 @@ public static class ThumbnailService
             bmp.StreamSource = new MemoryStream(bytes);
             bmp.EndInit();
             bmp.Freeze();
+            TrySaveDisk(url, bytes);
             RecordHostSpeed(url, Stopwatch.GetElapsedTime(t0).TotalMilliseconds);
             RdLog.Info("thumb", $"缩略图就绪 {bytes.Length}B :: {url}");
             return bmp;

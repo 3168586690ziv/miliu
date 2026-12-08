@@ -15,6 +15,7 @@ public static class AppPaths
     public static string QueueWalFile => Path.Combine(DataDir, "queue.wal");
     public static string LogDir => Path.Combine(DataDir, "logs");
     public static string TmpDir => Path.Combine(DataDir, "tmp");           // ffmpeg 预览样本 / 缩略图 / curl 临时文件
+    public static string ThumbCacheDir => Path.Combine(DataDir, "thumbs"); // 缩略图磁盘缓存（复探同一页秒出）
     public static string Wv2DataDir => Path.Combine(DataDir, "wv2data");   // WebView2 探测用的 UserDataFolder
 
     /// 默认下载目录：%USERPROFILE%\Downloads\Rip

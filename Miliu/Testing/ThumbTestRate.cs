@@ -6,6 +6,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -228,7 +229,7 @@ public static class ThumbTestRate
                 if (v > lastVal) { increases++; lastVal = v; }
                 var t = win.ThumbProgressText.Text ?? "";
                 if (t.Contains('%')) sawPercent = true;
-                if (t.Contains("链")) sawChains = true;
+                if (Regex.IsMatch(t.Trim(), @"^\d+%$")) sawChains = true;   // 极简样式：文案只有百分比
                 if (!shot30 && v >= 30) { shot30 = true; CaptureThumbBox(win, "30"); }
                 if (!shot70 && v >= 70) { shot70 = true; CaptureThumbBox(win, "70"); }
                 if (!shot100 && v >= 100) { shot100 = true; CaptureThumbBox(win, "100"); }
@@ -242,7 +243,7 @@ public static class ThumbTestRate
             win.DetailThumb.Source = null;
             win.ThumbProgressOverlay.Visibility = Visibility.Visible;
             win.ThumbProgressBar.Value = 60;
-            win.ThumbProgressText.Text = "缩略图加载中 60% · 2.4s · 3/12 链";
+            win.ThumbProgressText.Text = "60%";
             await Task.Delay(120);
             Console.WriteLine($"THUMBUI_GEOM overlay Actual={win.ThumbProgressOverlay.ActualWidth}x{win.ThumbProgressOverlay.ActualHeight} " +
                 $"Width={win.ThumbProgressOverlay.Width} HAlign={win.ThumbProgressOverlay.HorizontalAlignment} " +
@@ -259,7 +260,7 @@ public static class ThumbTestRate
         if (sawVisible)
         {
             Check(increases >= 2, "thumbuiA-progress-moves", $"进度数值递增 {increases} 次（末值 {lastVal:0}）");
-            Check(sawPercent && sawChains, "thumbuiA-progress-text", $"文案含百分比={sawPercent} 链数={sawChains}");
+            Check(sawPercent && sawChains, "thumbuiA-progress-text", $"文案含百分比={sawPercent} 纯百分比格式={sawChains}");
             Check(sawHidden, "thumbuiA-overlay-hidden", "完成后进度条消失");
         }
         else
@@ -294,13 +295,13 @@ public static class ThumbTestRate
                     if (v > last2) { inc2++; last2 = v; }
                     var t = win.ThumbProgressText.Text ?? "";
                     if (t.Contains('%')) pct2 = true;
-                    if (t.Contains("链")) chains2 = true;
+                    if (Regex.IsMatch(t.Trim(), @"^\d+%$")) chains2 = true;   // 极简样式：文案只有百分比
                 }
                 else if (vis2) { hid2 = true; break; }
             }
             Check(vis2, "thumbuiB-overlay-visible", "关预取后进度条可见");
             Check(inc2 >= 2, "thumbuiB-progress-moves", $"进度数值递增 {inc2} 次（末值 {last2:0}）");
-            Check(pct2 && chains2, "thumbuiB-progress-text", $"文案含百分比={pct2} 链数={chains2}");
+            Check(pct2 && chains2, "thumbuiB-progress-text", $"文案含百分比={pct2} 纯百分比格式={chains2}");
             Check(hid2, "thumbuiB-overlay-hidden", "完成后进度条消失");
             Check(win.DetailThumb.Source != null, "thumbuiB-image-set", win.DetailThumb.Source != null ? "封面已设置" : "封面为空");
         }

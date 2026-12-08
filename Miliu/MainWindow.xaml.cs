@@ -283,17 +283,15 @@ public sealed partial class MainWindow : Window
         ThumbProgressOverlay.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
         if (!on) return;
         ThumbProgressBar.Value = 0;
-        ThumbProgressText.Text = "缩略图加载中…";
+        ThumbProgressText.Text = "0%";
     }
 
-    /// 进度回调：真实信号（各链已用时间/预算 + 已完成链数），100ms 心跳
+    /// 进度回调：真实信号（各链已用时间/预算 + 已完成链数），100ms 心跳；界面只显示百分比
     private void ShowThumbProgressValue(Preview.ThumbProgress p, int seq)
     {
         if (seq != _thumbSeq) return;
         ThumbProgressBar.Value = p.Percent;
-        ThumbProgressText.Text = p.Total > 0
-            ? $"缩略图加载中 {p.Percent}% · {p.ElapsedSec:F1}s · {p.Done}/{p.Total} 链"
-            : $"缩略图加载中 {p.Percent}% · {p.Stage}";
+        ThumbProgressText.Text = $"{p.Percent}%";
     }
 
     private async void OnPreview(object sender, RoutedEventArgs e)
