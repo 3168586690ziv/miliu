@@ -218,6 +218,7 @@ public sealed class ProbeService
 
         // ── 分片收口与同族聚合（对齐 Mac 版 segment-filter 语义）──
         merged = AggregateFamilies(merged);
+        merged = FilterPageJunk(merged, result.FinalUrl);
 
         merged = merged
             .OrderByDescending(c => c.Tiers.Count)
@@ -440,6 +441,36 @@ public sealed class ProbeService
             return $"{u.Scheme}://{u.Host}{u.AbsolutePath}" + (rebuilt.Length > 0 ? "?" + rebuilt : "");
         }
         catch { return url; }
+    }
+
+    /// 过滤「页面杂物」：页面自己（FinalUrl 同 host）有带档位的正片时，第三方 host 的
+    /// 无档位视频行不可能是镜像（镜像在聚合时已并入主行），只能是广告/站点推广片——过滤。
+    /// 实测 hanime2 409661：playhubconnect.com/bn/...（bn=banner 广告，含 -alt 备选）×3、
+    /// bkcdn.net/library/895482（全站推广片，100063 与 409661 两页同 id）——4 行全中。
+    /// 安全阀：页面没有「同 host 带档位」的正片时一律不过滤（有些站正片就放在第三方 CDN，
+    /// 没档位信息；此时任何第三方行都可能是正片，宁多勿杀）。
+    public static List<MediaCandidate> FilterPageJunk(List<MediaCandidate> rows, string finalUrl)
+    {
+        string? pageHost = null;
+        try { if (!string.IsNullOrEmpty(finalUrl)) pageHost = new Uri(finalUrl).Host; } catch { }
+        if (pageHost == null) return rows;
+        if (!rows.Any(r => r.Kind == "Video" && r.Tiers.Count > 0 && HostOf(r.Url) == pageHost)) return rows;
+        var kept = new List<MediaCandidate>(rows.Count);
+        foreach (var r in rows)
+        {
+            if (r.Kind == "Video" && r.Tiers.Count == 0 && HostOf(r.Url) is string h && h != pageHost)
+            {
+                RdLog.Info("probe", $"过滤页面杂物（第三方无档位视频行）{r.Url}");
+                continue;
+            }
+            kept.Add(r);
+        }
+        return kept;
+    }
+
+    private static string? HostOf(string url)
+    {
+        try { return new Uri(url).Host; } catch { return null; }
     }
 
     private static List<MediaCandidate> AggregateFamilies(List<MediaCandidate> list)

@@ -276,7 +276,9 @@ public sealed class StaticProbe
             string abs;
             try
             {
-                var cleaned = raw.Replace("\\/", "/").Trim();
+                // HTML 实体必须解码：实测 100063 页 src 里的 &amp; 不解码会毁掉签名识别（expires 断开）
+                // 与同族合并（身份键多出 amp;expires 参数），多出一行「无档位」
+                var cleaned = SubpageLinks.DecodeBasicEntities(raw.Replace("\\/", "/").Trim());
                 if (cleaned.StartsWith("//")) cleaned = baseUri.Scheme + ":" + cleaned;
                 abs = new Uri(pageUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? new Uri(pageUrl) : baseUri, cleaned).AbsoluteUri;
             }
