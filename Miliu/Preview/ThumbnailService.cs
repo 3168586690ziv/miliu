@@ -3,6 +3,7 @@
 //   而日志里同一视频的镜像链其实能成功（14004B）。所以改为按「档位优先 + 镜像回退」逐条试。
 using System.Collections.Concurrent;
 using System.IO;
+using System.Net.Http;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Miliu.Infra;
@@ -28,14 +29,19 @@ public static class ThumbnailService
     private static string MediaCacheKey(MediaCandidate c) =>
         ProbeService.IdentityKey(c.Url) + "|" + string.Join(",", c.Tiers);
 
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
+
     private static async Task<ImageSource?> LoadAsync(MediaCandidate c, string? referer, CancellationToken ct)
     {
         await Gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            // 候选链：合并行在前（当前选中的），随后同档位的镜像链。
-            // 抽帧失败多半是链过期/403，换一条镜像常常就成 —— 实测日志里同一视频的
-            // 主站 1080p 失败、镜像 720p 成功（14004B）。
+            // 图片不走 ffmpeg：直接把图片本身当缩略图（ffmpeg 对 webp/png 静态图会
+            // 报 "no packets" 或超时，实测 GitHub 页面全失败）。
+            if (c.Kind == "Image")
+                return await LoadImageDirectAsync(c.Url, ct).ConfigureAwait(false);
+
+            // 候选链：带签名的优先（无签名的静态链常 403），逐条回退。
             foreach (var url in CandidateUrls(c))
             {
                 ct.ThrowIfCancellationRequested();
@@ -59,6 +65,31 @@ public static class ThumbnailService
             return null;
         }
         finally { Gate.Release(); }
+    }
+
+    /// 图片直连加载：下载字节 → BitmapImage → Freeze（10s 超时，失败返回 null）。
+    private static async Task<ImageSource?> LoadImageDirectAsync(string url, CancellationToken ct)
+    {
+        try
+        {
+            using var resp = await Http.GetAsync(url, ct).ConfigureAwait(false);
+            resp.EnsureSuccessStatusCode();
+            var bytes = await resp.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
+            if (bytes.Length < 100) return null;
+            var bmp = new BitmapImage();
+            bmp.BeginInit();
+            bmp.CacheOption = BitmapCacheOption.OnLoad;
+            bmp.StreamSource = new MemoryStream(bytes);
+            bmp.EndInit();
+            bmp.Freeze();
+            RdLog.Info("thumb", $"图片直显 {bytes.Length}B :: {url}");
+            return bmp;
+        }
+        catch (Exception ex)
+        {
+            RdLog.Warn("thumb", $"图片直显失败 {ex.GetType().Name} :: {url}");
+            return null;
+        }
     }
 
     /// 候选链顺序：带签名的链优先（实测无签名的静态链 403，带 secure 的镜像链可抽帧），
