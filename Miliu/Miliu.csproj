@@ -28,6 +28,13 @@
     <Message Importance="high" Text="版本信息由 count-code-lines.ps1 打印（CODE_LINES / FIX_ROUND / DISPLAY_VERSION）" />
   </Target>
 
+  <!-- exe 属性版本号联动（评估期静态导入式）：count-code-lines.ps1 生成 version.props，此处评估期 Import。
+       不要改成 target 内动态赋值——程序集属性清单 @(AssemblyAttributesToGenerate) 在评估期从属性烤定，
+       target 里改属性对 CoreGenerateAssemblyInfo 完全不可见（实测踩坑：MSB4044 / 增量缓存击穿不了）。
+       本构建生成、下次构建生效；安装包流程先跑脚本再编译，全程新鲜。 -->
+  <Import Project="$(MSBuildThisFileDirectory)..\build\generated\version.props"
+          Condition="Exists('$(MSBuildThisFileDirectory)..\build\generated\version.props')" />
+
   <!-- 成品化：发布时随包带上 ffmpeg（HLS 合流/预览/缩略图必需）与 version.txt（版本号显示必需） -->
   <Target Name="BundleRuntime" AfterTargets="Publish">
     <Copy SourceFiles="..\tools\ffmpeg.exe" DestinationFolder="$(PublishDir)" Condition="Exists('..\tools\ffmpeg.exe')" />
