@@ -65,6 +65,16 @@ public sealed partial class MainWindow : Window
         CandidateList.ItemsSource = q.ToList();
     }
 
+    /// 测试钩子：注入探测结果（不改真实探测状态，仅 uigeomtest 用）。
+    internal void SetProbeForTest(ProbeResult? r) => _lastProbe = r;
+
+    /// 测试钩子：取当前列表实际显示的候选（用于校验内容过滤器）。
+    internal List<MediaCandidate> VisibleCandidatesForTest() =>
+        (CandidateList.ItemsSource as IEnumerable<MediaCandidate>)?.ToList() ?? new List<MediaCandidate>();
+
+    /// 测试钩子：读/写上次探测结果。
+    internal ProbeResult? LastProbeForTest => _lastProbe;
+
     /// 进度条「后浪推前浪」：把共享渐变刷的 X 平移一个周期（1.5 倍条宽），靠 RepeatBehavior 无限循环。
     /// 周期里只有中段 16% 是亮带，所以任何时刻最多一条波纹：扫到头 → 空一小段 → 下一条从左边推进来。
     /// 只有「下载中」的行会用这把刷子（见 XAML 里的 DataTrigger），其余状态是静止纯色。
@@ -157,26 +167,33 @@ public sealed partial class MainWindow : Window
                 .ThenByDescending(c => c.Kind == "Manifest" ? 2 : c.Kind == "Video" ? 1 : 0)
                 .ToList();
             _lastProbe = merged;
-            CandidateList.ItemsSource = merged.Candidates;
+            // 必须走过滤器：直接塞 merged.Candidates 会绕过「只显示视频/只显示图片」，
+            // 探测后把全部 50+ 条图片也铺出来（实测症状：开了只显示视频却看到一堆 image）。
+            ApplyFilter();
+            var shown = (CandidateList.ItemsSource as IEnumerable<MediaCandidate>)?.ToList()
+                        ?? merged.Candidates;
 
             // 自动选中首个视频行并等缩略图：Mac 版语义「缩略图成功才算探测完成」——
             // 先报「探测中…（正在取缩略图）」，拿到图或确认失败后再定格状态，用户不会
             // 看到「OK」之后封面还空着等半天。
-            var first = merged.Candidates.FirstOrDefault(c => c.Kind is "Video" or "Manifest")
-                        ?? merged.Candidates.FirstOrDefault();
+            var first = shown.FirstOrDefault(c => c.Kind is "Video" or "Manifest")
+                        ?? shown.FirstOrDefault();
             if (first != null)
             {
                 CandidateList.SelectedItem = first;
-                ProbeStatus.Text = $"探测完成，正在取缩略图…（候选 {merged.Candidates.Count}）";
+                ProbeStatus.Text = $"探测完成，正在取缩略图…（候选 {shown.Count}/{merged.Candidates.Count}）";
                 var referer = string.IsNullOrEmpty(merged.FinalUrl) ? null : merged.FinalUrl;
                 var img = await Preview.ThumbnailService.GetAsync(first, referer);
+                var filterNote = shown.Count != merged.Candidates.Count
+                    ? $"（已过滤，共 {merged.Candidates.Count}）" : "";
                 ProbeStatus.Text = (img != null ? "OK" : "OK（缩略图不可用）")
-                                 + $"　候选 {merged.Candidates.Count}（{urls.Count} 个网址去重后）"
+                                 + $"　候选 {shown.Count}{filterNote}（{urls.Count} 个网址去重后）"
                                  + (merged.Title != null ? "　" + merged.Title : "");
             }
             else
             {
-                ProbeStatus.Text = $"OK　候选 0（{urls.Count} 个网址去重后）";
+                var why = merged.Candidates.Count > 0 ? "（已按内容过滤隐藏）" : "";
+                ProbeStatus.Text = $"OK　候选 0{why}（{urls.Count} 个网址去重后，原始 {merged.Candidates.Count} 条）";
             }
         }
         catch (Exception ex)

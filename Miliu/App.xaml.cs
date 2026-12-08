@@ -1397,6 +1397,43 @@ public partial class App : Application
                 }
             }
 
+            // ---- 6c. 内容过滤器必须生效（回归：曾漏在 OnProbe 里直接塞 ItemsSource，
+            //      导致开了「只显示视频」仍看到一堆 image）----
+            {
+                var sample = new List<MediaCandidate>
+                {
+                    new() { Url = "https://x/v/a.mp4", Kind = "Video", Ext = "mp4", Tiers = { "720p" } },
+                    new() { Url = "https://x/i/b.jpg", Kind = "Image", Ext = "jpg" },
+                    new() { Url = "https://x/i/c.png", Kind = "Image", Ext = "png" },
+                    new() { Url = "https://x/v/d.m3u8", Kind = "Manifest", Ext = "m3u8" },
+                };
+                var saved = win.LastProbeForTest;
+                win.SetProbeForTest(new ProbeResult { Candidates = sample, Status = "OK" });
+
+                win.PrefVideoOnly.IsChecked = true; win.PrefImageOnly.IsChecked = false;
+                await PumpAsync(win, 2);
+                var afterVideo = win.VisibleCandidatesForTest();
+                Check(afterVideo.Count == 2 && afterVideo.All(c => c.Kind != "Image"),
+                    "uigeom-filter-video-only",
+                    $"只显示视频 → {afterVideo.Count} 条（{string.Join(",", afterVideo.Select(c => c.Kind))}，应为 2 条且无 Image）");
+
+                win.PrefVideoOnly.IsChecked = false; win.PrefImageOnly.IsChecked = true;
+                await PumpAsync(win, 2);
+                var afterImage = win.VisibleCandidatesForTest();
+                Check(afterImage.Count == 2 && afterImage.All(c => c.Kind == "Image"),
+                    "uigeom-filter-image-only",
+                    $"只显示图片 → {afterImage.Count} 条（{string.Join(",", afterImage.Select(c => c.Kind))}，应为 2 条且全 Image）");
+
+                win.PrefVideoOnly.IsChecked = true; win.PrefImageOnly.IsChecked = true;
+                await PumpAsync(win, 2);
+                Check(win.VisibleCandidatesForTest().Count == 0, "uigeom-filter-both-empty",
+                    $"同开两个开关 → {win.VisibleCandidatesForTest().Count} 条（应 0）");
+
+                win.PrefVideoOnly.IsChecked = false; win.PrefImageOnly.IsChecked = false;
+                await PumpAsync(win, 2);
+                win.SetProbeForTest(saved);
+            }
+
             // ---- 7. 设置页：控件在页内、互不重叠（Mac UIX-4..9 等价）----
             var setRect = RectOf(win, win.PageSettings);
             var setControls = new List<FrameworkElement> { win.PrefDownloadDir, win.PrefPerf, win.LabelDownloadDir, win.LabelPerf, win.PrefVideoOnly, win.PrefImageOnly };
