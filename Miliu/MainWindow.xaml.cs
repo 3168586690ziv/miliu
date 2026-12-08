@@ -309,8 +309,10 @@ public sealed partial class MainWindow : Window
                 DownloadHint.Text = plan.Error;
                 return;
             }
-            DownloadHint.Text = plan.Kind == "hls-sample" ? "HLS 抽样预览（前 10 秒）" : "";
-            Preview.PreviewWindow.ShowPreview(_lastProbe?.Title ?? cand.Ext, plan.Source!, plan.Kind == "hls-sample");
+            var isLocal = plan.Kind is "hls-sample" or "direct-sample";
+            DownloadHint.Text = plan.Kind == "hls-sample" ? "HLS 抽样预览（前 10 秒）"
+                             : plan.Kind == "direct-sample" ? "直链抽样预览（前 10 秒）" : "";
+            Preview.PreviewWindow.ShowPreview(_lastProbe?.Title ?? cand.Ext, plan.Source!, isLocal);
         }
         finally { PreviewBtn.IsEnabled = true; }
     }

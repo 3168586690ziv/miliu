@@ -94,6 +94,11 @@ public partial class App : Application
             _ = Miliu.Testing.ThumbTestRate.RunUiAsync(e.Args.Skip(1).ToList());
             return;
         }
+        if (e.Args.Length >= 1 && e.Args[0] == "prevtest")
+        {
+            _ = Miliu.Testing.ThumbTestRate.RunPrevTestAsync(e.Args.Skip(1).ToList());
+            return;
+        }
         if (e.Args.Length >= 1 && e.Args[0] == "probe-site")
         {
             var urls = e.Args.Skip(1).Where(a => !a.StartsWith('-')).ToList();
