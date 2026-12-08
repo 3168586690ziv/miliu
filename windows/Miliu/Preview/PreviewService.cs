@@ -44,7 +44,31 @@ public static class PreviewService
         }
         if (MediaExt.IsVideo(c.Ext) || MediaExt.IsAudio(c.Ext))
         {
-            // 直链：MediaElement 直接播 URL
+            // 直链也先抽前 10 秒到本地再播：WPF MediaElement 带不了 Referer/UA，
+            // 而 hanime2 这类签名链没 Referer 实测 403（下载/抽帧都靠带 Referer 才通）——直播必挂。
+            // 本地样本不受此限；ffmpeg 没就位或抽样失败再退回直播 URL（万一该 CDN 不要 Referer）。
+            var ffmpeg = HlsDownloader.FfmpegPath;
+            if (ffmpeg != null)
+            {
+                // 多链逐试（与抽帧同一套排序：带签名优先、**低档位优先**——实测 1080p 主链
+                // -c copy 也能 20s 超时，而 480p 链几秒就抽完；预览给用户看内容，低档位足够）
+                foreach (var url in ThumbnailService.CandidateUrls(c).Take(4))
+                {
+                    ct.ThrowIfCancellationRequested();
+                    var outExt = MediaExt.IsVideo(c.Ext) ? "mp4" : c.Ext;   // 音频保持原容器（mp3→mp3，-c copy 才合法）
+                    var tmp = Path.Combine(AppPaths.TmpDir, "miliu-preview-" + Guid.NewGuid().ToString("N")[..8] + "." + outExt);
+                    Directory.CreateDirectory(Path.GetDirectoryName(tmp)!);
+                    var args = $"-y -protocol_whitelist file,http,https,tcp,tls,crypto " +
+                               "-user_agent \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36\" " +
+                               (referer != null ? $"-headers \"Referer: {referer}\" " : "") +
+                               $"-i \"{url}\" -t 10 -c copy -movflags +faststart \"{tmp}\"";
+                    var (exit, err) = await RunFfmpeg(ffmpeg, args, ct, TimeSpan.FromSeconds(8));
+                    if (exit == 0 && File.Exists(tmp) && new FileInfo(tmp).Length > 100_000)
+                        return new PreviewPlan(true, "direct-sample", tmp, null, false, false);
+                    try { File.Delete(tmp); } catch { }
+                    RdLog.Warn("preview", $"直链抽样失败 exit={exit} :: {Tail(err, 160)} :: {url}");
+                }
+            }
             return new PreviewPlan(true, "direct", c.Url, null, false, false);
         }
         return new PreviewPlan(false, "unknown", null, "该资源类型不支持预览", false, false);

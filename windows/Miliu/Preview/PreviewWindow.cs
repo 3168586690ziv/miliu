@@ -12,13 +12,15 @@ public sealed class PreviewWindow : Window
     private readonly MediaElement _player;
     private readonly TextBlock _status = new() { Foreground = System.Windows.Media.Brushes.Orange, Margin = new Thickness(10, 0, 0, 0) };
     private Button _muteBtn;
+    private string? _tempSample;   // 我们生成的本地临时样本（hls-sample/direct-sample），关窗即删
 
     public static void ShowPreview(string title, string source, bool isLocalFile)
     {
         if (_instance == null || !_instance.IsLoaded)
             _instance = new PreviewWindow();
+        _instance._tempSample = isLocalFile ? source : null;
         _instance._status.Text = "缓冲中…";
-        _instance._player.Source = isLocalFile ? new Uri(source) : new Uri(source);
+        _instance._player.Source = new Uri(source);
         _instance._player.Play();
         _instance.Show();
         _instance.Activate();
@@ -51,7 +53,12 @@ public sealed class PreviewWindow : Window
             LastChildFill = true,
             Children = { BuildControlBar(), _player },
         };
-        Closed += (_, _) => { try { _player.Close(); } catch { } };
+        Closed += (_, _) =>
+        {
+            try { _player.Close(); } catch { }
+            try { if (_tempSample != null) System.IO.File.Delete(_tempSample); } catch { }
+            _tempSample = null;
+        };
     }
 
     private UIElement BuildControlBar()

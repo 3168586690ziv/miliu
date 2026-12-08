@@ -94,6 +94,11 @@ public partial class App : Application
             _ = Miliu.Testing.ThumbTestRate.RunUiAsync(e.Args.Skip(1).ToList());
             return;
         }
+        if (e.Args.Length >= 1 && e.Args[0] == "prevtest")
+        {
+            _ = Miliu.Testing.ThumbTestRate.RunPrevTestAsync(e.Args.Skip(1).ToList());
+            return;
+        }
         if (e.Args.Length >= 1 && e.Args[0] == "probe-site")
         {
             var urls = e.Args.Skip(1).Where(a => !a.StartsWith('-')).ToList();
@@ -1244,8 +1249,9 @@ public partial class App : Application
 
         _ = Task.Run(async () =>
         {
-            await Task.Delay(TimeSpan.FromSeconds(120));
-            Console.WriteLine("TEST_RESULT stage=uigeom-watchdog status=FAIL reason=120s 超时强退");
+            // 240s：120s 实测会被「同机正开着 Rip 在测」抢 CPU/网络误杀（uigeomtest 47/90 处被强退）
+            await Task.Delay(TimeSpan.FromSeconds(240));
+            Console.WriteLine("TEST_RESULT stage=uigeom-watchdog status=FAIL reason=240s 超时强退");
             Environment.Exit(78);
         });
 

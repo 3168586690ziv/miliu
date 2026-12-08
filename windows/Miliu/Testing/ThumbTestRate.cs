@@ -345,6 +345,42 @@ public static class ThumbTestRate
         }
     }
 
+    /// 预览抽样取证：探测一页 → 首个可预览候选 → PrepareAsync → 断言本地样本就绪。
+    /// 用法：Miliu.exe prevtest <视频页URL>
+    public static async Task RunPrevTestAsync(List<string> args)
+    {
+        var url = args.FirstOrDefault(a => !a.StartsWith('-')) ?? "https://www.hanime2.org/watch?v=409661";
+        int fail = 0;
+        void Check(bool ok, string stage, string reason)
+        {
+            Console.WriteLine($"TEST_RESULT stage={stage} status={(ok ? "PASS" : "FAIL")} reason={reason}");
+            if (!ok) fail++;
+        }
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(TimeSpan.FromSeconds(180));
+            Console.WriteLine("TEST_RESULT stage=prevtest-watchdog status=FAIL reason=180s watchdog exit");
+            Environment.Exit(78);
+        });
+
+        using var dyn = new DynamicProbe();
+        var probe = new ProbeService(dyn);
+        var r = await probe.ProbeAsync(url, CancellationToken.None);
+        var cand = r.Candidates.FirstOrDefault(c => c.Kind is "Video" or "Manifest" && !c.Drm);
+        Check(cand != null, "prevtest-candidate", cand != null ? $"候选 {cand.Kind}/{cand.Ext}" : "无可预览候选");
+        if (cand == null) { Environment.Exit(1); return; }
+
+        var referer = string.IsNullOrEmpty(r.FinalUrl) ? null : r.FinalUrl;
+        var plan = await Miliu.Preview.PreviewService.PrepareAsync(cand, referer);
+        Check(plan.Ok, "prevtest-prepare", plan.Ok ? $"Kind={plan.Kind}" : (plan.Error ?? "失败"));
+        var sampleOk = plan.Ok && plan.Source != null && File.Exists(plan.Source) && new FileInfo(plan.Source).Length > 100_000;
+        Check(sampleOk, "prevtest-sample", plan.Source != null && File.Exists(plan.Source)
+            ? $"本地样本 {new FileInfo(plan.Source).Length / 1024}KB" : "样本缺失/过小");
+        if (plan.Source != null && File.Exists(plan.Source)) File.Delete(plan.Source);
+        Console.WriteLine($"TEST_RESULT stage=prevtest status={(fail == 0 ? "PASS" : "FAIL")} reason=fail={fail}");
+        Environment.Exit(fail == 0 ? 0 : 1);
+    }
+
     // 二次取同一族：应命中内存缓存毫秒级返回（速度优化的对照点）
     private static async Task<int?> CacheHitMsAsync(MediaCandidate fam, string referer)
     {
