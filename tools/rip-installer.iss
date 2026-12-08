@@ -4,7 +4,7 @@
 
 #define MyAppName "Rip"
 #define MyAppExeName "Rip.exe"
-#define MyAppVersion "v5196.48"
+#define MyAppVersion "v6955.48"
 #define MyAppPublisher "3168586690ziv"
 #define MyAppURL "https://github.com/3168586690ziv/miliu"
 #define SourceDir "D:\Projects\miliu-windows\build\publish\win-x64"
