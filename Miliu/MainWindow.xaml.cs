@@ -26,6 +26,7 @@ public sealed partial class MainWindow : Window
     private ProbeService? _svc;
     private ProbeResult? _lastProbe;
     private MediaCandidate? _selected;
+    private int _thumbSeq;   // 缩略图加载序号：过期请求的进度回调不再动 UI
     private readonly ObservableCollection<DownloadRow> _downloadRows = new();
     private Prefs _prefs = Prefs.Load();
 
@@ -183,7 +184,13 @@ public sealed partial class MainWindow : Window
                 CandidateList.SelectedItem = first;
                 ProbeStatus.Text = $"探测完成，正在取缩略图…（候选 {shown.Count}/{merged.Candidates.Count}）";
                 var referer = string.IsNullOrEmpty(merged.FinalUrl) ? null : merged.FinalUrl;
-                var img = await Preview.ThumbnailService.GetAsync(first, referer);
+                // 自动选中会触发 OnCandidateSelected → LoadThumbnailAsync；两条路径用序号守卫，
+                // 谁后发起谁驱动进度条，过期的那条不再动 UI。
+                var seq = ++_thumbSeq;
+                ShowThumbProgress(true, seq);
+                var img = await Preview.ThumbnailService.GetAsync(first, referer, CancellationToken.None,
+                    new Progress<Preview.ThumbProgress>(p => ShowThumbProgressValue(p, seq)));
+                ShowThumbProgress(false, seq);
                 var filterNote = shown.Count != merged.Candidates.Count
                     ? $"（已过滤，共 {merged.Candidates.Count}）" : "";
                 ProbeStatus.Text = (img != null ? "OK" : "OK（缩略图不可用）")
@@ -222,12 +229,36 @@ public sealed partial class MainWindow : Window
     {
         DetailThumb.Source = null;
         var referer = string.IsNullOrEmpty(_lastProbe?.FinalUrl) ? null : _lastProbe?.FinalUrl;
+        var seq = ++_thumbSeq;
+        ShowThumbProgress(true, seq);
         try
         {
-            var img = await Preview.ThumbnailService.GetAsync(c, referer);
+            var img = await Preview.ThumbnailService.GetAsync(c, referer, CancellationToken.None,
+                new Progress<Preview.ThumbProgress>(p => ShowThumbProgressValue(p, seq)));
             if (img != null && _selected == c) DetailThumb.Source = img;
         }
         catch (Exception ex) { RdLog.Warn("thumb", "缩略图异常: " + ex.Message); }
+        finally { ShowThumbProgress(false, seq); }
+    }
+
+    /// 缩略图加载进度条：显示/隐藏（seq 守卫——过期请求不再动 UI）
+    private void ShowThumbProgress(bool on, int seq)
+    {
+        if (seq != _thumbSeq) return;
+        ThumbProgressOverlay.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        if (!on) return;
+        ThumbProgressBar.Value = 0;
+        ThumbProgressText.Text = "缩略图加载中…";
+    }
+
+    /// 进度回调：真实信号（各链已用时间/预算 + 已完成链数），100ms 心跳
+    private void ShowThumbProgressValue(Preview.ThumbProgress p, int seq)
+    {
+        if (seq != _thumbSeq) return;
+        ThumbProgressBar.Value = p.Percent;
+        ThumbProgressText.Text = p.Total > 0
+            ? $"缩略图加载中 {p.Percent}% · {p.ElapsedSec:F1}s · {p.Done}/{p.Total} 链"
+            : $"缩略图加载中 {p.Percent}% · {p.Stage}";
     }
 
     private async void OnPreview(object sender, RoutedEventArgs e)

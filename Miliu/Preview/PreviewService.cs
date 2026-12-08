@@ -99,6 +99,7 @@ public static class PreviewService
         Directory.CreateDirectory(Path.GetDirectoryName(thumb)!);
         var args = $"-y -ss 3 -protocol_whitelist file,http,https,tcp,tls,crypto " +
                    "-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 2 " +
+                   "-analyzeduration 1000000 -probesize 1000000 " +
                    "-user_agent \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36\" " +
                    (referer != null ? $"-headers \"Referer: {referer}\" " : "") +
                    $"-i \"{url}\" -an -sn -frames:v 1 -vf scale=320:-2 -update 1 \"{thumb}\"";

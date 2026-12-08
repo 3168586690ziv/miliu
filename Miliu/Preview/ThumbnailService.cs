@@ -1,7 +1,9 @@
-// ThumbnailService.cs — 缩略图加载：多候选回退 + 内存缓存 + 并发限流。
+// ThumbnailService.cs — 缩略图加载：全链并发竞速 + 内存缓存 + 并发限流 + 实时进度。
 //   历史问题（实测日志）：合并行只带一个 URL，抽帧时那条链可能 403/过期，就整张图空白；
-//   而日志里同一视频的镜像链其实能成功（14004B）。所以改为按「档位优先 + 镜像回退」逐条试。
+//   而日志里同一视频的镜像链其实能成功（14004B）。所以改为多候选并发竞速，首个出图即取消其余。
+//   进度：真实信号驱动——各链已用时间/单链预算 + 已完成链数，映射到 8..95，出图即 100。
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Windows.Media;
@@ -11,18 +13,47 @@ using Miliu.Probe;
 
 namespace Miliu.Preview;
 
+/// 缩略图加载进度（UI 进度条直接绑定）。Percent 0..100 单调不减；Stage 为阶段文案。
+public sealed record ThumbProgress(int Percent, string Stage, int Done, int Total, double ElapsedSec);
+
 public static class ThumbnailService
 {
     // 同一媒体只抽一次（UI 反复点选同一行不重复跑 ffmpeg）
     private static readonly ConcurrentDictionary<string, Lazy<Task<ImageSource?>>> Cache = new(StringComparer.Ordinal);
-    private static readonly SemaphoreSlim Gate = new(4, 4);   // 最多 2 个 ffmpeg 并发，免得拖慢探测
+    private static readonly SemaphoreSlim Gate = new(6, 6);   // 全局 ffmpeg 并发上限（竞速 6 条链同时跑）
+
+    private const int RaceCap = 6;            // 单个媒体同时竞速的链数上限
+    private const int ChainTimeoutSec = 12;   // 单链预算：竞速下墙钟不再叠加，12s 足够慢 CDN 出图
 
     /// 取缩略图（成功返回已 Freeze 的 BitmapSource，可跨线程绑定）。失败返回 null。
-    public static Task<ImageSource?> GetAsync(MediaCandidate c, string? referer, CancellationToken ct = default)
+    /// progress：实时进度（首个调用方驱动；复用缓存/进行中请求的调用方只收到「复用」与终态）。
+    public static Task<ImageSource?> GetAsync(MediaCandidate c, string? referer, CancellationToken ct = default,
+        IProgress<ThumbProgress>? progress = null)
     {
         var key = MediaCacheKey(c);
-        return Cache.GetOrAdd(key, _ => new Lazy<Task<ImageSource?>>(
-            () => LoadAsync(c, referer, ct), LazyThreadSafetyMode.ExecutionAndPublication)).Value;
+        if (Cache.TryGetValue(key, out var existing))
+        {
+            if (progress != null) _ = ReportSharedAsync(existing.Value, progress);
+            return existing.Value;
+        }
+        var mine = new Lazy<Task<ImageSource?>>(
+            () => LoadAsync(c, referer, ct, progress), LazyThreadSafetyMode.ExecutionAndPublication);
+        var actual = Cache.GetOrAdd(key, mine);
+        if (!ReferenceEquals(actual, mine) && progress != null)
+            _ = ReportSharedAsync(actual.Value, progress);
+        return actual.Value;
+    }
+
+    /// 复用进行中/已完成的请求时：上报「复用」与终态（不重复驱动进度，避免进度条乱跳）
+    private static async Task ReportSharedAsync(Task<ImageSource?> task, IProgress<ThumbProgress> progress)
+    {
+        try
+        {
+            progress.Report(new ThumbProgress(8, "复用进行中的请求", 0, 0, 0));
+            var img = await task.ConfigureAwait(false);
+            progress.Report(new ThumbProgress(100, img != null ? "就绪" : "不可用", 0, 0, 0));
+        }
+        catch { /* 复用路径的进度上报失败不影响主流程 */ }
     }
 
     /// 缓存键：URL 去掉签名参数（同一条链换签名不该重新抽帧）
@@ -31,54 +62,98 @@ public static class ThumbnailService
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
 
-    private static async Task<ImageSource?> LoadAsync(MediaCandidate c, string? referer, CancellationToken ct)
+    private static async Task<ImageSource?> LoadAsync(MediaCandidate c, string? referer, CancellationToken ct,
+        IProgress<ThumbProgress>? progress)
     {
+        var sw = Stopwatch.StartNew();
+
         // 图片不走 ffmpeg：直接把图片本身当缩略图（ffmpeg 对 webp/png 静态图会
         // 报 "no packets" 或超时，实测 GitHub 页面全失败）。
         if (c.Kind == "Image")
         {
+            progress?.Report(new ThumbProgress(8, "下载图片", 0, 1, 0));
             await Gate.WaitAsync(ct).ConfigureAwait(false);
-            try { return await LoadImageDirectAsync(c.Url, ct).ConfigureAwait(false); }
+            try
+            {
+                var img = await LoadImageDirectAsync(c.Url, ct).ConfigureAwait(false);
+                progress?.Report(new ThumbProgress(100, img != null ? "就绪" : "不可用", 1, 1, sw.Elapsed.TotalSeconds));
+                return img;
+            }
             finally { Gate.Release(); }
         }
 
-        // 候选链并发竞速：每波最多 3 条同时抽帧，第一个出图即取消其余。
-        // 原来逐条串行（单链 12s 超时）：N 条链最坏 N×12s，且单链挂死会把整族拖死——
-        // 实测 409579 首个链超时 12s 后第二条 2.6s 就出图，白等 12s。
-        var urls = CandidateUrls(c).Take(9).ToList();
+        // 全链并发竞速：最多 6 条同时抽帧，第一个出图即取消其余（原来逐条串行 12s：
+        // N 条链最坏 N×12s，单链挂死会把整族拖死——实测 409579 首链超时 12s 后第二条 2.6s 出图）。
+        var urls = CandidateUrls(c).Take(RaceCap).ToList();
+        var total = urls.Count;
+        var done = 0;
+        var finished = 0;   // 终态后不再上报：落败链被取消后的回调会晚到，不能把 100% 打回 76%
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        for (int i = 0; i < urls.Count; i += 3)
+
+        // 进度 = 已完成链占比 + 未完成链的时间进度（单调不减：链完成只会让占比上升）
+        void Report(string stage)
         {
-            var wave = urls.Skip(i).Take(3).Select(u => RaceOneAsync(u, referer, cts.Token)).ToList();
-            while (wave.Count > 0)
+            if (progress == null || Volatile.Read(ref finished) != 0) return;
+            var elapsed = sw.Elapsed.TotalSeconds;
+            var activeFrac = (total - Volatile.Read(ref done)) / (double)Math.Max(total, 1)
+                             * Math.Min(elapsed / ChainTimeoutSec, 1.0);
+            var doneFrac = Volatile.Read(ref done) / (double)Math.Max(total, 1);
+            var pct = (int)Math.Clamp(8 + 87.0 * (doneFrac + activeFrac), 0, 95);
+            progress.Report(new ThumbProgress(pct, stage, Volatile.Read(ref done), total, elapsed));
+        }
+
+        Report("抽帧中");
+        // 100ms 心跳：进度条实时走动（由真实已用时间驱动，不是假动画）
+        using var ticker = new PeriodicTimer(TimeSpan.FromMilliseconds(100));
+        var tickTask = Task.Run(async () =>
+        {
+            try { while (await ticker.WaitForNextTickAsync(cts.Token).ConfigureAwait(false)) Report("抽帧中"); }
+            catch { /* 取消/结束即停 */ }
+        }, CancellationToken.None);
+
+        void OnChainDone() { Interlocked.Increment(ref done); Report("抽帧中"); }
+
+        ImageSource? best = null;
+        try
+        {
+            var tasks = urls.Select(u => RaceOneAsync(u, referer, cts.Token, OnChainDone)).ToList();
+            while (tasks.Count > 0)
             {
-                var done = await Task.WhenAny(wave).ConfigureAwait(false);
-                wave.Remove(done);
-                var img = await done.ConfigureAwait(false);
-                if (img != null)
-                {
-                    cts.Cancel();   // 取消落败链（RunFfmpeg 会杀掉进程，不留残留）
-                    return img;
-                }
+                var completedTask = await Task.WhenAny(tasks).ConfigureAwait(false);
+                tasks.Remove(completedTask);
+                var img = await completedTask.ConfigureAwait(false);
+                if (img != null) { best = img; break; }
             }
         }
-        RdLog.Warn("thumb", $"全部候选链抽帧失败 :: {c.Url}");
-        return null;
+        finally
+        {
+            cts.Cancel();   // 取消落败链（RunFfmpeg 会杀进程，不留残留）
+            ticker.Dispose();
+            try { await tickTask.ConfigureAwait(false); } catch { }
+        }
+
+        Volatile.Write(ref finished, 1);   // 终态闸门：此后落败链的晚到回调全部丢弃
+        if (best != null)
+            progress?.Report(new ThumbProgress(100, "就绪", total, total, sw.Elapsed.TotalSeconds));
+        else
+        {
+            RdLog.Warn("thumb", $"全部候选链抽帧失败 :: {c.Url}");
+            progress?.Report(new ThumbProgress(95, "不可用", total, total, sw.Elapsed.TotalSeconds));
+        }
+        return best;
     }
 
     /// 单链抽帧（竞速用）：失败/取消都返回 null，不抛——竞速下单个失败不拖累整族。
-    private static async Task<ImageSource?> RaceOneAsync(string url, string? referer, CancellationToken ct)
+    private static async Task<ImageSource?> RaceOneAsync(string url, string? referer, CancellationToken ct, Action? onDone)
     {
         try
         {
             await Gate.WaitAsync(ct).ConfigureAwait(false);
         }
-        catch { return null; }
+        catch { onDone?.Invoke(); return null; }
         try
         {
-            // 单链放宽到 18s：竞速后墙钟时间不再随链数叠加，慢 CDN 有机会出图（提成功率）；
-            // 失败链被首个成功者取消，不会白等满额。
-            var path = await PreviewService.GenerateThumbnailFromUrlAsync(url, referer, ct, 18).ConfigureAwait(false);
+            var path = await PreviewService.GenerateThumbnailFromUrlAsync(url, referer, ct, ChainTimeoutSec).ConfigureAwait(false);
             if (path == null) return null;
             // 先读进内存再删临时文件：BitmapImage 延迟解码，先删会得到空图。
             byte[] bytes;
@@ -95,7 +170,7 @@ public static class ThumbnailService
             return bmp;
         }
         catch { return null; }
-        finally { Gate.Release(); }
+        finally { Gate.Release(); onDone?.Invoke(); }
     }
 
     /// 图片直连加载：下载字节 → BitmapImage → Freeze（10s 超时，失败返回 null）。
@@ -124,13 +199,23 @@ public static class ThumbnailService
     }
 
     /// 候选链顺序：带签名的链优先（实测无签名的静态链 403，带 secure 的镜像链可抽帧），
-    /// 同签名状态内按档位高低。
+    /// 同签名状态内**低档位优先**——缩略图只要一帧，小文件 Range 取数少、抽帧更快。
     private static IEnumerable<string> CandidateUrls(MediaCandidate c)
     {
         var all = new List<string> { c.Url };
         if (c.FamilyUrls != null) all.AddRange(c.FamilyUrls);
         return all.Distinct(StringComparer.Ordinal)
             .OrderByDescending(u => ProbeService.LinkExpiryEpochPublic(u) > 0)
+            .ThenBy(TierNumber)
             .ToList();
+    }
+
+    /// 档位数字（480p→480；无档位→排最后）。只用于排序，不影响档位显示。
+    private static int TierNumber(string url)
+    {
+        var tier = QualityFamily.TierFromUrl(url);
+        if (tier == null) return int.MaxValue;
+        var digits = new string(tier.TakeWhile(char.IsDigit).ToArray());
+        return int.TryParse(digits, out var n) ? n : int.MaxValue;
     }
 }

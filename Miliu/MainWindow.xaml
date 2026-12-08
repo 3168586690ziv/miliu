@@ -103,7 +103,20 @@
                             <!-- 封面框：固定 436×256 且无背景，未选资源时不可见；有图时图按 Uniform 缩在框内，不会撑爆面板 -->
                             <Border x:Name="DetailThumbBox" Width="436" Height="256"
                                     HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14.38,9,0">
-                                <Image x:Name="DetailThumb" Stretch="Uniform" />
+                                <Grid>
+                                    <Image x:Name="DetailThumb" Stretch="Uniform" />
+                                    <!-- 缩略图加载进度：仅加载中显示；空闲时 Collapsed，几何导出会剪枝，不影响 uigeomtest -->
+                                    <Border x:Name="ThumbProgressOverlay" Visibility="Collapsed"
+                                            Background="#99000000" VerticalAlignment="Bottom">
+                                        <StackPanel Margin="10,0,10,10">
+                                            <TextBlock x:Name="ThumbProgressText" Text="缩略图加载中…"
+                                                       Foreground="#FFFFFF" FontSize="12" Margin="0,0,0,6" />
+                                            <ProgressBar x:Name="ThumbProgressBar" Height="8"
+                                                         Minimum="0" Maximum="100" Value="0"
+                                                         Background="#40FFFFFF" Foreground="{StaticResource WaveBrush}" />
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
                             </Border>
                         </Grid>
                     </DockPanel>

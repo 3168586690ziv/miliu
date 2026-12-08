@@ -89,6 +89,11 @@ public partial class App : Application
                 _ = RunThumbTestAsync(thumbArgs.Where(a => !a.StartsWith('-')).ToList());
             return;
         }
+        if (e.Args.Length >= 1 && e.Args[0] == "thumbui")
+        {
+            _ = Miliu.Testing.ThumbTestRate.RunUiAsync(e.Args.Skip(1).ToList());
+            return;
+        }
         if (e.Args.Length >= 1 && e.Args[0] == "probe-site")
         {
             var urls = e.Args.Skip(1).Where(a => !a.StartsWith('-')).ToList();
