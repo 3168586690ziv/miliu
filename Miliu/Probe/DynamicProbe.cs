@@ -230,6 +230,7 @@ public sealed class DynamicProbe : IDisposable
         _netUrls.Clear();             // 每个 URL 独立收集，不跨站混入
         var navCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var navTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var domTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var sw = System.Diagnostics.Stopwatch.StartNew();
 
         EventHandler<CoreWebView2NavigationCompletedEventArgs>? onDone = null;
@@ -240,16 +241,26 @@ public sealed class DynamicProbe : IDisposable
             navTcs.TrySetResult(e.IsSuccess);
         };
         _wv.CoreWebView2.NavigationCompleted += onDone;
+        EventHandler<CoreWebView2DOMContentLoadedEventArgs>? onDom = null;
+        onDom = (_, _) =>
+        {
+            _wv.CoreWebView2.DOMContentLoaded -= onDom;
+            RdLog.Info("dyn", $"DOMContentLoaded ms={sw.ElapsedMilliseconds}");
+            domTcs.TrySetResult(true);
+        };
+        _wv.CoreWebView2.DOMContentLoaded += onDom;
 
         _wv.CoreWebView2.Navigate(url);
-        bool ok;
         try
         {
-            ok = await navTcs.Task.WaitAsync(TimeSpan.FromSeconds(navTimeoutSec), navCts.Token);
+            // 快路径：DOMContentLoaded 先到就不等完整 load——广告/统计请求把 load 拖到 10–25s
+            // （实测 hanime2 每页），而媒体清单在 DOMContentLoaded 后 3s 窗口期内大多已注入。
+            await Task.WhenAny(navTcs.Task, domTcs.Task).WaitAsync(TimeSpan.FromSeconds(navTimeoutSec), navCts.Token);
         }
         catch (TimeoutException)
         {
             _wv.CoreWebView2.NavigationCompleted -= onDone;
+            _wv.CoreWebView2.DOMContentLoaded -= onDom;
             return new DynamicResult(false, null, new List<string>(), "导航超时（" + navTimeoutSec + "s）", (int)sw.ElapsedMilliseconds);
         }
 
@@ -261,51 +272,78 @@ public sealed class DynamicProbe : IDisposable
         string? title = null;
         // 播放器身份表：url → family（跨 CDN 的同一段视频靠它认出同族）
         var families = new Dictionary<string, string>(StringComparer.Ordinal);
-        try
+
+        // 采集一遍（DOM 媒体 + performance 资源 + 网络层 URL + body-scan + WebSocket 帧）；可多次调用累积
+        async Task CollectOnceAsync()
         {
-            // 渲染器卡死时 ExecuteScriptAsync 永不返回（实测 binancezh.info：导航 1ms 失败后整体挂起 >12 分钟）——必须限时
-            string raw;
-            try { raw = await _wv.CoreWebView2.ExecuteScriptAsync(CollectJs).WaitAsync(TimeSpan.FromSeconds(15)); }
-            catch (TimeoutException) { RdLog.Warn("dyn", "ExecuteScript 超时 15s（渲染器无响应），按空结果继续"); raw = "{}"; }
-            using var doc = JsonDocument.Parse(raw);
-            if (doc.RootElement.TryGetProperty("dom", out var dom))
-                foreach (var v in dom.EnumerateArray()) media.Add(v.GetString() ?? "");
-            // 播放器身份表：url → family（跨 CDN 的同一段视频靠它认出同族）
-            if (doc.RootElement.TryGetProperty("media", out var mediaArr))
+            try
             {
-                foreach (var m in mediaArr.EnumerateArray())
+                // 渲染器卡死时 ExecuteScriptAsync 永不返回（实测 binancezh.info：导航 1ms 失败后整体挂起 >12 分钟）——必须限时
+                string raw;
+                try { raw = await _wv.CoreWebView2.ExecuteScriptAsync(CollectJs).WaitAsync(TimeSpan.FromSeconds(15)); }
+                catch (TimeoutException) { RdLog.Warn("dyn", "ExecuteScript 超时 15s（渲染器无响应），按空结果继续"); raw = "{}"; }
+                using var doc = JsonDocument.Parse(raw);
+                if (doc.RootElement.TryGetProperty("dom", out var dom))
+                    foreach (var v in dom.EnumerateArray()) media.Add(v.GetString() ?? "");
+                // 播放器身份表：url → family（跨 CDN 的同一段视频靠它认出同族）
+                if (doc.RootElement.TryGetProperty("media", out var mediaArr))
                 {
-                    var u = m.TryGetProperty("url", out var uu) ? uu.GetString() : null;
-                    var f = m.TryGetProperty("family", out var ff) ? ff.GetString() : null;
-                    if (!string.IsNullOrEmpty(u) && !string.IsNullOrEmpty(f)) families[u] = f;
+                    foreach (var m in mediaArr.EnumerateArray())
+                    {
+                        var u = m.TryGetProperty("url", out var uu) ? uu.GetString() : null;
+                        var f = m.TryGetProperty("family", out var ff) ? ff.GetString() : null;
+                        if (!string.IsNullOrEmpty(u) && !string.IsNullOrEmpty(f)) families[u] = f;
+                    }
+                }
+                if (doc.RootElement.TryGetProperty("perf", out var perf))
+                    foreach (var v in perf.EnumerateArray()) media.Add(v.GetString() ?? "");
+                if (doc.RootElement.TryGetProperty("title", out var t))
+                {
+                    var tt = t.GetString();
+                    if (!string.IsNullOrWhiteSpace(tt))
+                    {
+                        tt = tt.Replace("&nbsp;", " ").Trim();
+                        if (tt.Length > 300) tt = tt[..300];
+                        title ??= tt;
+                    }
                 }
             }
-            if (doc.RootElement.TryGetProperty("perf", out var perf))
-                foreach (var v in perf.EnumerateArray()) media.Add(v.GetString() ?? "");
-            if (doc.RootElement.TryGetProperty("title", out var t))
+            catch (Exception ex)
             {
-                title = t.GetString();
-                if (!string.IsNullOrWhiteSpace(title))
-                {
-                    title = title.Replace("&nbsp;", " ").Trim();
-                    if (title.Length > 300) title = title[..300];
-                }
+                RdLog.Warn("dyn", "ExecuteScript 失败: " + ex.Message);
             }
-        }
-        catch (Exception ex)
-        {
-            RdLog.Warn("dyn", "ExecuteScript 失败: " + ex.Message);
-        }
-        foreach (var u in _netUrls) media.Add(u.Key);
-        lock (_bodiesGate)
-        {
-            media.AddRange(_bodyHits);   // body-scan：接口响应体 JSON/文本里发现的媒体 URL
-            _bodyHits.Clear();
-            media.AddRange(_wsHits);     // WebSocket 帧：文本/JSON 帧内的媒体 URL
-            _wsHits.Clear();
+            foreach (var u in _netUrls) media.Add(u.Key);
+            lock (_bodiesGate)
+            {
+                media.AddRange(_bodyHits);   // body-scan：接口响应体 JSON/文本里发现的媒体 URL
+                _bodyHits.Clear();
+                media.AddRange(_wsHits);     // WebSocket 帧：文本/JSON 帧内的媒体 URL
+                _wsHits.Clear();
+            }
         }
 
-        return new DynamicResult(ok, finalUrl, media.Where(s => !string.IsNullOrEmpty(s)).ToList(), null, (int)sw.ElapsedMilliseconds, title, families);
+        await CollectOnceAsync();
+
+        // 兜底 1：完整 load 还没到 → 再等 2.5s 并补收一次（晚到的网络层 URL 不丢）
+        if (!navTcs.Task.IsCompleted)
+        {
+            try { await navTcs.Task.WaitAsync(TimeSpan.FromSeconds(2.5), navCts.Token); } catch { }
+            await Task.Delay(500, CancellationToken.None);
+            await CollectOnceAsync();
+        }
+        // 兜底 2：仍零媒体 → 完整等 load 再等 3s 重收（旧语义，保证快路径不丢发现）
+        if (media.Count == 0 && !navTcs.Task.IsCompleted)
+        {
+            try { await navTcs.Task.WaitAsync(TimeSpan.FromSeconds(navTimeoutSec), navCts.Token); } catch { }
+            await Task.Delay(3000, CancellationToken.None);
+            await CollectOnceAsync();
+        }
+        _wv.CoreWebView2.DOMContentLoaded -= onDom;
+        _wv.CoreWebView2.NavigationCompleted -= onDone;
+
+        // 拿到媒体即算成功：load 迟迟不完成时旧逻辑会 50s 超时判失败，白丢已到手的清单
+        bool ok = navTcs.Task.IsCompletedSuccessfully ? navTcs.Task.Result : media.Count > 0;
+        return new DynamicResult(ok, finalUrl, media.Where(s => !string.IsNullOrEmpty(s)).Distinct(StringComparer.Ordinal).ToList(), null, (int)sw.ElapsedMilliseconds, title, families);
     }
 
     public void Dispose()
