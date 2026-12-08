@@ -337,10 +337,12 @@ public sealed class DynamicProbe : IDisposable
         {
             try
             {
-                // 渲染器卡死时 ExecuteScriptAsync 永不返回（实测 binancezh.info：导航 1ms 失败后整体挂起 >12 分钟）——必须限时
+                // 渲染器卡死时 ExecuteScriptAsync 永不返回（实测 binancezh.info：导航 1ms 失败后整体挂起 >12 分钟；
+                // 实测 hanime2 409582 渲染器无响应时白等满 15s）——限时 4s：已有静态腿 + 网络层 URL，
+                // 不值得为挂死的渲染器多等，超时按空结果继续。
                 string raw;
-                try { raw = await _wv.CoreWebView2.ExecuteScriptAsync(CollectJs).WaitAsync(TimeSpan.FromSeconds(15)); }
-                catch (TimeoutException) { RdLog.Warn("dyn", "ExecuteScript 超时 15s（渲染器无响应），按空结果继续"); raw = "{}"; }
+                try { raw = await _wv.CoreWebView2.ExecuteScriptAsync(CollectJs).WaitAsync(TimeSpan.FromSeconds(4)); }
+                catch (TimeoutException) { RdLog.Warn("dyn", "ExecuteScript 超时 4s（渲染器无响应），按空结果继续"); raw = "{}"; }
                 using var doc = JsonDocument.Parse(raw);
                 if (doc.RootElement.TryGetProperty("dom", out var dom))
                     foreach (var v in dom.EnumerateArray()) media.Add(v.GetString() ?? "");

@@ -46,6 +46,25 @@ public sealed partial class MainWindow : Window
         PrefImageOnly.IsChecked = _prefs.ImageOnly;
         ApplyFilter();
         StartProgressWave();
+        WarmUpProbe();
+    }
+
+    /// 预热动态腿：窗口加载完就把 WebView2 环境建起来（离屏、全程静音）。
+    /// 实测首屏冷启动要 8.7–18.9s（环境创建 + 首次导航），预热后用户点「探测」时环境已就绪。
+    /// 尽力而为：失败不影响探测（探测路径仍会按需创建）。
+    private void WarmUpProbe()
+    {
+        try
+        {
+            if (_dyn != null) return;
+            _dyn = new DynamicProbe();
+            _dyn.Show();
+            _ = _dyn.EnsureReadyAsync(CancellationToken.None).ContinueWith(t =>
+            {
+                if (t.IsFaulted) RdLog.Warn("dyn", "预热失败（探测时按需重建）: " + t.Exception?.GetBaseException().Message);
+            }, TaskScheduler.Default);
+        }
+        catch (Exception ex) { RdLog.Warn("dyn", "预热异常: " + ex.Message); }
     }
 
     /// 内容过滤（对齐 Mac 版语义）：只显示视频 = 排除图片；只显示图片 = 只保留图片；同开 = 空。
