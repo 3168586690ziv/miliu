@@ -24,6 +24,10 @@ public sealed class MediaCandidate
     /// 只看 URL 形态合不了（实测同一视频的两个 720p 只差域名）。
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? PlayerFamily { get; set; }
+    /// 被合并进本行的同族 URL（含各档位与镜像链）。界面上只显示 Url 一行，
+    /// 但抽帧 / 下载失败时可换这些链重试——实测主站 1080p 403 而镜像 720p 可抽帧。
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? FamilyUrls { get; set; }
 }
 
 public sealed class ProbeResult

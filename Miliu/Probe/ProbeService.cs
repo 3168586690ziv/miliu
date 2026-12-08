@@ -175,8 +175,12 @@ public sealed class ProbeService
                     dTiers.All(t => s.Tiers.Contains(t)));
                 if (hit != null)
                 {
+                    // 关键：不要把镜像链彻底丢掉 —— 静态链常无签名（实测 403），
+                    // 带 secure 的镜像链才是能抽帧/能下的那条。挂到保留行的备用链上。
+                    hit.FamilyUrls ??= new List<string>();
+                    if (!hit.FamilyUrls.Contains(d.Url)) hit.FamilyUrls.Add(d.Url);
                     merged.Remove(d);
-                    RdLog.Info("probe", $"丢弃冗余镜像 {d.Url}（主干={dStem} 档位={string.Join(",", dTiers)} 已被静态腿 {hit.Tiers.Count} 档覆盖）");
+                    RdLog.Info("probe", $"归并冗余镜像 {d.Url}（主干={dStem} 档位={string.Join(",", dTiers)}）到保留行备用链");
                 }
             }
         }
@@ -362,7 +366,9 @@ public sealed class ProbeService
     {
         var m = Regex.Match(url, @"[?&](?:expires|expire|expiry|exp)=(\d{9,12})\b", RegexOptions.IgnoreCase);
         if (m.Success && long.TryParse(m.Groups[1].Value, out var e1) && e1 > 1_000_000_000) return e1;
-        m = Regex.Match(url, @"[?&](?:token|secure|signature|sig)=[^&=]+,(\d{9,12})\b", RegexOptions.IgnoreCase);
+        // secure / token 等签名参数的形式是 `<base64>,<unix秒>`，base64 本身可能含 = 填充，
+        // 所以不能用 [^&=]+（会在第一个 = 处断开，实测漏判全部 secure 链）。
+        m = Regex.Match(url, @"[?&](?:token|secure|signature|sig)=[^&]*,(\d{9,12})\b", RegexOptions.IgnoreCase);
         if (m.Success && long.TryParse(m.Groups[1].Value, out var e2) && e2 > 1_000_000_000) return e2;
         return 0;
     }
@@ -490,6 +496,10 @@ public sealed class ProbeService
                 .ThenByDescending(c => c.Tiers.Count)
                 .ThenByDescending(c => c.Tiers.Select(TierRank).DefaultIfEmpty(0).Max())
                 .First();
+            // 关键：代表行的备用链可能已由「冗余镜像归并」填好（带签名的镜像链），
+            // 换代表时不能丢 —— 否则又退回无签名的静态链（实测 403）。
+            var carriedUrls = family.SelectMany(f => f.FamilyUrls ?? new List<string>()).ToList();
+            carriedUrls.AddRange(rep.FamilyUrls ?? new List<string>());
             var mergedTiers = new SortedSet<string>(StringComparer.Ordinal);
             foreach (var m in family)
             {
@@ -501,6 +511,14 @@ public sealed class ProbeService
                 }
             }
             rep.Tiers = mergedTiers.OrderByDescending(TierRank).ToList();
+            // 保留整族 URL：带签名的链优先（实测无签名的静态链 403，带 secure 的镜像链可抽帧/可下载）
+            var priorUrls = family.Select(f => f.Url).ToList();
+            priorUrls.AddRange(carriedUrls);
+            rep.FamilyUrls = priorUrls
+                .Distinct(StringComparer.Ordinal)
+                .OrderByDescending(u => LinkExpiryEpoch(u) > 0)   // 带签名/未过期的排前面
+                .ThenByDescending(u => QualityFamily.TierFromUrl(u) is { } t ? TierRank(t) : 0)
+                .ToList();
             rep.Source = (rep.Source.Contains("(族") ? rep.Source : rep.Source) + $"(画质族{family.Count})";
             outList.Add(rep);
             foreach (var m in family) claimed[byIdentity.IndexOf(m)] = true;
@@ -533,6 +551,11 @@ public sealed class ProbeService
 
     /// 文件名主干（去掉扩展名与分辨率后缀）：409661-720p.mp4 → 409661；movie-1080p.mp4 → movie
     /// 只用末段，不掺目录（镜像站点的目录结构常不同，末段文件名才是稳定标识）。
+    public static string? FileStemOfPublic(string url) => FileStemOf(url);
+
+    /// 链接是否带未过期签名（供缩略图/下载选链时优先用带签名的）
+    public static long LinkExpiryEpochPublic(string url) => LinkExpiryEpoch(url);
+
     private static string? FileStemOf(string url)
     {
         try

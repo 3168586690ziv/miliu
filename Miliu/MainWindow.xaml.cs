@@ -158,8 +158,26 @@ public sealed partial class MainWindow : Window
                 .ToList();
             _lastProbe = merged;
             CandidateList.ItemsSource = merged.Candidates;
-            ProbeStatus.Text = $"OK　候选 {merged.Candidates.Count}（{urls.Count} 个网址去重后）"
-                             + (merged.Title != null ? "　" + merged.Title : "");
+
+            // 自动选中首个视频行并等缩略图：Mac 版语义「缩略图成功才算探测完成」——
+            // 先报「探测中…（正在取缩略图）」，拿到图或确认失败后再定格状态，用户不会
+            // 看到「OK」之后封面还空着等半天。
+            var first = merged.Candidates.FirstOrDefault(c => c.Kind is "Video" or "Manifest")
+                        ?? merged.Candidates.FirstOrDefault();
+            if (first != null)
+            {
+                CandidateList.SelectedItem = first;
+                ProbeStatus.Text = $"探测完成，正在取缩略图…（候选 {merged.Candidates.Count}）";
+                var referer = string.IsNullOrEmpty(merged.FinalUrl) ? null : merged.FinalUrl;
+                var img = await Preview.ThumbnailService.GetAsync(first, referer);
+                ProbeStatus.Text = (img != null ? "OK" : "OK（缩略图不可用）")
+                                 + $"　候选 {merged.Candidates.Count}（{urls.Count} 个网址去重后）"
+                                 + (merged.Title != null ? "　" + merged.Title : "");
+            }
+            else
+            {
+                ProbeStatus.Text = $"OK　候选 0（{urls.Count} 个网址去重后）";
+            }
         }
         catch (Exception ex)
         {
@@ -189,35 +207,10 @@ public sealed partial class MainWindow : Window
         var referer = string.IsNullOrEmpty(_lastProbe?.FinalUrl) ? null : _lastProbe?.FinalUrl;
         try
         {
-            // 同族内取新鲜签名的候选（裸链 403 时用带签名的 CDN 链抽帧）
-            var thumbCand = c;
-            if (_lastProbe != null)
-            {
-                var id = ProbeService.IdentityKey(c.Url);
-                var fresh = ProbeService.RankForDownload(_lastProbe, DateTimeOffset.UtcNow.ToUnixTimeSeconds())
-                    .FirstOrDefault(x => ProbeService.IdentityKey(x.Url) == id);
-                if (fresh != null) thumbCand = fresh;
-            }
-            var path = await Preview.PreviewService.GenerateThumbnailAsync(thumbCand, referer);
-            if (path != null && _selected == c)
-            {
-                // 必须先把文件读进内存再删：BitmapImage 用 OnLoad 也要先完成解码，
-                // 否则文件被删掉后图像为空（此前就是这里导致部分缩略图空白）。
-                byte[] bytes;
-                try { bytes = await File.ReadAllBytesAsync(path); }
-                catch { return; }
-
-                var bmp = new System.Windows.Media.Imaging.BitmapImage();
-                bmp.BeginInit();
-                bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
-                bmp.StreamSource = new MemoryStream(bytes);   // 从内存读，与临时文件解耦
-                bmp.EndInit();
-                bmp.Freeze();
-                DetailThumb.Source = bmp;
-                try { File.Delete(path); } catch { }          // 内存副本已就绪，可以安全删临时文件
-            }
+            var img = await Preview.ThumbnailService.GetAsync(c, referer);
+            if (img != null && _selected == c) DetailThumb.Source = img;
         }
-        catch { /* 缩略图失败不影响主流程 */ }
+        catch (Exception ex) { RdLog.Warn("thumb", "缩略图异常: " + ex.Message); }
     }
 
     private async void OnPreview(object sender, RoutedEventArgs e)
