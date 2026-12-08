@@ -15,6 +15,22 @@ WebKit · ffmpeg · Objective-C · AppKit.*
 macOS 原生（Objective-C + AppKit）桌面应用：输入一个网址，探测该页面里的视频 / 音频 / 图片资源，
 选择画质档位后下载到本地。
 
+## Windows 版（Rip）
+
+同一工具的 Windows 原生移植，位于 [`windows/`](windows/) 子目录，显示名 **Rip**（R 大写、ip 小写），
+技术栈 **WPF + WebView2**（动态腿用真实 Edge 渲染，与 Mac 版 WebKit 腿同语义）：
+
+- **探测**：静态扫描 + WebView2 动态渲染双腿并行；同视频多画质聚合为一行（档位下拉选择）；
+  页面广告 / 推广杂物自动过滤（第三方无档位行，安全阀防误杀外链正片）。
+- **缩略图**：全链并发竞速抽帧（典型 3-4 秒出图）+ 极简进度条（条 + 百分比）+ 磁盘缓存（复探秒出）。
+- **下载**：直链多连接 + HLS 分片流式，随包 ffmpeg 合流（含 AES-128）；性能档（标准 = 20 连接 / 省电 = 2 连接）。
+- **预览**：直链同样走 ffmpeg 抽前 10 秒本地样本播放（绕开 MediaElement 带不了 Referer/UA 的限制），预览窗关闭即删临时样本。
+- **安装**：`Rip-Setup-v*.exe`（Inno Setup；自包含 .NET 运行时与 ffmpeg，**内置 WebView2 引导器**——系统缺失时安装期静默联网补装，一般新机开箱即用）。
+- **构建**：`dotnet build Miliu/Miliu.csproj`（Debug 出 `Miliu.exe`、Release 出 `Rip.exe`）；安装包入口 `tools/build-installer.ps1`（版本号自动从 `version.txt` 取）。
+- **测试**：全量回归 6 套件 221 断言（`scripts/run-regression.ps1`）+ `qftest` 17 断言（画质判据与杂物过滤）+ `thumbtest -rate` / `prevtest` 真实链路取证。
+- **版本号**：与 Mac 版同一规则 `v<代码行数>.<fixRound>`，构建期自动统计并写入 exe 文件属性。
+- 与 Mac 版的功能对照矩阵（含已登记差异与测试覆盖）见 [`windows/docs/PARITY-MATRIX.md`](windows/docs/PARITY-MATRIX.md)。
+
 ## 界面截图
 
 | 主界面 | 设置页 |
