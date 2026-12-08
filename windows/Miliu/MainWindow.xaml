@@ -175,7 +175,13 @@
                               VerticalContentAlignment="Center" SelectedIndex="1" SelectionChanged="PrefChanged">
                         <ComboBoxItem Content="省电" /><ComboBoxItem Content="标准" />
                     </ComboBox>
-                    <Button x:Name="BtnOpenLogs" Content="打开日志文件夹" Canvas.Left="0" Canvas.Top="180" Width="110" Height="29.2"
+                    <!-- 内容过滤（对齐 Mac 版：两个开关叠加，同开=空） -->
+                    <TextBlock Text="内容过滤" Foreground="#6B7680" Canvas.Left="0" Canvas.Top="150" Width="240.2" />
+                    <CheckBox x:Name="PrefVideoOnly" Content="只显示视频 / 清单" Canvas.Left="0" Canvas.Top="170"
+                              Checked="FilterChanged" Unchecked="FilterChanged" />
+                    <CheckBox x:Name="PrefImageOnly" Content="只显示图片" Canvas.Left="0" Canvas.Top="194"
+                              Checked="FilterChanged" Unchecked="FilterChanged" />
+                    <Button x:Name="BtnOpenLogs" Content="打开日志文件夹" Canvas.Left="0" Canvas.Top="248" Width="110" Height="29.2"
                             Padding="12,6" Click="OnOpenLogs" />
                 </Canvas>
             </Grid>

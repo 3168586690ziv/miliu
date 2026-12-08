@@ -41,8 +41,39 @@ public sealed partial class MainWindow : Window
         VersionText.Text = VersionInfo.Display;
         PrefDownloadDir.Text = _prefs.DownloadDir;
         PrefPerf.SelectedIndex = _prefs.PerformanceStandard ? 1 : 0;
+        PrefVideoOnly.IsChecked = _prefs.VideoOnly;
+        PrefImageOnly.IsChecked = _prefs.ImageOnly;
+        ApplyFilter();
         StartProgressWave();
     }
+
+    /// 内容过滤（对齐 Mac 版语义）：只显示视频 = 排除图片；只显示图片 = 只保留图片；同开 = 空。
+    private void FilterChanged(object sender, RoutedEventArgs e)
+    {
+        if (PrefVideoOnly == null || PrefImageOnly == null) return;
+        _prefs = _prefs with { VideoOnly = PrefVideoOnly.IsChecked == true, ImageOnly = PrefImageOnly.IsChecked == true };
+        _prefs.Save();
+        ApplyFilter();
+    }
+
+    private void ApplyFilter()
+    {
+        if (_lastProbe == null) return;
+        IEnumerable<MediaCandidate> q = _lastProbe.Candidates;
+        if (_prefs.VideoOnly) q = q.Where(c => c.Kind != "Image");
+        if (_prefs.ImageOnly) q = q.Where(c => c.Kind == "Image");
+        CandidateList.ItemsSource = q.ToList();
+    }
+
+    /// 测试钩子：注入探测结果（不改真实探测状态，仅 uigeomtest 用）。
+    internal void SetProbeForTest(ProbeResult? r) => _lastProbe = r;
+
+    /// 测试钩子：取当前列表实际显示的候选（用于校验内容过滤器）。
+    internal List<MediaCandidate> VisibleCandidatesForTest() =>
+        (CandidateList.ItemsSource as IEnumerable<MediaCandidate>)?.ToList() ?? new List<MediaCandidate>();
+
+    /// 测试钩子：读/写上次探测结果。
+    internal ProbeResult? LastProbeForTest => _lastProbe;
 
     /// 进度条「后浪推前浪」：把共享渐变刷的 X 平移一个周期（1.5 倍条宽），靠 RepeatBehavior 无限循环。
     /// 周期里只有中段 16% 是亮带，所以任何时刻最多一条波纹：扫到头 → 空一小段 → 下一条从左边推进来。
@@ -136,9 +167,34 @@ public sealed partial class MainWindow : Window
                 .ThenByDescending(c => c.Kind == "Manifest" ? 2 : c.Kind == "Video" ? 1 : 0)
                 .ToList();
             _lastProbe = merged;
-            CandidateList.ItemsSource = merged.Candidates;
-            ProbeStatus.Text = $"OK　候选 {merged.Candidates.Count}（{urls.Count} 个网址去重后）"
-                             + (merged.Title != null ? "　" + merged.Title : "");
+            // 必须走过滤器：直接塞 merged.Candidates 会绕过「只显示视频/只显示图片」，
+            // 探测后把全部 50+ 条图片也铺出来（实测症状：开了只显示视频却看到一堆 image）。
+            ApplyFilter();
+            var shown = (CandidateList.ItemsSource as IEnumerable<MediaCandidate>)?.ToList()
+                        ?? merged.Candidates;
+
+            // 自动选中首个视频行并等缩略图：Mac 版语义「缩略图成功才算探测完成」——
+            // 先报「探测中…（正在取缩略图）」，拿到图或确认失败后再定格状态，用户不会
+            // 看到「OK」之后封面还空着等半天。
+            var first = shown.FirstOrDefault(c => c.Kind is "Video" or "Manifest")
+                        ?? shown.FirstOrDefault();
+            if (first != null)
+            {
+                CandidateList.SelectedItem = first;
+                ProbeStatus.Text = $"探测完成，正在取缩略图…（候选 {shown.Count}/{merged.Candidates.Count}）";
+                var referer = string.IsNullOrEmpty(merged.FinalUrl) ? null : merged.FinalUrl;
+                var img = await Preview.ThumbnailService.GetAsync(first, referer);
+                var filterNote = shown.Count != merged.Candidates.Count
+                    ? $"（已过滤，共 {merged.Candidates.Count}）" : "";
+                ProbeStatus.Text = (img != null ? "OK" : "OK（缩略图不可用）")
+                                 + $"　候选 {shown.Count}{filterNote}（{urls.Count} 个网址去重后）"
+                                 + (merged.Title != null ? "　" + merged.Title : "");
+            }
+            else
+            {
+                var why = merged.Candidates.Count > 0 ? "（已按内容过滤隐藏）" : "";
+                ProbeStatus.Text = $"OK　候选 0{why}（{urls.Count} 个网址去重后，原始 {merged.Candidates.Count} 条）";
+            }
         }
         catch (Exception ex)
         {
@@ -168,28 +224,10 @@ public sealed partial class MainWindow : Window
         var referer = string.IsNullOrEmpty(_lastProbe?.FinalUrl) ? null : _lastProbe?.FinalUrl;
         try
         {
-            // 同族内取新鲜签名的候选（裸链 403 时用带签名的 CDN 链抽帧）
-            var thumbCand = c;
-            if (_lastProbe != null)
-            {
-                var id = ProbeService.IdentityKey(c.Url);
-                var fresh = ProbeService.RankForDownload(_lastProbe, DateTimeOffset.UtcNow.ToUnixTimeSeconds())
-                    .FirstOrDefault(x => ProbeService.IdentityKey(x.Url) == id);
-                if (fresh != null) thumbCand = fresh;
-            }
-            var path = await Preview.PreviewService.GenerateThumbnailAsync(thumbCand, referer);
-            if (path != null && _selected == c)
-            {
-                var bmp = new System.Windows.Media.Imaging.BitmapImage();
-                bmp.BeginInit();
-                bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
-                bmp.UriSource = new Uri(path);
-                bmp.EndInit();
-                DetailThumb.Source = bmp;
-                try { File.Delete(path); } catch { }
-            }
+            var img = await Preview.ThumbnailService.GetAsync(c, referer);
+            if (img != null && _selected == c) DetailThumb.Source = img;
         }
-        catch { /* 缩略图失败不影响主流程 */ }
+        catch (Exception ex) { RdLog.Warn("thumb", "缩略图异常: " + ex.Message); }
     }
 
     private async void OnPreview(object sender, RoutedEventArgs e)
@@ -323,6 +361,8 @@ public sealed partial class MainWindow : Window
 
 public sealed record Prefs(string DownloadDir, bool PerformanceStandard)
 {
+    public bool VideoOnly { get; init; }
+    public bool ImageOnly { get; init; }
     private static string File => AppPaths.PrefsFile;
     public static Prefs Load()
     {
@@ -333,7 +373,10 @@ public sealed record Prefs(string DownloadDir, bool PerformanceStandard)
             // 被 catch 吞掉后每次启动都回落默认值，等于「下载位置 / 下载性能」从来没存下来过。
             var dir = doc.RootElement.GetProperty("DownloadDir").GetString();
             if (string.IsNullOrWhiteSpace(dir)) dir = AppPaths.DefaultDownloadDir;
-            return new Prefs(dir, doc.RootElement.GetProperty("PerformanceStandard").GetBoolean());
+            var vo = doc.RootElement.TryGetProperty("VideoOnly", out var vp) && vp.GetBoolean();
+            var io = doc.RootElement.TryGetProperty("ImageOnly", out var ip) && ip.GetBoolean();
+            return new Prefs(dir, doc.RootElement.GetProperty("PerformanceStandard").GetBoolean())
+            { VideoOnly = vo, ImageOnly = io };
         }
         catch { return new(AppPaths.DefaultDownloadDir, true); }
     }

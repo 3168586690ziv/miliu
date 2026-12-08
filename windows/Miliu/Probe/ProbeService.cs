@@ -113,7 +113,14 @@ public sealed class ProbeService
                     if (hit.Source.Length < 4) hit.Source += "+dyn";
                     continue;
                 }
-                merged.Add(new MediaCandidate { Url = noFrag, Ext = ext, Kind = MediaExt.KindOf(ext), Source = "dyn" });
+                merged.Add(new MediaCandidate
+                {
+                    Url = noFrag,
+                    Ext = ext,
+                    Kind = MediaExt.KindOf(ext),
+                    Source = "dyn",
+                    PlayerFamily = dyn.Families != null && dyn.Families.TryGetValue(raw, out var fam) ? fam : null,
+                });
             }
             RdLog.Info("probe", $"动态腿 {url} -> 合并后 {merged.Count} 候选");
         }
@@ -137,6 +144,44 @@ public sealed class ProbeService
             catch (Exception ex)
             {
                 RdLog.Warn("probe", $"manifest 拉取失败 {man.Url} :: {ex.Message}");
+            }
+        }
+
+        // 清理前先补一轮档位推断：静态腿的 Tiers 原本要等 AggregateFamilies 才填，
+        // 这里提前补上，否则「静态腿已覆盖该档位」这条证据永远不成立。
+        foreach (var m in merged.Where(m => m.Kind != "Image" && m.Tiers.Count == 0))
+        {
+            var inferred = QualityFamily.TierFromUrl(m.Url);
+            if (inferred != null) m.Tiers.Add(inferred);
+        }
+
+        // ── 冗余 dyn 清除（关键：hanime2 这类站点会在多个镜像域名重复提供同一段视频）──
+        // 证据要求三条同时成立，绝不因为同名就乱删：
+        //   ① dyn 条目的末段文件名主干与某个静态视频相同（409661-720p.mp4 → 409661）
+        //   ② dyn 的档位非空，且该档位在静态腿那一行里已经存在
+        //   ③ 静态腿那一行档位更全（覆盖 dyn 的档位）
+        // 满足即为备用镜像，丢弃 dyn 条目。
+        var staticVids = merged.Where(m => m.Kind == "Video" && !m.Source.Contains("dyn")).ToList();
+        if (staticVids.Count > 0)
+        {
+            foreach (var d in merged.Where(m => m.Source.Contains("dyn") && m.Kind == "Video").ToList())
+            {
+                var dStem = FileStemOf(d.Url);
+                var dTiers = d.Tiers.Count > 0 ? d.Tiers : (QualityFamily.TierFromUrl(d.Url) is { } t ? new List<string> { t } : new List<string>());
+                if (dStem == null || dTiers.Count == 0) continue;
+                var hit = staticVids.FirstOrDefault(s =>
+                    FileStemOf(s.Url) == dStem &&
+                    s.Tiers.Count > 0 &&
+                    dTiers.All(t => s.Tiers.Contains(t)));
+                if (hit != null)
+                {
+                    // 关键：不要把镜像链彻底丢掉 —— 静态链常无签名（实测 403），
+                    // 带 secure 的镜像链才是能抽帧/能下的那条。挂到保留行的备用链上。
+                    hit.FamilyUrls ??= new List<string>();
+                    if (!hit.FamilyUrls.Contains(d.Url)) hit.FamilyUrls.Add(d.Url);
+                    merged.Remove(d);
+                    RdLog.Info("probe", $"归并冗余镜像 {d.Url}（主干={dStem} 档位={string.Join(",", dTiers)}）到保留行备用链");
+                }
             }
         }
 
@@ -321,7 +366,9 @@ public sealed class ProbeService
     {
         var m = Regex.Match(url, @"[?&](?:expires|expire|expiry|exp)=(\d{9,12})\b", RegexOptions.IgnoreCase);
         if (m.Success && long.TryParse(m.Groups[1].Value, out var e1) && e1 > 1_000_000_000) return e1;
-        m = Regex.Match(url, @"[?&](?:token|secure|signature|sig)=[^&=]+,(\d{9,12})\b", RegexOptions.IgnoreCase);
+        // secure / token 等签名参数的形式是 `<base64>,<unix秒>`，base64 本身可能含 = 填充，
+        // 所以不能用 [^&=]+（会在第一个 = 处断开，实测漏判全部 secure 链）。
+        m = Regex.Match(url, @"[?&](?:token|secure|signature|sig)=[^&]*,(\d{9,12})\b", RegexOptions.IgnoreCase);
         if (m.Success && long.TryParse(m.Groups[1].Value, out var e2) && e2 > 1_000_000_000) return e2;
         return 0;
     }
@@ -366,16 +413,20 @@ public sealed class ProbeService
 
     private static List<MediaCandidate> AggregateFamilies(List<MediaCandidate> list)
     {
-        var outList = new List<MediaCandidate>();
+        // 第一层：按 URL 身份去重（同 URL 不同签名参数合为一条，保留最新签名的）
+        var byIdentity = new List<MediaCandidate>();
         foreach (var g in list.GroupBy(c => IdentityKey(c.Url)))
         {
             var items = g.ToList();
             if (items.Count == 1)
             {
                 var solo = items[0];
-                var t = TierFromUrl(solo.Url);
-                if (t != null && solo.Tiers.Count == 0) solo.Tiers.Add(t);
-                outList.Add(solo);
+                if (solo.Tiers.Count == 0)
+                {
+                    var t = QualityFamily.TierFromUrl(solo.Url);
+                    if (t != null) solo.Tiers.Add(t);
+                }
+                byIdentity.Add(solo);
                 continue;
             }
             // 代表选取：新鲜签名优先（RDLinkExpiryEpoch 大者），其次分片范围终点大者
@@ -383,12 +434,148 @@ public sealed class ProbeService
                 .OrderByDescending(c => LinkExpiryEpoch(c.Url))
                 .ThenByDescending(c => RangeEnd(c.Url))
                 .First();
-            var t2 = TierFromUrl(best.Url);
-            if (t2 != null && best.Tiers.Count == 0) best.Tiers.Add(t2);
+            if (best.Tiers.Count == 0)
+            {
+                var t2 = QualityFamily.TierFromUrl(best.Url);
+                if (t2 != null) best.Tiers.Add(t2);
+            }
             var freshCount = items.Count(c => LinkExpiryEpoch(c.Url) > 0);
             best.Source = items[0].Source + $"(族{items.Count}" + (freshCount > 0 ? $"·新签{freshCount}" : "") + ")";
-            outList.Add(best);
+            byIdentity.Add(best);
+        }
+
+        // 第二层：同族画质变体聚合（Mac RDSameQualityVariantFamily 语义）
+        //   同一段视频的 …/480x852/a.mp4 与 …/720x1280/a.mp4 合成一行，
+        //   各成员档位汇总到 Tiers，档位切换仍在界面的「画质档位」下拉里完成。
+        var outList = new List<MediaCandidate>();
+        var claimed = new bool[byIdentity.Count];
+        for (int i = 0; i < byIdentity.Count; i++)
+        {
+            if (claimed[i]) continue;
+            var head = byIdentity[i];
+            // 图片不参与同族合并（图片没有画质变体概念）
+            if (head.Kind == "Image" || !Uri.TryCreate(head.Url, UriKind.Absolute, out var headUri))
+            {
+                outList.Add(head);
+                claimed[i] = true;
+                continue;
+            }
+
+            var family = new List<MediaCandidate> { head };
+            for (int j = i + 1; j < byIdentity.Count; j++)
+            {
+                if (claimed[j]) continue;
+                var other = byIdentity[j];
+                if (other.Kind == "Image") continue;
+
+                // ① 播放器身份优先（Mac videoFamilyID 语义）：同一个 <video> 元素声明的所有源，
+                //    哪怕跨 CDN 域名不同，也必然是同一段视频的不同画质。
+                bool samePlayer = !string.IsNullOrEmpty(head.PlayerFamily)
+                               && head.PlayerFamily == other.PlayerFamily;
+                // ② URL 形态判据（静态腿/无播放器身份的候选）
+                bool sameShape = !samePlayer
+                              && Uri.TryCreate(head.Url, UriKind.Absolute, out var headUri2)
+                              && Uri.TryCreate(other.Url, UriKind.Absolute, out var otherUri)
+                              && QualityFamily.Same(headUri2, otherUri);
+                // ③ 跨 CDN 镜像（同一文件在不同域名下；要求末段文件名+路径结构+档位三重一致）
+                bool sameMirror = !samePlayer && !sameShape && QualityFamily.SameMirror(head, other);
+
+                if (samePlayer || sameShape || sameMirror) family.Add(other);
+            }
+
+            if (family.Count == 1)
+            {
+                outList.Add(head);
+                claimed[i] = true;
+                continue;
+            }
+
+            // 代表：档位最多者优先，其次 Tiers 最高档优先，保证「有档位的那条」当行
+            var rep = family
+                .OrderByDescending(c => c.Tiers.Count > 0)
+                .ThenByDescending(c => c.Tiers.Count)
+                .ThenByDescending(c => c.Tiers.Select(TierRank).DefaultIfEmpty(0).Max())
+                .First();
+            // 关键：代表行的备用链可能已由「冗余镜像归并」填好（带签名的镜像链），
+            // 换代表时不能丢 —— 否则又退回无签名的静态链（实测 403）。
+            var carriedUrls = family.SelectMany(f => f.FamilyUrls ?? new List<string>()).ToList();
+            carriedUrls.AddRange(rep.FamilyUrls ?? new List<string>());
+            var mergedTiers = new SortedSet<string>(StringComparer.Ordinal);
+            foreach (var m in family)
+            {
+                foreach (var t in m.Tiers) mergedTiers.Add(t);
+                if (m.Tiers.Count == 0)
+                {
+                    var inferred = QualityFamily.TierFromUrl(m.Url);
+                    if (inferred != null) mergedTiers.Add(inferred);
+                }
+            }
+            rep.Tiers = mergedTiers.OrderByDescending(TierRank).ToList();
+            // 保留整族 URL：带签名的链优先（实测无签名的静态链 403，带 secure 的镜像链可抽帧/可下载）
+            var priorUrls = family.Select(f => f.Url).ToList();
+            priorUrls.AddRange(carriedUrls);
+            rep.FamilyUrls = priorUrls
+                .Distinct(StringComparer.Ordinal)
+                .OrderByDescending(u => LinkExpiryEpoch(u) > 0)   // 带签名/未过期的排前面
+                .ThenByDescending(u => QualityFamily.TierFromUrl(u) is { } t ? TierRank(t) : 0)
+                .ToList();
+            rep.Source = (rep.Source.Contains("(族") ? rep.Source : rep.Source) + $"(画质族{family.Count})";
+            outList.Add(rep);
+            foreach (var m in family) claimed[byIdentity.IndexOf(m)] = true;
+            claimed[i] = true;
         }
         return outList;
+    }
+
+    /// 媒体 ID：从 URL 末段取出与站点无关的身份主干。
+    /// 剥掉分辨率后缀（-720p / _1080p / 720x1280 段）与扩展名，剩下的就是媒体标识。
+    /// 例：409661-720p.mp4 → 409661；movie-1080p.mp4 → movie；abc/720x1280/a.mp4 → abc/a
+    private static string? MediaIdOf(string url)
+    {
+        try
+        {
+            var u = new Uri(url);
+            var segs = u.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries)
+                .Where(s => !QualityFamily.TryResolutionToken(s, out _, out _))
+                .ToList();
+            if (segs.Count == 0) return null;
+            var last = segs[^1];
+            var dot = last.LastIndexOf('.');
+            if (dot > 0) last = last[..dot];
+            last = System.Text.RegularExpressions.Regex.Replace(last, @"[-_]\d{3,4}p$", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            segs[^1] = last;
+            return string.Join("/", segs);
+        }
+        catch { return null; }
+    }
+
+    /// 文件名主干（去掉扩展名与分辨率后缀）：409661-720p.mp4 → 409661；movie-1080p.mp4 → movie
+    /// 只用末段，不掺目录（镜像站点的目录结构常不同，末段文件名才是稳定标识）。
+    public static string? FileStemOfPublic(string url) => FileStemOf(url);
+
+    /// 链接是否带未过期签名（供缩略图/下载选链时优先用带签名的）
+    public static long LinkExpiryEpochPublic(string url) => LinkExpiryEpoch(url);
+
+    private static string? FileStemOf(string url)
+    {
+        try
+        {
+            var path = new Uri(url).AbsolutePath;
+            var last = path.Split('/', StringSplitOptions.RemoveEmptyEntries).LastOrDefault();
+            if (string.IsNullOrEmpty(last)) return null;
+            var dot = last.LastIndexOf('.');
+            if (dot > 0) last = last[..dot];
+            last = System.Text.RegularExpressions.Regex.Replace(last, @"[-_]\d{3,4}p$", "",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            return last.Length > 0 ? last : null;
+        }
+        catch { return null; }
+    }
+
+    /// 档位排序权重（数字越大越高清）
+    private static int TierRank(string tier)
+    {
+        var digits = new string(tier.TakeWhile(char.IsAsciiDigit).ToArray());
+        return int.TryParse(digits, out var v) ? v : 0;
     }
 }

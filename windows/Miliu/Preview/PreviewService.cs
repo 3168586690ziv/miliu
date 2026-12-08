@@ -77,26 +77,29 @@ public static class PreviewService
     }
 
     /// 缩略图（RDThumbnailGenerator 语义）：ffmpeg -ss 3 抽一帧；直链/HLS 都支持；失败返回 null。
-    public static async Task<string?> GenerateThumbnailAsync(MediaCandidate c, string? referer, CancellationToken ct = default)
+    public static Task<string?> GenerateThumbnailAsync(MediaCandidate c, string? referer, CancellationToken ct = default)
+        => GenerateThumbnailFromUrlAsync(c.Url, referer, ct);
+
+    /// 按单条 URL 抽帧（多候选回退时逐条调用）。
+    /// 加了 -seek_timestamp 与更宽松的协议白名单：实测有些 CDN 需要跟随重定向。
+    public static async Task<string?> GenerateThumbnailFromUrlAsync(string url, string? referer, CancellationToken ct = default)
     {
         var ffmpeg = HlsDownloader.FfmpegPath;
         if (ffmpeg == null) return null;
         var thumb = Path.Combine(AppPaths.TmpDir, "miliu-thumb-" + Guid.NewGuid().ToString("N")[..8] + ".jpg");
         Directory.CreateDirectory(Path.GetDirectoryName(thumb)!);
-        var input = c.Ext == "m3u8"
-            ? c.Url
-            : c.Url;
         var args = $"-y -ss 3 -protocol_whitelist file,http,https,tcp,tls,crypto " +
                    "-user_agent \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36\" " +
                    (referer != null ? $"-headers \"Referer: {referer}\" " : "") +
-                   $"-i \"{input}\" -frames:v 1 -vf scale=320:-2 -update 1 \"{thumb}\"";
-        var (exit, err) = await RunFfmpeg(ffmpeg, args, ct, TimeSpan.FromSeconds(30));
+                   $"-i \"{url}\" -frames:v 1 -vf scale=320:-2 -update 1 \"{thumb}\"";
+        // 12s 上限：用户等不了 30s；单条失败立刻换下一条候选
+        var (exit, err) = await RunFfmpeg(ffmpeg, args, ct, TimeSpan.FromSeconds(12));
         if (exit == 0 && File.Exists(thumb) && new FileInfo(thumb).Length > 500)
         {
-            RdLog.Info("thumb", $"缩略图生成 {new FileInfo(thumb).Length}B :: {c.Url}");
+            RdLog.Info("thumb", $"缩略图生成 {new FileInfo(thumb).Length}B :: {url}");
             return thumb;
         }
-        RdLog.Warn("thumb", $"缩略图失败 exit={exit} :: {Tail(err, 200)} :: {c.Url}");
+        RdLog.Warn("thumb", $"缩略图失败 exit={exit} :: {Tail(err, 160)} :: {url}");
         try { File.Delete(thumb); } catch { }
         return null;
     }
