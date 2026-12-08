@@ -16,8 +16,8 @@
 | failure-precision.sh | 诊断精确性 | Downloader 伪媒体/403 文案 + RDLinkExpiryEpoch（T60 8 项） | 🟡 | t60-* PASS；7 类原因全表待补 |
 | download-e2e.sh | 受控下载行级 | 真实下载实证（直链 89.3MB / 多连接 96s / HLS 162MB+402MB / AES 解密） | 🟡 | 结果文件+日志；夹具化 E2E 待建 |
 | real-site.sh | 真网址现场复现 | 10 URL × 3 轮实测报告 | ✅ | results/probe-*.json+md |
-| tls-trust.sh（37 项纯逻辑） | 证书吊销窄容错 | TlsTrust.ClassifyChain 纯函数（10 项断言）+ Validate 回调接入静态腿/下载链 | 🟡 | 判据全 PASS（吊销不可得唯一容错分支）；真站吊销端到端待遇 |
-| tls-trust-real-site.sh | 真实吊销站 | `Miliu probe revoked.badssl.com` 实测 | ❌ | **已吊销证书被放行**（静态腿 200 backend=http）；expired 正确拒绝；同机 curl/Schannel 正确拒绝。根因：HttpClientHandler 未开 CheckCertificateRevocationList + Validate 在 errors==None 时早退 → 待修 |
+| tls-trust.sh（37 项纯逻辑） | 证书吊销窄容错 | TlsTrust.ClassifyChain 纯函数（10 项断言）+ Validate 回调接入静态腿/下载链 | ✅ | 判据全 PASS（吊销不可得唯一容错分支）；真站吊销端到端已通过（见下行） |
+| tls-trust-real-site.sh | 真实吊销站 | `Miliu probe revoked.badssl.com` 实测 | ✅ | **已修（`97c1295`，2026-12-05）**：两处 HttpClientHandler 开 CheckCertificateRevocationList + Validate 在 errors==None 时自建链复核吊销（Revoked 即拒、复核不可得按唯一容错分支放行）；真站 revoked 拒/expired 拒/正常放行 3/3；tlstest 3 断言纳入全量回归 |
 | curl-privacy.sh / mutations | curl 认证边界 | curl 回退栈实现含敏感头边界；等价断言 ⬜ | ⬜ | — |
 | curl-proxy.sh | 系统代理参数组装 | 二段回退（代理→直连）实测 | 🟡 | mux.dev 案例 ✓ |
 | adaptive-transport.sh | 指纹拦截回退栈 | 同上 | 🟡 | — |
@@ -42,5 +42,6 @@
   **边界类 0 失败**。
 - 真实站点功能实证：三轮 10 URL（9/10 OK 稳定）；`downloads/` 现存 5 个真实产物
   （直链 89.3MB×2 / HLS 合流 162MB×1 + 402MB×2）。
-- 状态结论：**边界类无失败、误差预算未消耗；但真站 TLS 吊销端到端未通过（功能缺陷，已定位根因，待修）。**
+- 状态结论：**边界类无失败、误差预算未消耗**；真站 TLS 吊销端到端**已于 `97c1295`（2026-12-05）修复并通过真站复测**
+  （revised 2026-12-08：本行原记「待修」为文档滞后，代码两笔 TLS 提交 `3df9415`+`97c1295` 均在库）。
   完整差异与缺口清单见 `docs/CONSISTENCY-REPORT.md`。

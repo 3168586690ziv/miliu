@@ -27,6 +27,19 @@ if (-not $fixRound) { throw "PROJECT_VERSION.json 的 fixRound 解析失败（�
 $version = "v$total.$fixRound"
 New-Item -ItemType Directory -Force -Path "D:\Projects\miliu-windows\build\generated" | Out-Null
 Set-Content -Path "D:\Projects\miliu-windows\build\generated\version.txt" -Value $version -Encoding UTF8
+# 纯数字版（major.minor = 行数.fixRound）：生成 version.props 供 csproj 评估期静态 Import，
+# 灌进 exe 属性 AssemblyVersion/FileVersion/InformationalVersion（此前 exe 属性恒为 1.0.0.0）
+$propsPath = "D:\Projects\miliu-windows\build\generated\version.props"
+@"
+<Project>
+  <PropertyGroup>
+    <AssemblyVersion>$total.$fixRound</AssemblyVersion>
+    <FileVersion>$total.$fixRound</FileVersion>
+    <InformationalVersion>v$total.$fixRound</InformationalVersion>
+    <Version>$total.$fixRound</Version>
+  </PropertyGroup>
+</Project>
+"@ | Set-Content -Path $propsPath -Encoding UTF8
 Write-Output "CODE_LINES=$total"
 Write-Output "FIX_ROUND=$fixRound"
 Write-Output "DISPLAY_VERSION=$version"
