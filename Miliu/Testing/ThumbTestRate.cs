@@ -51,6 +51,7 @@ public static class ThumbTestRate
         int videos = 0, ok = 0; long okMsSum = 0; double probeWallSum = 0;
         int progOk = 0, progBad = 0, realtime = 0; double worstGapMs = 0;
         long preFinalSum = 0; int preFinalN = 0;
+        double coverSum = 0, coverMax = 0; int coverN = 0;
         var fails = new List<string>();
         int? cacheHitMs = null;
 
@@ -83,7 +84,8 @@ public static class ThumbTestRate
                     continue;
                 }
                 pagesProbed++;
-                probeWallSum += sw.Elapsed.TotalSeconds;
+                var pageWallSec = sw.Elapsed.TotalSeconds;
+                probeWallSum += pageWallSec;
                 var fams = r.Candidates.Where(c => c.Kind is "Video" or "Manifest").ToList();
                 Console.WriteLine($"THUMBTEST page[{pagesProbed}] status={r.Status} wall={sw.Elapsed.TotalSeconds:F1}s " +
                     $"staticMs={r.StaticMs:F0} dynamicMs={r.DynamicMs} videos={fams.Count} " +
@@ -101,6 +103,15 @@ public static class ThumbTestRate
                     try { img = await ThumbnailService.GetAsync(fam, referer, CancellationToken.None, rec); }
                     catch (Exception ex) { err = $"{ex.GetType().Name}:{ex.Message}"; }
                     tw.Stop();
+                    // 主人实际感知的是「点探测 → 封面出现」= 探测 + 首族抽帧（顺序发生）
+                    if (fam == fams[0])
+                    {
+                        var perceived = pageWallSec + tw.Elapsed.TotalSeconds;
+                        coverSum += perceived; coverN++;
+                        if (perceived > coverMax) coverMax = perceived;
+                        Console.WriteLine($"THUMBTEST cover page[{pagesProbed}] perceived={perceived:F1}s " +
+                            $"(probe {pageWallSec:F1}s + thumb {tw.Elapsed.TotalSeconds:F1}s)");
+                    }
                     // 进度校验：事件数、单调性、最大上报间隔（实时性）、终态是否 100
                     bool mono = true; double gap = 0; int lastPct = -1; double lastT = 0; int evCount; int preFinal = -1;
                     lock (rec.Events)
@@ -145,6 +156,7 @@ public static class ThumbTestRate
 
         overall.Stop();
         var rate = videos == 0 ? 0 : ok * 100.0 / videos;
+        Console.WriteLine($"THUMBTEST COVER pages={coverN} avgPerceived={(coverN > 0 ? coverSum / coverN : 0):F1}s maxPerceived={coverMax:F1}s");
         Console.WriteLine($"THUMBTEST SUMMARY videos={videos} ok={ok} rate={rate:F1}% " +
             $"avgOkMs={(ok > 0 ? okMsSum / ok : 0)} probeWallTotal={probeWallSum:F1}s " +
             $"overall={overall.Elapsed.TotalSeconds:F1}s cacheHitMs={cacheHitMs?.ToString() ?? "-"}");

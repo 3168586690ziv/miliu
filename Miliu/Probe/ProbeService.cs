@@ -133,6 +133,26 @@ public sealed class ProbeService
                 });
             }
             RdLog.Info("probe", $"动态腿 {url} -> 合并后 {merged.Count} 候选");
+
+            // ── 探测期预取首行缩略图 ──
+            // 与后面的清单富化/同族聚合并行：主人感知的「封面出现」从 探测+抽帧 降到 max(两者)。
+            // 预取按 URL 身份缓存（ThumbnailService.UrlCache），聚合后 UI 要整族时直接命中。
+            // 预取对象：带签名的链优先（无签名静态链实测 403，抽了白抽），其次**档位低者**
+            // —— 缩略图只要一帧，小文件抽帧快；实测挑 2160p 那条抽了 9s 还没完，白白错过重叠窗口
+            var pre = merged
+                .Where(m => m.Kind is "Video" or "Manifest")
+                .OrderByDescending(m => LinkExpiryEpoch(m.Url) > 0)
+                .ThenBy(m => QualityFamily.TierFromUrl(m.Url) is { } t ? TierRank(t) : int.MaxValue)
+                .FirstOrDefault();
+            if (pre != null && !string.IsNullOrEmpty(result.FinalUrl))
+            {
+                RdLog.Info("probe", $"预取缩略图 {pre.Kind} {pre.Url}");
+                _ = Miliu.Preview.ThumbnailService.PrefetchAsync(pre.Url, result.FinalUrl, ct);
+            }
+            else
+            {
+                RdLog.Info("probe", $"预取跳过（视频候选={pre?.Kind ?? "无"} finalUrl={result.FinalUrl}）");
+            }
         }
         catch (Exception ex)
         {

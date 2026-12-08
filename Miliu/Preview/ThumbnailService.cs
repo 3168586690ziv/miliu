@@ -22,6 +22,19 @@ public static class ThumbnailService
     private static readonly ConcurrentDictionary<string, Lazy<Task<ImageSource?>>> Cache = new(StringComparer.Ordinal);
     private static readonly SemaphoreSlim Gate = new(6, 6);   // 全局 ffmpeg 并发上限（竞速 6 条链同时跑）
 
+    // 单 URL 结果缓存（探测期预取用）：URL 身份（去签名）→ 图。
+    // 探测期先抽主链，聚合后 UI 再来要整族时直接命中，不必重抽——感知时间从 探测+抽帧 降到 max(两者)。
+    private static readonly ConcurrentDictionary<string, Lazy<Task<ImageSource?>>> UrlCache =
+        new(StringComparer.Ordinal);
+
+    /// 探测期预取：抽单条链并按 URL 身份缓存（后续整族请求会命中）。
+    public static Task<ImageSource?> PrefetchAsync(string url, string? referer, CancellationToken ct = default)
+    {
+        var key = ProbeService.IdentityKey(url);
+        return UrlCache.GetOrAdd(key, _ => new Lazy<Task<ImageSource?>>(
+            () => ExtractOneAsync(url, referer, ct), LazyThreadSafetyMode.ExecutionAndPublication)).Value;
+    }
+
     private const int RaceCap = 12;           // 竞速池上限：整族链都排队，Gate 限 6 并发，失败即补位
     private const int ChainTimeoutSec = 10;   // 单链预算：挂死的链 10s 就让出槽位给排队的快链（实测成功链 ≤8.1s）
     private const double ExpectedSec = 4.0;   // 进度条时间分量的分母：按典型出图时长校准（实测中位 2s），
@@ -152,11 +165,37 @@ public static class ThumbnailService
     /// 单链抽帧（竞速用）：失败/取消都返回 null，不抛——竞速下单个失败不拖累整族。
     private static async Task<ImageSource?> RaceOneAsync(string url, string? referer, CancellationToken ct, Action? onDone)
     {
+        // 探测期预取命中：这条链已经在抽了（或已抽完），直接复用
+        var urlKey = ProbeService.IdentityKey(url);
+        if (UrlCache.TryGetValue(urlKey, out var prefetched))
+        {
+            try
+            {
+                var hit = await prefetched.Value.ConfigureAwait(false);
+                if (hit != null) { onDone?.Invoke(); return hit; }
+            }
+            catch { /* 预取失败就按普通链重试 */ }
+        }
+        try
+        {
+            // 并发槽位由 ExtractOneAsync 统一抢（这里不能再抢一次，否则 6 个槽被外层占满会死锁）
+            var img = await ExtractOneAsync(url, referer, ct).ConfigureAwait(false);
+            if (img != null)
+                UrlCache.TryAdd(urlKey, new Lazy<Task<ImageSource?>>(() => Task.FromResult<ImageSource?>(img)));
+            return img;
+        }
+        catch { return null; }
+        finally { onDone?.Invoke(); }
+    }
+
+    /// 真正抽一条链（预取与竞速共用）
+    private static async Task<ImageSource?> ExtractOneAsync(string url, string? referer, CancellationToken ct)
+    {
         try
         {
             await Gate.WaitAsync(ct).ConfigureAwait(false);
         }
-        catch { onDone?.Invoke(); return null; }
+        catch { return null; }
         try
         {
             var t0 = Stopwatch.GetTimestamp();
@@ -178,7 +217,7 @@ public static class ThumbnailService
             return bmp;
         }
         catch { return null; }
-        finally { Gate.Release(); onDone?.Invoke(); }
+        finally { Gate.Release(); }
     }
 
     /// 图片直连加载：下载字节 → BitmapImage → Freeze（10s 超时，失败返回 null）。

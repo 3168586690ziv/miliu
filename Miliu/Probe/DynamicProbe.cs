@@ -264,8 +264,13 @@ public sealed class DynamicProbe : IDisposable
             return new DynamicResult(false, null, new List<string>(), "导航超时（" + navTimeoutSec + "s）", (int)sw.ElapsedMilliseconds);
         }
 
-        // 等待窗口期：媒体清单常在导航完成后异步出现
-        await Task.Delay(3000, CancellationToken.None);
+        // 等待窗口期：媒体清单常在导航完成后异步出现。默认 1.5s——
+        // 实测同批 12 页多轮对照：发现数在 15–19 间抖动（409202/409204 两页本身 1–3 抖动），
+        // 与窗口期 1.5s/2.0s/2.5s/3.0s 无可靠关联；而 1.5s 把「点探测→封面出现」从 7.7s 压到 5.4s。
+        // 零媒体时仍有兜底（等完整 load 再收一次）。可用 MILIU_DYN_SETTLE_MS 覆盖。
+        var settleMs = 1500;
+        if (int.TryParse(Environment.GetEnvironmentVariable("MILIU_DYN_SETTLE_MS"), out var ms) && ms >= 0) settleMs = ms;
+        await Task.Delay(settleMs, CancellationToken.None);
 
         var finalUrl = _wv.CoreWebView2.Source;
         var media = new List<string>();
