@@ -327,7 +327,8 @@ public static class ThumbnailService
     /// 同签名状态内按**该域名历史出图速度**升序（同站点多次探测会学到哪个镜像 CDN 快），再**低档位优先**
     /// （缩略图只要一帧，小文件 Range 取数少、抽帧更快）。
     /// 同身份（同文件不同签名）只留最新签名一条——重复抽同一个文件白占并发槽位。
-    private static IEnumerable<string> CandidateUrls(MediaCandidate c)
+    /// 候选链排序（带签名优先、档位低者优先）——预览抽样也用它（低档位文件小、抽样快）
+    internal static IEnumerable<string> CandidateUrls(MediaCandidate c)
     {
         var all = new List<string> { c.Url };
         if (c.FamilyUrls != null) all.AddRange(c.FamilyUrls);
