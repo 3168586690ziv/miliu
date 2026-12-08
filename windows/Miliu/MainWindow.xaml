@@ -103,7 +103,29 @@
                             <!-- 封面框：固定 436×256 且无背景，未选资源时不可见；有图时图按 Uniform 缩在框内，不会撑爆面板 -->
                             <Border x:Name="DetailThumbBox" Width="436" Height="256"
                                     HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14.38,9,0">
-                                <Image x:Name="DetailThumb" Stretch="Uniform" />
+                                <Grid>
+                                    <Image x:Name="DetailThumb" Stretch="Uniform" />
+                                    <!-- 缩略图加载进度：仅加载中显示；空闲时 Collapsed，几何导出会剪枝，不影响 uigeomtest。
+                                         主人 2026-12-08 定的极简样式：一条进度条 + 一个百分比，不要秒数/链数文案。
+                                         Width 显式等于封面框宽（实测布局本就铺满 436，这里是防以后改对齐/内容时收缩成内容宽） -->
+                                    <Border x:Name="ThumbProgressOverlay" Visibility="Collapsed" Width="436"
+                                            Background="#99000000" VerticalAlignment="Bottom">
+                                        <Grid Margin="10,0,10,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <ProgressBar x:Name="ThumbProgressBar" Grid.Column="0" Height="8"
+                                                         VerticalAlignment="Center"
+                                                         Minimum="0" Maximum="100" Value="0"
+                                                         Background="#40FFFFFF" Foreground="{StaticResource WaveBrush}" />
+                                            <TextBlock x:Name="ThumbProgressText" Grid.Column="1" Text="0%"
+                                                       Foreground="#FFFFFF" FontSize="12" Margin="8,0,0,0"
+                                                       VerticalAlignment="Center" MinWidth="34"
+                                                       TextAlignment="Right" />
+                                        </Grid>
+                                    </Border>
+                                </Grid>
                             </Border>
                         </Grid>
                     </DockPanel>

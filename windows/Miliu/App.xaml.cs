@@ -82,8 +82,16 @@ public partial class App : Application
         }
         if (e.Args.Length >= 1 && e.Args[0] == "thumbtest")
         {
-            var thumbUrls = e.Args.Skip(1).Where(a => !a.StartsWith('-')).ToList();
-            _ = RunThumbTestAsync(thumbUrls);
+            var thumbArgs = e.Args.Skip(1).ToList();
+            if (thumbArgs.Contains("-rate"))
+                _ = Miliu.Testing.ThumbTestRate.RunAsync(thumbArgs.Where(a => a != "-rate").ToList());
+            else
+                _ = RunThumbTestAsync(thumbArgs.Where(a => !a.StartsWith('-')).ToList());
+            return;
+        }
+        if (e.Args.Length >= 1 && e.Args[0] == "thumbui")
+        {
+            _ = Miliu.Testing.ThumbTestRate.RunUiAsync(e.Args.Skip(1).ToList());
             return;
         }
         if (e.Args.Length >= 1 && e.Args[0] == "probe-site")

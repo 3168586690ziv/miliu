@@ -45,6 +45,16 @@ public sealed class ProbeService
             return result;
         }
 
+        // ── 双腿并发：动态腿先起（导航最慢），静态腿并行跑；合并顺序仍是静态→动态 ──
+        // 实测静态腿 0.7–4.8s、动态腿 10–25s，串行等于白等静态那几秒。
+        Task<DynamicResult> dynTask;
+        try { dynTask = _dynamic.ProbeAsync(url, ct); }
+        catch (Exception ex)
+        {
+            RdLog.Warn("probe", $"动态腿启动异常 {url} :: {ex.GetType().Name}: {ex.Message}");
+            dynTask = Task.FromResult(new DynamicResult(false, null, new List<string>(), ex.Message, 0));
+        }
+
         // ── 静态腿 ──
         List<MediaCandidate> merged = new();
         string? pageHtml = null, baseUrl = url;
@@ -75,7 +85,7 @@ public sealed class ProbeService
         // ── 动态腿（WebView2 离屏，失败或零媒体时重试一次——douyin 类站点常一击不中）──
         try
         {
-            var dyn = await _dynamic.ProbeAsync(url, ct);
+            var dyn = await dynTask;
             if (!dyn.Ok && dyn.MediaUrls.Count == 0)
             {
                 RdLog.Warn("probe", $"动态腿未定稿（{dyn.Error}），重试一次 {url}");
@@ -123,6 +133,27 @@ public sealed class ProbeService
                 });
             }
             RdLog.Info("probe", $"动态腿 {url} -> 合并后 {merged.Count} 候选");
+
+            // ── 探测期预取首行缩略图 ──
+            // 与后面的清单富化/同族聚合并行：主人感知的「封面出现」从 探测+抽帧 降到 max(两者)。
+            // 预取按 URL 身份缓存（ThumbnailService.UrlCache），聚合后 UI 要整族时直接命中。
+            // 预取对象：带签名的链优先（无签名静态链实测 403，抽了白抽），其次**档位低者**
+            // —— 缩略图只要一帧，小文件抽帧快；实测挑 2160p 那条抽了 9s 还没完，白白错过重叠窗口
+            var pre = merged
+                .Where(m => m.Kind is "Video" or "Manifest")
+                .OrderByDescending(m => LinkExpiryEpoch(m.Url) > 0)
+                .ThenBy(m => QualityFamily.TierFromUrl(m.Url) is { } t ? TierRank(t) : int.MaxValue)
+                .FirstOrDefault();
+            if (pre != null && !string.IsNullOrEmpty(result.FinalUrl)
+                && Environment.GetEnvironmentVariable("MILIU_NO_PREFETCH") != "1")
+            {
+                RdLog.Info("probe", $"预取缩略图 {pre.Kind} {pre.Url}");
+                _ = Miliu.Preview.ThumbnailService.PrefetchAsync(pre.Url, result.FinalUrl, ct);
+            }
+            else
+            {
+                RdLog.Info("probe", $"预取跳过（视频候选={pre?.Kind ?? "无"} finalUrl={result.FinalUrl}）");
+            }
         }
         catch (Exception ex)
         {
@@ -439,6 +470,19 @@ public sealed class ProbeService
                 var t2 = QualityFamily.TierFromUrl(best.Url);
                 if (t2 != null) best.Tiers.Add(t2);
             }
+            // 关键：被去重掉的同身份行不能整条丢——它们可能带着「冗余镜像归并」挂上的备用链
+            // （带签名的镜像链才是能抽帧的那条），以及签名更新的同路径链、档位、播放器身份。
+            // 实测 409202：静态行挂了 2 条镜像链，去重只留 best 后族里只剩 1 条链，抽帧全灭。
+            foreach (var dropped in items.Where(c => c != best))
+            {
+                best.FamilyUrls ??= new List<string>();
+                if (!best.FamilyUrls.Contains(dropped.Url)) best.FamilyUrls.Add(dropped.Url);
+                if (dropped.FamilyUrls is { Count: > 0 } fu)
+                    foreach (var u in fu) if (!best.FamilyUrls.Contains(u)) best.FamilyUrls.Add(u);
+                foreach (var t in dropped.Tiers) if (!best.Tiers.Contains(t)) best.Tiers.Add(t);
+                if (best.PlayerFamily == null && dropped.PlayerFamily != null) best.PlayerFamily = dropped.PlayerFamily;
+            }
+            best.Tiers = best.Tiers.Distinct(StringComparer.Ordinal).OrderByDescending(TierRank).ToList();
             var freshCount = items.Count(c => LinkExpiryEpoch(c.Url) > 0);
             best.Source = items[0].Source + $"(族{items.Count}" + (freshCount > 0 ? $"·新签{freshCount}" : "") + ")";
             byIdentity.Add(best);

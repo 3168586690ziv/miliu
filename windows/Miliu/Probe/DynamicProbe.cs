@@ -196,6 +196,54 @@ public sealed class DynamicProbe : IDisposable
         catch (Exception ex) { RdLog.Warn("dyn", "WebSocket 扫描启用失败: " + ex.Message); }
     }
 
+    /// 早鸟预取：扫一遍 DOM/perf/media，有带签名的视频链就立刻并行抽帧（尽力而为，异常不外抛）
+    private async Task EarlyPrefetchAsync(CancellationToken ct)
+    {
+        if (Environment.GetEnvironmentVariable("MILIU_NO_PREFETCH") == "1") return;   // 取证/调参用
+        try
+        {
+            string raw;
+            try { raw = await _wv.CoreWebView2.ExecuteScriptAsync(CollectJs).WaitAsync(TimeSpan.FromSeconds(3)); }
+            catch { return; }
+            var pick = ParseCollectUrls(raw)
+                .Where(u => u.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+                .Where(u => ProbeService.LinkExpiryEpochPublic(u) > 0)   // 带签名的才值得抽（无签名静态链 403）
+                .OrderBy(TierNumberOf)                                     // 档位低者快：缩略图只要一帧
+                .FirstOrDefault();
+            if (pick == null) return;
+            RdLog.Info("dyn", $"早鸟预取 {pick}");
+            _ = Miliu.Preview.ThumbnailService.PrefetchAsync(pick, _wv.CoreWebView2.Source, ct);
+        }
+        catch (Exception ex) { RdLog.Warn("dyn", "早鸟预取失败: " + ex.Message); }
+    }
+
+    /// 从采集脚本的 JSON 里取全部媒体 URL（dom + perf + media），早鸟预取用
+    private static List<string> ParseCollectUrls(string raw)
+    {
+        var list = new List<string>();
+        try
+        {
+            using var doc = JsonDocument.Parse(raw);
+            foreach (var key in new[] { "dom", "perf" })
+                if (doc.RootElement.TryGetProperty(key, out var arr))
+                    foreach (var v in arr.EnumerateArray()) list.Add(v.GetString() ?? "");
+            if (doc.RootElement.TryGetProperty("media", out var mediaArr))
+                foreach (var m in mediaArr.EnumerateArray())
+                    if (m.TryGetProperty("url", out var uu)) list.Add(uu.GetString() ?? "");
+        }
+        catch { /* 解析失败按空结果 */ }
+        return list.Where(s => !string.IsNullOrEmpty(s)).Distinct(StringComparer.Ordinal).ToList();
+    }
+
+    /// 档位数字（480p→480；无档位→排最后），只用于早鸟预取挑最快的链
+    private static int TierNumberOf(string url)
+    {
+        var tier = QualityFamily.TierFromUrl(url);
+        if (tier == null) return int.MaxValue;
+        var digits = new string(tier.TakeWhile(char.IsDigit).ToArray());
+        return int.TryParse(digits, out var n) ? n : int.MaxValue;
+    }
+
     public void Show() => _win.Show();
 
     public async Task EnsureReadyAsync(CancellationToken ct)
@@ -230,6 +278,7 @@ public sealed class DynamicProbe : IDisposable
         _netUrls.Clear();             // 每个 URL 独立收集，不跨站混入
         var navCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var navTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var domTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var sw = System.Diagnostics.Stopwatch.StartNew();
 
         EventHandler<CoreWebView2NavigationCompletedEventArgs>? onDone = null;
@@ -240,72 +289,123 @@ public sealed class DynamicProbe : IDisposable
             navTcs.TrySetResult(e.IsSuccess);
         };
         _wv.CoreWebView2.NavigationCompleted += onDone;
+        EventHandler<CoreWebView2DOMContentLoadedEventArgs>? onDom = null;
+        onDom = (_, _) =>
+        {
+            _wv.CoreWebView2.DOMContentLoaded -= onDom;
+            RdLog.Info("dyn", $"DOMContentLoaded ms={sw.ElapsedMilliseconds}");
+            domTcs.TrySetResult(true);
+        };
+        _wv.CoreWebView2.DOMContentLoaded += onDom;
 
         _wv.CoreWebView2.Navigate(url);
-        bool ok;
         try
         {
-            ok = await navTcs.Task.WaitAsync(TimeSpan.FromSeconds(navTimeoutSec), navCts.Token);
+            // 快路径：DOMContentLoaded 先到就不等完整 load——广告/统计请求把 load 拖到 10–25s
+            // （实测 hanime2 每页），而媒体清单在 DOMContentLoaded 后 3s 窗口期内大多已注入。
+            await Task.WhenAny(navTcs.Task, domTcs.Task).WaitAsync(TimeSpan.FromSeconds(navTimeoutSec), navCts.Token);
         }
         catch (TimeoutException)
         {
             _wv.CoreWebView2.NavigationCompleted -= onDone;
+            _wv.CoreWebView2.DOMContentLoaded -= onDom;
             return new DynamicResult(false, null, new List<string>(), "导航超时（" + navTimeoutSec + "s）", (int)sw.ElapsedMilliseconds);
         }
 
-        // 等待窗口期：媒体清单常在导航完成后异步出现
-        await Task.Delay(3000, CancellationToken.None);
+        // ── 早鸟预取（与窗口期并行，不占探测时间）──
+        // 首个事件一到就先扫一遍媒体链：若已有带签名的视频链，立刻并行抽帧。
+        // 比「等完窗口期再预取」多出整个窗口期的重叠时间（实测约 1.5s），直接压「点探测→封面出现」。
+        // 纯尽力而为：扫不到就照常走窗口期，不影响探测结果。
+        var earlyTask = EarlyPrefetchAsync(ct);
+
+        // 等待窗口期：媒体清单常在导航完成后异步出现。默认 1.5s——
+        // 实测同批 12 页多轮对照：发现数在 15–19 间抖动（409202/409204 两页本身 1–3 抖动），
+        // 与窗口期 1.5s/2.0s/2.5s/3.0s 无可靠关联；而 1.5s 把「点探测→封面出现」从 7.7s 压到 5.4s。
+        // 零媒体时仍有兜底（等完整 load 再收一次）。可用 MILIU_DYN_SETTLE_MS 覆盖。
+        var settleMs = 1500;
+        if (int.TryParse(Environment.GetEnvironmentVariable("MILIU_DYN_SETTLE_MS"), out var ms) && ms >= 0) settleMs = ms;
+        await Task.Delay(settleMs, CancellationToken.None);
 
         var finalUrl = _wv.CoreWebView2.Source;
         var media = new List<string>();
         string? title = null;
         // 播放器身份表：url → family（跨 CDN 的同一段视频靠它认出同族）
         var families = new Dictionary<string, string>(StringComparer.Ordinal);
-        try
+
+        // 采集一遍（DOM 媒体 + performance 资源 + 网络层 URL + body-scan + WebSocket 帧）；可多次调用累积
+        async Task CollectOnceAsync()
         {
-            // 渲染器卡死时 ExecuteScriptAsync 永不返回（实测 binancezh.info：导航 1ms 失败后整体挂起 >12 分钟）——必须限时
-            string raw;
-            try { raw = await _wv.CoreWebView2.ExecuteScriptAsync(CollectJs).WaitAsync(TimeSpan.FromSeconds(15)); }
-            catch (TimeoutException) { RdLog.Warn("dyn", "ExecuteScript 超时 15s（渲染器无响应），按空结果继续"); raw = "{}"; }
-            using var doc = JsonDocument.Parse(raw);
-            if (doc.RootElement.TryGetProperty("dom", out var dom))
-                foreach (var v in dom.EnumerateArray()) media.Add(v.GetString() ?? "");
-            // 播放器身份表：url → family（跨 CDN 的同一段视频靠它认出同族）
-            if (doc.RootElement.TryGetProperty("media", out var mediaArr))
+            try
             {
-                foreach (var m in mediaArr.EnumerateArray())
+                // 渲染器卡死时 ExecuteScriptAsync 永不返回（实测 binancezh.info：导航 1ms 失败后整体挂起 >12 分钟；
+                // 实测 hanime2 409582 渲染器无响应时白等满 15s）——限时 4s：已有静态腿 + 网络层 URL，
+                // 不值得为挂死的渲染器多等，超时按空结果继续。
+                string raw;
+                try { raw = await _wv.CoreWebView2.ExecuteScriptAsync(CollectJs).WaitAsync(TimeSpan.FromSeconds(4)); }
+                catch (TimeoutException) { RdLog.Warn("dyn", "ExecuteScript 超时 4s（渲染器无响应），按空结果继续"); raw = "{}"; }
+                using var doc = JsonDocument.Parse(raw);
+                if (doc.RootElement.TryGetProperty("dom", out var dom))
+                    foreach (var v in dom.EnumerateArray()) media.Add(v.GetString() ?? "");
+                // 播放器身份表：url → family（跨 CDN 的同一段视频靠它认出同族）
+                if (doc.RootElement.TryGetProperty("media", out var mediaArr))
                 {
-                    var u = m.TryGetProperty("url", out var uu) ? uu.GetString() : null;
-                    var f = m.TryGetProperty("family", out var ff) ? ff.GetString() : null;
-                    if (!string.IsNullOrEmpty(u) && !string.IsNullOrEmpty(f)) families[u] = f;
+                    foreach (var m in mediaArr.EnumerateArray())
+                    {
+                        var u = m.TryGetProperty("url", out var uu) ? uu.GetString() : null;
+                        var f = m.TryGetProperty("family", out var ff) ? ff.GetString() : null;
+                        if (!string.IsNullOrEmpty(u) && !string.IsNullOrEmpty(f)) families[u] = f;
+                    }
+                }
+                if (doc.RootElement.TryGetProperty("perf", out var perf))
+                    foreach (var v in perf.EnumerateArray()) media.Add(v.GetString() ?? "");
+                if (doc.RootElement.TryGetProperty("title", out var t))
+                {
+                    var tt = t.GetString();
+                    if (!string.IsNullOrWhiteSpace(tt))
+                    {
+                        tt = tt.Replace("&nbsp;", " ").Trim();
+                        if (tt.Length > 300) tt = tt[..300];
+                        title ??= tt;
+                    }
                 }
             }
-            if (doc.RootElement.TryGetProperty("perf", out var perf))
-                foreach (var v in perf.EnumerateArray()) media.Add(v.GetString() ?? "");
-            if (doc.RootElement.TryGetProperty("title", out var t))
+            catch (Exception ex)
             {
-                title = t.GetString();
-                if (!string.IsNullOrWhiteSpace(title))
-                {
-                    title = title.Replace("&nbsp;", " ").Trim();
-                    if (title.Length > 300) title = title[..300];
-                }
+                RdLog.Warn("dyn", "ExecuteScript 失败: " + ex.Message);
             }
-        }
-        catch (Exception ex)
-        {
-            RdLog.Warn("dyn", "ExecuteScript 失败: " + ex.Message);
-        }
-        foreach (var u in _netUrls) media.Add(u.Key);
-        lock (_bodiesGate)
-        {
-            media.AddRange(_bodyHits);   // body-scan：接口响应体 JSON/文本里发现的媒体 URL
-            _bodyHits.Clear();
-            media.AddRange(_wsHits);     // WebSocket 帧：文本/JSON 帧内的媒体 URL
-            _wsHits.Clear();
+            foreach (var u in _netUrls) media.Add(u.Key);
+            lock (_bodiesGate)
+            {
+                media.AddRange(_bodyHits);   // body-scan：接口响应体 JSON/文本里发现的媒体 URL
+                _bodyHits.Clear();
+                media.AddRange(_wsHits);     // WebSocket 帧：文本/JSON 帧内的媒体 URL
+                _wsHits.Clear();
+            }
         }
 
-        return new DynamicResult(ok, finalUrl, media.Where(s => !string.IsNullOrEmpty(s)).ToList(), null, (int)sw.ElapsedMilliseconds, title, families);
+        await CollectOnceAsync();
+
+        // 兜底 1：完整 load 还没到 → 再等 1.2s 并补收一次（晚到的网络层 URL 不丢）。
+        // 实测那些 load 要 4s 的页，原先白等 2.5s 把探测拖到 4.6s；收紧后约 3.3s。
+        if (!navTcs.Task.IsCompleted)
+        {
+            try { await navTcs.Task.WaitAsync(TimeSpan.FromSeconds(1.2), navCts.Token); } catch { }
+            await Task.Delay(300, CancellationToken.None);
+            await CollectOnceAsync();
+        }
+        // 兜底 2：仍零媒体 → 完整等 load 再等 3s 重收（旧语义，保证快路径不丢发现）
+        if (media.Count == 0 && !navTcs.Task.IsCompleted)
+        {
+            try { await navTcs.Task.WaitAsync(TimeSpan.FromSeconds(navTimeoutSec), navCts.Token); } catch { }
+            await Task.Delay(3000, CancellationToken.None);
+            await CollectOnceAsync();
+        }
+        _wv.CoreWebView2.DOMContentLoaded -= onDom;
+        _wv.CoreWebView2.NavigationCompleted -= onDone;
+
+        // 拿到媒体即算成功：load 迟迟不完成时旧逻辑会 50s 超时判失败，白丢已到手的清单
+        bool ok = navTcs.Task.IsCompletedSuccessfully ? navTcs.Task.Result : media.Count > 0;
+        return new DynamicResult(ok, finalUrl, media.Where(s => !string.IsNullOrEmpty(s)).Distinct(StringComparer.Ordinal).ToList(), null, (int)sw.ElapsedMilliseconds, title, families);
     }
 
     public void Dispose()

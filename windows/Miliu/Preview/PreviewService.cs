@@ -60,14 +60,23 @@ public static class PreviewService
         using var p = Process.Start(psi)!;
         var errTask = p.StandardError.ReadToEndAsync();
         var timeoutTask = Task.Delay(timeout ?? TimeSpan.FromMinutes(3), CancellationToken.None);
-        var done = await Task.WhenAny(p.WaitForExitAsync(ct), timeoutTask);
-        if (done == timeoutTask)
+        try
         {
-            RdLog.Warn("preview", $"ffmpeg 超时强杀（{(timeout ?? TimeSpan.FromMinutes(3)).TotalSeconds}s）");
-            try { p.Kill(true); } catch { }
-            return (-999, "ffmpeg 超时");
+            var done = await Task.WhenAny(p.WaitForExitAsync(ct), timeoutTask);
+            if (done == timeoutTask)
+            {
+                RdLog.Warn("preview", $"ffmpeg 超时强杀（{(timeout ?? TimeSpan.FromMinutes(3)).TotalSeconds}s）");
+                try { p.Kill(true); } catch { }
+                return (-999, "ffmpeg 超时");
+            }
+            return (p.ExitCode, await errTask);
         }
-        return (p.ExitCode, await errTask);
+        catch (OperationCanceledException)
+        {
+            // 竞速取消也必须杀进程：否则落败的 ffmpeg 会继续下载直到自己结束（残留进程）。
+            try { p.Kill(true); } catch { }
+            throw;
+        }
     }
 
     private static string Tail(string s, int len)
@@ -82,18 +91,30 @@ public static class PreviewService
 
     /// 按单条 URL 抽帧（多候选回退时逐条调用）。
     /// 加了 -seek_timestamp 与更宽松的协议白名单：实测有些 CDN 需要跟随重定向。
-    public static async Task<string?> GenerateThumbnailFromUrlAsync(string url, string? referer, CancellationToken ct = default)
+    public static async Task<string?> GenerateThumbnailFromUrlAsync(string url, string? referer, CancellationToken ct = default, int timeoutSec = 12)
     {
         var ffmpeg = HlsDownloader.FfmpegPath;
         if (ffmpeg == null) return null;
         var thumb = Path.Combine(AppPaths.TmpDir, "miliu-thumb-" + Guid.NewGuid().ToString("N")[..8] + ".jpg");
         Directory.CreateDirectory(Path.GetDirectoryName(thumb)!);
         var args = $"-y -ss 3 -protocol_whitelist file,http,https,tcp,tls,crypto " +
+                   "-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 2 " +
+                   "-analyzeduration 1000000 -probesize 1000000 " +
                    "-user_agent \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36\" " +
                    (referer != null ? $"-headers \"Referer: {referer}\" " : "") +
-                   $"-i \"{url}\" -frames:v 1 -vf scale=320:-2 -update 1 \"{thumb}\"";
-        // 12s 上限：用户等不了 30s；单条失败立刻换下一条候选
-        var (exit, err) = await RunFfmpeg(ffmpeg, args, ct, TimeSpan.FromSeconds(12));
+                   $"-i \"{url}\" -an -sn -frames:v 1 -vf scale=320:-2 -update 1 \"{thumb}\"";
+        // 单链上限默认 12s（串行回退时代）；并发竞速时调用方放宽到 18s——慢 CDN 有机会出图，
+        // 落败链会被首个成功者取消，不会白等满额。-reconnect：CDN 偶发断流自动重试。
+        int exit; string err;
+        try
+        {
+            (exit, err) = await RunFfmpeg(ffmpeg, args, ct, TimeSpan.FromSeconds(timeoutSec));
+        }
+        catch (OperationCanceledException)
+        {
+            try { File.Delete(thumb); } catch { }
+            throw;   // 进程已由 RunFfmpeg 杀掉，清掉临时文件后向上抛
+        }
         if (exit == 0 && File.Exists(thumb) && new FileInfo(thumb).Length > 500)
         {
             RdLog.Info("thumb", $"缩略图生成 {new FileInfo(thumb).Length}B :: {url}");
