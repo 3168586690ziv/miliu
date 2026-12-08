@@ -27,6 +27,13 @@ public static class ThumbnailService
     private static readonly ConcurrentDictionary<string, Lazy<Task<ImageSource?>>> UrlCache =
         new(StringComparer.Ordinal);
 
+    /// 测试钩子：清空两级缓存（thumbui 两阶段取证用，避免上一阶段命中缓存）
+    internal static void ClearCachesForTest()
+    {
+        Cache.Clear();
+        UrlCache.Clear();
+    }
+
     /// 探测期预取：抽单条链并按 URL 身份缓存（后续整族请求会命中）。
     public static Task<ImageSource?> PrefetchAsync(string url, string? referer, CancellationToken ct = default)
     {

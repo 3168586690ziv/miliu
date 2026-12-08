@@ -187,10 +187,17 @@ public sealed partial class MainWindow : Window
                 // 自动选中会触发 OnCandidateSelected → LoadThumbnailAsync；两条路径用序号守卫，
                 // 谁后发起谁驱动进度条，过期的那条不再动 UI。
                 var seq = ++_thumbSeq;
-                ShowThumbProgress(true, seq);
-                var img = await Preview.ThumbnailService.GetAsync(first, referer, CancellationToken.None,
+                var task = Preview.ThumbnailService.GetAsync(first, referer, CancellationToken.None,
                     new Progress<Preview.ThumbProgress>(p => ShowThumbProgressValue(p, seq)));
-                await Task.Delay(150);   // 进度条在 100% 停留 150ms，用户能看清「到顶」再消失
+                // 命中预取/缓存时几乎瞬时返回：120ms 内完成就不显示进度条，避免闪一下
+                if (!task.IsCompleted)
+                {
+                    await Task.Delay(120);
+                    if (!task.IsCompleted) ShowThumbProgress(true, seq);
+                }
+                var img = await task;
+                if (ThumbProgressOverlay.Visibility == Visibility.Visible)
+                    await Task.Delay(150);   // 进度条在 100% 停留 150ms，用户能看清「到顶」再消失
                 ShowThumbProgress(false, seq);
                 var filterNote = shown.Count != merged.Candidates.Count
                     ? $"（已过滤，共 {merged.Candidates.Count}）" : "";
@@ -231,19 +238,23 @@ public sealed partial class MainWindow : Window
         DetailThumb.Source = null;
         var referer = string.IsNullOrEmpty(_lastProbe?.FinalUrl) ? null : _lastProbe?.FinalUrl;
         var seq = ++_thumbSeq;
-        ShowThumbProgress(true, seq);
         try
         {
-            var img = await Preview.ThumbnailService.GetAsync(c, referer, CancellationToken.None,
+            var task = Preview.ThumbnailService.GetAsync(c, referer, CancellationToken.None,
                 new Progress<Preview.ThumbProgress>(p => ShowThumbProgressValue(p, seq)));
+            // 命中预取/缓存时几乎瞬时返回：120ms 内完成就不显示进度条，避免闪一下
+            if (!task.IsCompleted)
+            {
+                await Task.Delay(120);
+                if (!task.IsCompleted) ShowThumbProgress(true, seq);
+            }
+            var img = await task;
             if (img != null && _selected == c) DetailThumb.Source = img;
+            if (ThumbProgressOverlay.Visibility == Visibility.Visible)
+                await Task.Delay(150);   // 进度条在 100% 停留 150ms，用户能看清「到顶」再消失
         }
         catch (Exception ex) { RdLog.Warn("thumb", "缩略图异常: " + ex.Message); }
-        finally
-        {
-            await Task.Delay(150);   // 进度条在 100% 停留 150ms，用户能看清「到顶」再消失
-            ShowThumbProgress(false, seq);
-        }
+        finally { ShowThumbProgress(false, seq); }
     }
 
     /// 缩略图加载进度条：显示/隐藏（seq 守卫——过期请求不再动 UI）

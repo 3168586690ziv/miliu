@@ -196,6 +196,54 @@ public sealed class DynamicProbe : IDisposable
         catch (Exception ex) { RdLog.Warn("dyn", "WebSocket 扫描启用失败: " + ex.Message); }
     }
 
+    /// 早鸟预取：扫一遍 DOM/perf/media，有带签名的视频链就立刻并行抽帧（尽力而为，异常不外抛）
+    private async Task EarlyPrefetchAsync(CancellationToken ct)
+    {
+        if (Environment.GetEnvironmentVariable("MILIU_NO_PREFETCH") == "1") return;   // 取证/调参用
+        try
+        {
+            string raw;
+            try { raw = await _wv.CoreWebView2.ExecuteScriptAsync(CollectJs).WaitAsync(TimeSpan.FromSeconds(3)); }
+            catch { return; }
+            var pick = ParseCollectUrls(raw)
+                .Where(u => u.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+                .Where(u => ProbeService.LinkExpiryEpochPublic(u) > 0)   // 带签名的才值得抽（无签名静态链 403）
+                .OrderBy(TierNumberOf)                                     // 档位低者快：缩略图只要一帧
+                .FirstOrDefault();
+            if (pick == null) return;
+            RdLog.Info("dyn", $"早鸟预取 {pick}");
+            _ = Miliu.Preview.ThumbnailService.PrefetchAsync(pick, _wv.CoreWebView2.Source, ct);
+        }
+        catch (Exception ex) { RdLog.Warn("dyn", "早鸟预取失败: " + ex.Message); }
+    }
+
+    /// 从采集脚本的 JSON 里取全部媒体 URL（dom + perf + media），早鸟预取用
+    private static List<string> ParseCollectUrls(string raw)
+    {
+        var list = new List<string>();
+        try
+        {
+            using var doc = JsonDocument.Parse(raw);
+            foreach (var key in new[] { "dom", "perf" })
+                if (doc.RootElement.TryGetProperty(key, out var arr))
+                    foreach (var v in arr.EnumerateArray()) list.Add(v.GetString() ?? "");
+            if (doc.RootElement.TryGetProperty("media", out var mediaArr))
+                foreach (var m in mediaArr.EnumerateArray())
+                    if (m.TryGetProperty("url", out var uu)) list.Add(uu.GetString() ?? "");
+        }
+        catch { /* 解析失败按空结果 */ }
+        return list.Where(s => !string.IsNullOrEmpty(s)).Distinct(StringComparer.Ordinal).ToList();
+    }
+
+    /// 档位数字（480p→480；无档位→排最后），只用于早鸟预取挑最快的链
+    private static int TierNumberOf(string url)
+    {
+        var tier = QualityFamily.TierFromUrl(url);
+        if (tier == null) return int.MaxValue;
+        var digits = new string(tier.TakeWhile(char.IsDigit).ToArray());
+        return int.TryParse(digits, out var n) ? n : int.MaxValue;
+    }
+
     public void Show() => _win.Show();
 
     public async Task EnsureReadyAsync(CancellationToken ct)
@@ -263,6 +311,12 @@ public sealed class DynamicProbe : IDisposable
             _wv.CoreWebView2.DOMContentLoaded -= onDom;
             return new DynamicResult(false, null, new List<string>(), "导航超时（" + navTimeoutSec + "s）", (int)sw.ElapsedMilliseconds);
         }
+
+        // ── 早鸟预取（与窗口期并行，不占探测时间）──
+        // 首个事件一到就先扫一遍媒体链：若已有带签名的视频链，立刻并行抽帧。
+        // 比「等完窗口期再预取」多出整个窗口期的重叠时间（实测约 1.5s），直接压「点探测→封面出现」。
+        // 纯尽力而为：扫不到就照常走窗口期，不影响探测结果。
+        var earlyTask = EarlyPrefetchAsync(ct);
 
         // 等待窗口期：媒体清单常在导航完成后异步出现。默认 1.5s——
         // 实测同批 12 页多轮对照：发现数在 15–19 间抖动（409202/409204 两页本身 1–3 抖动），

@@ -254,12 +254,59 @@ public static class ThumbTestRate
             win.DetailThumb.Source = img;
         }
         catch (Exception ex) { Console.WriteLine($"THUMBUI_SHOT clean60 FAIL {ex.Message}"); }
-        Check(sawVisible, "thumbui-overlay-visible", "加载中进度条可见");
-        Check(increases >= 2, "thumbui-progress-moves", $"进度数值递增 {increases} 次（末值 {lastVal:0}）");
-        Check(sawPercent && sawChains, "thumbui-progress-text", $"文案含百分比={sawPercent} 链数={sawChains}");
-        Check(sawHidden, "thumbui-overlay-hidden", "完成后进度条消失");
-        Check(img != null, "thumbui-image-set", img != null ? "封面已设置" : "封面为空（抽帧失败）");
-        Console.WriteLine($"TEST_RESULT stage=thumbui status={(fail == 0 ? "PASS" : "FAIL")} reason=fail={fail} increases={increases} finalValue={lastVal:0}");
+        // 阶段 A（预取开启）：命中预取时几乎瞬时返回——不该闪进度条；关键是封面必须出来
+        Check(img != null, "thumbuiA-image-set", img != null ? "封面已设置" : "封面为空（抽帧失败）");
+        if (sawVisible)
+        {
+            Check(increases >= 2, "thumbuiA-progress-moves", $"进度数值递增 {increases} 次（末值 {lastVal:0}）");
+            Check(sawPercent && sawChains, "thumbuiA-progress-text", $"文案含百分比={sawPercent} 链数={sawChains}");
+            Check(sawHidden, "thumbuiA-overlay-hidden", "完成后进度条消失");
+        }
+        else
+        {
+            Console.WriteLine($"TEST_RESULT stage=thumbuiA-instant status=PASS reason=预取命中，未闪进度条（递增 {increases} 次）");
+        }
+
+        // 阶段 B：关掉预取 → 进度条必须可见并实时走动（这是「能实时看到进度」的直接证据）
+        try
+        {
+            Miliu.Preview.ThumbnailService.ClearCachesForTest();
+            Environment.SetEnvironmentVariable("MILIU_NO_PREFETCH", "1");
+            var r2 = await probe.ProbeAsync(url, CancellationToken.None);
+            var cands2 = r2.Candidates.Where(c => c.Kind is "Video" or "Manifest").ToList();
+            win.SetProbeForTest(r2);
+            win.CandidateList.ItemsSource = cands2;
+            await Task.Delay(200);
+            win.DetailThumb.Source = null;
+            win.CandidateList.SelectedItem = null;
+            await Task.Delay(100);
+            win.CandidateList.SelectedItem = cands2[0];
+
+            bool vis2 = false, hid2 = false, pct2 = false, chains2 = false; int inc2 = 0; double last2 = -1;
+            var sw2 = Stopwatch.StartNew();
+            while (sw2.Elapsed.TotalSeconds < 30)
+            {
+                await Task.Delay(100);
+                if (win.ThumbProgressOverlay.Visibility == Visibility.Visible)
+                {
+                    vis2 = true;
+                    var v = win.ThumbProgressBar.Value;
+                    if (v > last2) { inc2++; last2 = v; }
+                    var t = win.ThumbProgressText.Text ?? "";
+                    if (t.Contains('%')) pct2 = true;
+                    if (t.Contains("链")) chains2 = true;
+                }
+                else if (vis2) { hid2 = true; break; }
+            }
+            Check(vis2, "thumbuiB-overlay-visible", "关预取后进度条可见");
+            Check(inc2 >= 2, "thumbuiB-progress-moves", $"进度数值递增 {inc2} 次（末值 {last2:0}）");
+            Check(pct2 && chains2, "thumbuiB-progress-text", $"文案含百分比={pct2} 链数={chains2}");
+            Check(hid2, "thumbuiB-overlay-hidden", "完成后进度条消失");
+            Check(win.DetailThumb.Source != null, "thumbuiB-image-set", win.DetailThumb.Source != null ? "封面已设置" : "封面为空");
+        }
+        catch (Exception ex) { Check(false, "thumbuiB-exception", ex.GetType().Name + ": " + ex.Message); }
+
+        Console.WriteLine($"TEST_RESULT stage=thumbui status={(fail == 0 ? "PASS" : "FAIL")} reason=fail={fail}");
         Environment.Exit(fail == 0 ? 0 : 1);
     }
 

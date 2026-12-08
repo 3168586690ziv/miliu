@@ -144,7 +144,8 @@ public sealed class ProbeService
                 .OrderByDescending(m => LinkExpiryEpoch(m.Url) > 0)
                 .ThenBy(m => QualityFamily.TierFromUrl(m.Url) is { } t ? TierRank(t) : int.MaxValue)
                 .FirstOrDefault();
-            if (pre != null && !string.IsNullOrEmpty(result.FinalUrl))
+            if (pre != null && !string.IsNullOrEmpty(result.FinalUrl)
+                && Environment.GetEnvironmentVariable("MILIU_NO_PREFETCH") != "1")
             {
                 RdLog.Info("probe", $"预取缩略图 {pre.Kind} {pre.Url}");
                 _ = Miliu.Preview.ThumbnailService.PrefetchAsync(pre.Url, result.FinalUrl, ct);
