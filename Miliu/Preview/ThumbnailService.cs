@@ -20,7 +20,12 @@ public static class ThumbnailService
 {
     // 同一媒体只抽一次（UI 反复点选同一行不重复跑 ffmpeg）
     private static readonly ConcurrentDictionary<string, Lazy<Task<ImageSource?>>> Cache = new(StringComparer.Ordinal);
-    private static readonly SemaphoreSlim Gate = new(6, 6);   // 全局 ffmpeg 并发上限（竞速 6 条链同时跑）
+    // 全局 ffmpeg 并发上限。实测 A/B（同批 12 页各两轮）：槽位 10 比 6 尾部明显更好——
+    // 抽帧最慢 7341→3718ms、>4s 由 3/32→0/32、稳态感知 p90 5.8→4.6s、最慢 39.7→5.9s
+    // （池里 12 条链时，前 6 条若都慢，后面更快的链要排队）。MILIU_THUMB_GATE 可覆盖。
+    private static int GateSize =>
+        int.TryParse(Environment.GetEnvironmentVariable("MILIU_THUMB_GATE"), out var n) && n > 0 ? n : 10;
+    private static readonly SemaphoreSlim Gate = new(GateSize, GateSize);
 
     // 单 URL 结果缓存（探测期预取用）：URL 身份（去签名）→ 图。
     // 探测期先抽主链，聚合后 UI 再来要整族时直接命中，不必重抽——感知时间从 探测+抽帧 降到 max(两者)。
