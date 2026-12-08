@@ -24,6 +24,8 @@ public static class ThumbnailService
 
     private const int RaceCap = 12;           // 竞速池上限：整族链都排队，Gate 限 6 并发，失败即补位
     private const int ChainTimeoutSec = 10;   // 单链预算：挂死的链 10s 就让出槽位给排队的快链（实测成功链 ≤8.1s）
+    private const double ExpectedSec = 4.0;   // 进度条时间分量的分母：按典型出图时长校准（实测中位 2s），
+                                              // 否则按 10s 预算算，条形会在 40% 附近直接跳到 100%
 
     // 域名出图速度记忆：同站点多次探测会学到哪个镜像 CDN 快，用它给候选链排序压尾部
     private static readonly ConcurrentDictionary<string, (long TotalMs, int Count)> HostStats =
@@ -100,7 +102,7 @@ public static class ThumbnailService
             if (progress == null || Volatile.Read(ref finished) != 0) return;
             var elapsed = sw.Elapsed.TotalSeconds;
             var activeFrac = (total - Volatile.Read(ref done)) / (double)Math.Max(total, 1)
-                             * Math.Min(elapsed / ChainTimeoutSec, 1.0);
+                             * Math.Min(elapsed / ExpectedSec, 1.0);
             var doneFrac = Volatile.Read(ref done) / (double)Math.Max(total, 1);
             var pct = (int)Math.Clamp(8 + 87.0 * (doneFrac + activeFrac), 0, 95);
             progress.Report(new ThumbProgress(pct, stage, Volatile.Read(ref done), total, elapsed));

@@ -106,7 +106,9 @@
                                 <Grid>
                                     <Image x:Name="DetailThumb" Stretch="Uniform" />
                                     <!-- 缩略图加载进度：仅加载中显示；空闲时 Collapsed，几何导出会剪枝，不影响 uigeomtest -->
-                                    <Border x:Name="ThumbProgressOverlay" Visibility="Collapsed"
+                                    <!-- 缩略图加载进度：仅加载中显示；空闲时 Collapsed，几何导出会剪枝，不影响 uigeomtest。
+                                         Width 显式等于封面框宽（实测布局本就铺满 436，这里是防以后改对齐/内容时收缩成内容宽） -->
+                                    <Border x:Name="ThumbProgressOverlay" Visibility="Collapsed" Width="436"
                                             Background="#99000000" VerticalAlignment="Bottom">
                                         <StackPanel Margin="10,0,10,10">
                                             <TextBlock x:Name="ThumbProgressText" Text="缩略图加载中…"

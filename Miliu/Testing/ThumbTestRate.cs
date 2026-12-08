@@ -4,6 +4,7 @@
 //   按 UI 同款 ThumbnailService.GetAsync 取一次图（referer = 该页 FinalUrl）→ 成功率+耗时。
 //   成功 = 出图非 null；目标线 80%。输出全 ASCII，重定向后可直接 grep。
 using System.Diagnostics;
+using System.IO;
 using System.Net.Http;
 using System.Windows;
 using System.Windows.Media;
@@ -49,6 +50,7 @@ public static class ThumbTestRate
         var overall = Stopwatch.StartNew();
         int videos = 0, ok = 0; long okMsSum = 0; double probeWallSum = 0;
         int progOk = 0, progBad = 0, realtime = 0; double worstGapMs = 0;
+        long preFinalSum = 0; int preFinalN = 0;
         var fails = new List<string>();
         int? cacheHitMs = null;
 
@@ -100,7 +102,7 @@ public static class ThumbTestRate
                     catch (Exception ex) { err = $"{ex.GetType().Name}:{ex.Message}"; }
                     tw.Stop();
                     // 进度校验：事件数、单调性、最大上报间隔（实时性）、终态是否 100
-                    bool mono = true; double gap = 0; int lastPct = -1; double lastT = 0; int evCount;
+                    bool mono = true; double gap = 0; int lastPct = -1; double lastT = 0; int evCount; int preFinal = -1;
                     lock (rec.Events)
                     {
                         evCount = rec.Events.Count;
@@ -108,6 +110,7 @@ public static class ThumbTestRate
                         {
                             if (p.Percent < lastPct) mono = false;
                             if (lastT > 0) gap = Math.Max(gap, (p.ElapsedSec - lastT) * 1000);
+                            if (p.Percent < 100) preFinal = p.Percent;   // 完成前条形走到多少（看是否还有「跳顶」）
                             lastPct = p.Percent; lastT = p.ElapsedSec;
                         }
                     }
@@ -115,7 +118,8 @@ public static class ThumbTestRate
                     if (progGood) progOk++; else progBad++;
                     if (evCount >= 3) realtime++;
                     worstGapMs = Math.Max(worstGapMs, gap);
-                    var progNote = $"progress events={evCount} monotonic={(mono ? "yes" : "NO")} maxGapMs={gap:F0} final={lastPct}";
+                    preFinalSum += Math.Max(preFinal, 0); preFinalN++;
+                    var progNote = $"progress events={evCount} monotonic={(mono ? "yes" : "NO")} maxGapMs={gap:F0} final={lastPct} preFinal={preFinal}";
                     if (img != null)
                     {
                         ok++; okMsSum += tw.ElapsedMilliseconds;
@@ -145,7 +149,8 @@ public static class ThumbTestRate
             $"avgOkMs={(ok > 0 ? okMsSum / ok : 0)} probeWallTotal={probeWallSum:F1}s " +
             $"overall={overall.Elapsed.TotalSeconds:F1}s cacheHitMs={cacheHitMs?.ToString() ?? "-"}");
         foreach (var f in fails) Console.WriteLine("THUMBTEST faildetail " + f);
-        Console.WriteLine($"THUMBTEST PROGRESS ok={progOk} bad={progBad} realtimeFamilies={realtime} worstGapMs={worstGapMs:F0}");
+        Console.WriteLine($"THUMBTEST PROGRESS ok={progOk} bad={progBad} realtimeFamilies={realtime} worstGapMs={worstGapMs:F0} " +
+            $"avgPreFinalPct={(preFinalN > 0 ? preFinalSum / preFinalN : 0)}");
         Console.WriteLine($"TEST_RESULT stage=thumb-progress status={(progBad == 0 && progOk > 0 ? "PASS" : "FAIL")} " +
             $"reason=ok={progOk} bad={progBad} realtime={realtime} worstGapMs={worstGapMs:F0}");
         Console.WriteLine($"TEST_RESULT stage=thumbtest status={(videos > 0 && rate >= 80 ? "PASS" : "FAIL")} " +
@@ -196,9 +201,10 @@ public static class ThumbTestRate
         // 选中第一行 → 触发真实加载路径（OnCandidateSelected → LoadThumbnailAsync）
         win.CandidateList.SelectedItem = cands[0];
 
-        // 100ms 轮询进度条：可见性 / 数值 / 文案
+        // 100ms 轮询进度条：可见性 / 数值 / 文案，并在 30% / 70% / 100% 各抓一帧真实渲染图
         bool sawVisible = false, sawHidden = false, sawPercent = false, sawChains = false;
         double lastVal = -1; int increases = 0;
+        var shot30 = false; var shot70 = false; var shot100 = false;
         var sw = Stopwatch.StartNew();
         while (sw.Elapsed.TotalSeconds < 30)
         {
@@ -211,10 +217,31 @@ public static class ThumbTestRate
                 var t = win.ThumbProgressText.Text ?? "";
                 if (t.Contains('%')) sawPercent = true;
                 if (t.Contains("链")) sawChains = true;
+                if (!shot30 && v >= 30) { shot30 = true; CaptureThumbBox(win, "30"); }
+                if (!shot70 && v >= 70) { shot70 = true; CaptureThumbBox(win, "70"); }
+                if (!shot100 && v >= 100) { shot100 = true; CaptureThumbBox(win, "100"); }
             }
             else if (sawVisible) { sawHidden = true; break; }
         }
         var img = win.DetailThumb.Source;
+        // 干净帧取证：清掉封面图、把进度条摆到 60%，单独渲染出「进度条 + 文案」本身（不受缩略图像素干扰）
+        try
+        {
+            win.DetailThumb.Source = null;
+            win.ThumbProgressOverlay.Visibility = Visibility.Visible;
+            win.ThumbProgressBar.Value = 60;
+            win.ThumbProgressText.Text = "缩略图加载中 60% · 2.4s · 3/12 链";
+            await Task.Delay(120);
+            Console.WriteLine($"THUMBUI_GEOM overlay Actual={win.ThumbProgressOverlay.ActualWidth}x{win.ThumbProgressOverlay.ActualHeight} " +
+                $"Width={win.ThumbProgressOverlay.Width} HAlign={win.ThumbProgressOverlay.HorizontalAlignment} " +
+                $"text={win.ThumbProgressText.ActualWidth}x{win.ThumbProgressText.ActualHeight} " +
+                $"bar={win.ThumbProgressBar.ActualWidth}x{win.ThumbProgressBar.ActualHeight} " +
+                $"box={win.DetailThumbBox.ActualWidth}x{win.DetailThumbBox.ActualHeight}");
+            CaptureThumbBox(win, "clean60");
+            win.ThumbProgressOverlay.Visibility = Visibility.Collapsed;
+            win.DetailThumb.Source = img;
+        }
+        catch (Exception ex) { Console.WriteLine($"THUMBUI_SHOT clean60 FAIL {ex.Message}"); }
         Check(sawVisible, "thumbui-overlay-visible", "加载中进度条可见");
         Check(increases >= 2, "thumbui-progress-moves", $"进度数值递增 {increases} 次（末值 {lastVal:0}）");
         Check(sawPercent && sawChains, "thumbui-progress-text", $"文案含百分比={sawPercent} 链数={sawChains}");
@@ -222,6 +249,40 @@ public static class ThumbTestRate
         Check(img != null, "thumbui-image-set", img != null ? "封面已设置" : "封面为空（抽帧失败）");
         Console.WriteLine($"TEST_RESULT stage=thumbui status={(fail == 0 ? "PASS" : "FAIL")} reason=fail={fail} increases={increases} finalValue={lastVal:0}");
         Environment.Exit(fail == 0 ? 0 : 1);
+    }
+
+    /// 把封面框（含进度条叠加层）当前真实渲染结果抓成 PNG——不上屏、不抢前台，
+    /// 用来人眼/读图检查对比度、字号、波纹位置。
+    /// 注意：RenderTargetBitmap.Render(框) 会按窗口坐标渲染再被位图尺寸裁剪，只能截到右下角；
+    /// 所以先渲染窗口内容根，再按框在根里的偏移裁剪。
+    private static void CaptureThumbBox(MainWindow win, string tag)
+    {
+        try
+        {
+            var box = win.DetailThumbBox;
+            var root = (FrameworkElement)win.Content;
+            var rw = (int)Math.Max(root.ActualWidth, 1);
+            var rh = (int)Math.Max(root.ActualHeight, 1);
+            var full = new RenderTargetBitmap(rw, rh, 96, 96, PixelFormats.Pbgra32);
+            full.Render(root);
+            var pos = box.TransformToAncestor(root).Transform(new Point(0, 0));
+            var w = (int)Math.Max(box.ActualWidth, 1);
+            var h = (int)Math.Max(box.ActualHeight, 1);
+            var x = (int)Math.Clamp(pos.X, 0, Math.Max(rw - 1, 0));
+            var y = (int)Math.Clamp(pos.Y, 0, Math.Max(rh - 1, 0));
+            var cw = Math.Min(w, rw - x);
+            var ch = Math.Min(h, rh - y);
+            var crop = new CroppedBitmap(full, new Int32Rect(x, y, Math.Max(cw, 1), Math.Max(ch, 1)));
+            var enc = new PngBitmapEncoder();
+            enc.Frames.Add(BitmapFrame.Create(crop));
+            var path = Path.Combine(@"D:\Projects\miliu-windows\results", $"thumb-ui-{tag}.png");
+            using (var fs = File.Create(path)) enc.Save(fs);
+            Console.WriteLine($"THUMBUI_SHOT {tag} {cw}x{ch} at({x},{y}) {path}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"THUMBUI_SHOT {tag} FAIL {ex.GetType().Name}: {ex.Message}");
+        }
     }
 
     // 二次取同一族：应命中内存缓存毫秒级返回（速度优化的对照点）
