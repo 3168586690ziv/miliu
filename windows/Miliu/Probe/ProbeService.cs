@@ -50,7 +50,8 @@ public sealed class ProbeService
         // 先走公开解析（不携带任何登录态）；公开解析拿不到媒体且本机确有 X 登录态时，
         // 再放行给下面通用的静态腿 + 已登录 WebView2 动态腿，兼顾仅登录可见的内容。
         XResolveResult? xMiss = null;
-        if (XResolver.TryParse(url, out var xRef))
+        var isXUrl = XResolver.TryParse(url, out var xRef);
+        if (isXUrl)
         {
             var xr = await XResolver.ResolveAsync(xRef, ct);
             if (xr.Candidates.Count > 0)
@@ -117,10 +118,11 @@ public sealed class ProbeService
         }
 
         // ── 动态腿（WebView2 离屏，失败或零媒体时重试一次——douyin 类站点常一击不中）──
+        int xAuthMediaCount = 0;
         try
         {
             var dyn = await dynTask;
-            if (!dyn.Ok && dyn.MediaUrls.Count == 0)
+            if (!dyn.Ok && dyn.MediaUrls.Count == 0 && (dyn.XMedia?.Count ?? 0) == 0)
             {
                 RdLog.Warn("probe", $"动态腿未定稿（{dyn.Error}），重试一次 {url}");
                 dyn = await _dynamic.ProbeAsync(url, ct, 20);   // 重试是第二机会：预热后渲染更快，20s 足够；死主机不再白等满额
@@ -135,36 +137,51 @@ public sealed class ProbeService
             }
             if (string.IsNullOrEmpty(result.Title) && !string.IsNullOrEmpty(dyn.Title))
                 result.Title = dyn.Title;
-            foreach (var raw in dyn.MediaUrls)
+            if (isXUrl)
             {
-                string abs;
-                try
+                // 登录态通道只采用 XGraphqlParser 从目标推文 JSON 提取的媒体；整页/推荐时间线的 URL 一律丢弃。
+                merged.Clear();
+                xAuthMediaCount = dyn.XMedia?.Count ?? 0;
+                foreach (var c in dyn.XMedia ?? new List<MediaCandidate>())
                 {
-                    var u = raw.Replace("\\/", "/");
-                    abs = u.StartsWith("http", StringComparison.OrdinalIgnoreCase)
-                        ? new Uri(u).AbsoluteUri
-                        : new Uri(new Uri(baseUrl), u).AbsoluteUri;
+                    if (string.IsNullOrEmpty(c.Title)) c.Title = dyn.Title;
+                    merged.Add(c);
                 }
-                catch { continue; }
-                if (!UrlPolicy.EvaluateTextUrl(abs).Allowed) continue;
-                var noFrag = abs.Split('#')[0];
-                var ext = StaticProbe.PathExtensionOf(noFrag);
-                if (ext.Length == 0) continue;
-                if (MediaExt.KindOf(ext) == "Unknown") continue;   // 只保留已知媒体类型（防 html/js/字体混入）
-                if (merged.Any(m => m.Url == noFrag))
+                RdLog.Info("probe", $"X 登录态结构化提取 {url} -> 目标推文自身媒体 {xAuthMediaCount} 条（已丢弃整页杂项）");
+            }
+            else
+            {
+                foreach (var raw in dyn.MediaUrls)
                 {
-                    var hit = merged.First(m => m.Url == noFrag);
-                    if (hit.Source.Length < 4) hit.Source += "+dyn";
-                    continue;
+                    string abs;
+                    try
+                    {
+                        var u = raw.Replace("\\/", "/");
+                        abs = u.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                            ? new Uri(u).AbsoluteUri
+                            : new Uri(new Uri(baseUrl), u).AbsoluteUri;
+                    }
+                    catch { continue; }
+                    if (!UrlPolicy.EvaluateTextUrl(abs).Allowed) continue;
+                    var noFrag = abs.Split('#')[0];
+                    var ext = StaticProbe.PathExtensionOf(noFrag);
+                    if (ext.Length == 0) continue;
+                    if (MediaExt.KindOf(ext) == "Unknown") continue;   // 只保留已知媒体类型（防 html/js/字体混入）
+                    if (merged.Any(m => m.Url == noFrag))
+                    {
+                        var hit = merged.First(m => m.Url == noFrag);
+                        if (hit.Source.Length < 4) hit.Source += "+dyn";
+                        continue;
+                    }
+                    merged.Add(new MediaCandidate
+                    {
+                        Url = noFrag,
+                        Ext = ext,
+                        Kind = MediaExt.KindOf(ext),
+                        Source = "dyn",
+                        PlayerFamily = dyn.Families != null && dyn.Families.TryGetValue(raw, out var fam) ? fam : null,
+                    });
                 }
-                merged.Add(new MediaCandidate
-                {
-                    Url = noFrag,
-                    Ext = ext,
-                    Kind = MediaExt.KindOf(ext),
-                    Source = "dyn",
-                    PlayerFamily = dyn.Families != null && dyn.Families.TryGetValue(raw, out var fam) ? fam : null,
-                });
             }
             RdLog.Info("probe", $"动态腿 {url} -> 合并后 {merged.Count} 候选");
 
@@ -173,7 +190,8 @@ public sealed class ProbeService
             // 预取按 URL 身份缓存（ThumbnailService.UrlCache），聚合后 UI 要整族时直接命中。
             // 预取对象：带签名的链优先（无签名静态链实测 403，抽了白抽），其次**档位低者**
             // —— 缩略图只要一帧，小文件抽帧快；实测挑 2160p 那条抽了 9s 还没完，白白错过重叠窗口
-            var pre = merged
+            // X 自带真实封面图，UI 直接加载 pbs.twimg.com 缩略图；不再用 ffmpeg 对视频 URL 盲抽第一帧。
+            var pre = isXUrl ? null : merged
                 .Where(m => m.Kind is "Video" or "Manifest")
                 .OrderByDescending(m => LinkExpiryEpoch(m.Url) > 0)
                 .ThenBy(m => QualityFamily.TierFromUrl(m.Url) is { } t ? TierRank(t) : int.MaxValue)
@@ -263,7 +281,9 @@ public sealed class ProbeService
         result.Status = merged.Count > 0 ? "OK" : "FAILED";
         if (merged.Count == 0)
             result.Reason = xMiss != null
-                ? xMiss.Message + "（已用 Rip 内 X 登录态探测，仍未发现媒体）"
+                ? (xMiss.Kind == XResolveKind.Error
+                    ? xMiss.Message + "；已用 Rip 内 X 登录态探测目标推文，仍未提取到媒体。"
+                    : "公开解析没有返回这条推文的媒体（通常是仅登录可见或受限内容）。已用 Rip 内 X 登录态探测目标推文，但未提取到视频或图片；该推文可能没有媒体或页面尚未加载完整。")
                 : "未发现媒体资源";
         if (string.IsNullOrEmpty(result.Title) && pageHtml != null)
             result.Title = StaticProbe.ExtractTitle(pageHtml);

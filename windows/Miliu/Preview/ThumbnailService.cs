@@ -121,6 +121,25 @@ public static class ThumbnailService
             finally { Gate.Release(); }
         }
 
+        // 媒体自带封面（X 推文视频的 pbs.twimg.com 封面图）：直接取真实封面，比 ffmpeg 拉视频抽帧快且稳。
+        if (!string.IsNullOrWhiteSpace(c.ThumbnailUrl))
+        {
+            progress?.Report(new ThumbProgress(8, "加载封面", 0, 1, 0));
+            await Gate.WaitAsync(ct).ConfigureAwait(false);
+            try
+            {
+                var poster = await LoadImageDirectAsync(c.ThumbnailUrl!, ct).ConfigureAwait(false);
+                if (poster != null)
+                {
+                    RdLog.Info("thumb", $"封面就绪 {sw.ElapsedMilliseconds}ms :: {c.ThumbnailUrl}");
+                    progress?.Report(new ThumbProgress(100, "就绪", 1, 1, sw.Elapsed.TotalSeconds));
+                    return poster;
+                }
+                RdLog.Warn("thumb", $"候选封面加载失败，回退抽帧 :: {c.ThumbnailUrl}");
+            }
+            finally { Gate.Release(); }
+        }
+
         // 全链并发竞速：最多 Gate 条同时抽帧，第一个出图即取消其余（原来逐条串行 12s：
         // N 条链最坏 N×12s，单链挂死会把整族拖死——实测 409579 首链超时 12s 后第二条 2.6s 出图）。
         var urls = CandidateUrls(c).Take(RaceCap).ToList();

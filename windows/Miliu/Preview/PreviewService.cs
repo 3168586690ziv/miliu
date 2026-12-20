@@ -15,6 +15,40 @@ public sealed record PreviewPlan(
 
 public static class PreviewService
 {
+    /// ffmpeg 不读 Windows 的 WinINET 系统代理；不显式传参会直连 CDN（实测 video.twimg.com 被重置 -10054）。
+    /// 这里读取当前用户代理设置（或测试注入的 MILIU_PROXY），生成 ffmpeg 的 HTTP(S) 代理输入参数。
+    private static string FfmpegProxyArgs()
+    {
+        string? proxy = Environment.GetEnvironmentVariable("MILIU_PROXY");
+        if (string.IsNullOrWhiteSpace(proxy))
+        {
+            try
+            {
+                using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(
+                    @"Software\Microsoft\Windows\CurrentVersion\Internet Settings");
+                var enabled = key?.GetValue("ProxyEnable");
+                if (enabled == null || Convert.ToInt64(enabled) == 0) return "";
+                var server = key?.GetValue("ProxyServer") as string;
+                if (string.IsNullOrWhiteSpace(server)) return "";
+                if (server.Contains('='))
+                {
+                    foreach (var part in server.Split(';'))
+                    {
+                        var kv = part.Split('=', 2);
+                        if (kv.Length == 2 && kv[0] is "http" or "https" && !string.IsNullOrWhiteSpace(kv[1]))
+                        { proxy = kv[1]; break; }
+                    }
+                }
+                else proxy = server;
+            }
+            catch { return ""; }
+        }
+        if (string.IsNullOrWhiteSpace(proxy)) return "";
+        proxy = proxy.Trim();
+        if (!Regex.IsMatch(proxy, @"^[a-zA-Z][a-zA-Z0-9+.-]*://")) proxy = "http://" + proxy;
+        return $"-http_proxy \"{proxy}\" ";
+    }
+
     public static async Task<PreviewPlan> PrepareAsync(MediaCandidate c, string? referer, CancellationToken ct = default)
     {
         // 判定（RDPreviewEligibility 语义）：DRM/DASH/WebM 拒并给可读理由；直链与 HLS 放行
@@ -30,9 +64,11 @@ public static class PreviewService
             if (ffmpeg == null) return new PreviewPlan(false, "hls", null, "ENVIRONMENT：ffmpeg 未就位", c.Encrypted, false);
             var tmp = Path.Combine(AppPaths.TmpDir, "miliu-preview-" + Guid.NewGuid().ToString("N")[..8] + ".mp4");
             Directory.CreateDirectory(Path.GetDirectoryName(tmp)!);
-            var args = $"-y -allowed_extensions ALL -protocol_whitelist file,http,https,tcp,tls,crypto " +
+            var proxyArgs = FfmpegProxyArgs();
+            var args = $"-y -allowed_extensions ALL -protocol_whitelist file,http,https,tcp,tls,crypto,httpproxy " +
                        "-user_agent \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36\" " +
                        (referer != null ? $"-headers \"Referer: {referer}\" " : "") +
+                       proxyArgs +
                        $"-i \"{c.Url}\" -t 10 -c copy -movflags +faststart \"{tmp}\"";
             var (exit, err) = await RunFfmpeg(ffmpeg, args, ct);
             if (exit != 0 || !File.Exists(tmp) || new FileInfo(tmp).Length == 0)
@@ -58,9 +94,11 @@ public static class PreviewService
                     var outExt = MediaExt.IsVideo(c.Ext) ? "mp4" : c.Ext;   // 音频保持原容器（mp3→mp3，-c copy 才合法）
                     var tmp = Path.Combine(AppPaths.TmpDir, "miliu-preview-" + Guid.NewGuid().ToString("N")[..8] + "." + outExt);
                     Directory.CreateDirectory(Path.GetDirectoryName(tmp)!);
-                    var args = $"-y -protocol_whitelist file,http,https,tcp,tls,crypto " +
+                    var proxyArgs = FfmpegProxyArgs();
+                    var args = $"-y -protocol_whitelist file,http,https,tcp,tls,crypto,httpproxy " +
                                "-user_agent \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36\" " +
                                (referer != null ? $"-headers \"Referer: {referer}\" " : "") +
+                               proxyArgs +
                                $"-i \"{url}\" -t 10 -c copy -movflags +faststart \"{tmp}\"";
                     var (exit, err) = await RunFfmpeg(ffmpeg, args, ct, TimeSpan.FromSeconds(8));
                     if (exit == 0 && File.Exists(tmp) && new FileInfo(tmp).Length > 100_000)
@@ -121,11 +159,13 @@ public static class PreviewService
         if (ffmpeg == null) return null;
         var thumb = Path.Combine(AppPaths.TmpDir, "miliu-thumb-" + Guid.NewGuid().ToString("N")[..8] + ".jpg");
         Directory.CreateDirectory(Path.GetDirectoryName(thumb)!);
-        var args = $"-y -ss 3 -protocol_whitelist file,http,https,tcp,tls,crypto " +
+        var proxyArgs = FfmpegProxyArgs();
+        var args = $"-y -ss 3 -protocol_whitelist file,http,https,tcp,tls,crypto,httpproxy " +
                    "-reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 2 " +
                    "-analyzeduration 1000000 -probesize 1000000 " +
                    "-user_agent \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36\" " +
                    (referer != null ? $"-headers \"Referer: {referer}\" " : "") +
+                   proxyArgs +
                    $"-i \"{url}\" -an -sn -frames:v 1 -vf scale=320:-2 -update 1 \"{thumb}\"";
         // 单链上限默认 12s（串行回退时代）；并发竞速时调用方放宽到 18s——慢 CDN 有机会出图，
         // 落败链会被首个成功者取消，不会白等满额。-reconnect：CDN 偶发断流自动重试。

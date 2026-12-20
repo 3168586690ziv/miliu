@@ -124,14 +124,20 @@ public partial class App : Application
         }
         if (e.Args.Length >= 1 && e.Args[0] == "xtest")
         {
-            // X 推文专用解析自检（无窗口、不触网）
-            var f = Probe.XSelfTest.Run();
-            Shutdown(f == 0 ? 0 : 1);
+            // X 推文专用解析 + 登录态 GraphQL 结构化提取自检（无窗口、不触网）
+            var f1 = Probe.XSelfTest.Run();
+            var f2 = Probe.XGraphqlSelfTest.Run();
+            Shutdown(f1 + f2 == 0 ? 0 : 1);
             return;
         }
         if (e.Args.Length >= 1 && e.Args[0] == "xauthtest")
         {
             _ = RunXAuthTestAsync();
+            return;
+        }
+        if (e.Args.Length >= 1 && e.Args[0] == "xlivetest")
+        {
+            _ = RunXLiveTestAsync(e.Args.Skip(1).Where(a => !a.StartsWith('-')).ToList());
             return;
         }
         if (e.Args.Length >= 1 && e.Args[0] == "uigeomtest")
@@ -311,6 +317,51 @@ public partial class App : Application
             fail++; total++;
         }
         Console.WriteLine($"[Info/xauthtest] {total - fail}/{total} 通过");
+        Shutdown(fail == 0 ? 0 : 1);
+    }
+
+    /// xlivetest <推文URL>：真机端到端验收 X 探测 → 封面直载 → 预览抽样（用当前 Rip profile，不改登录态）。
+    /// 预览临时样本验完即删；不下载整段视频，不打印推文正文。
+    private async Task RunXLiveTestAsync(List<string> urls)
+    {
+        int fail = 0, total = 0;
+        void Check(bool ok, string name, string detail)
+        {
+            total++;
+            Console.WriteLine($"TEST_RESULT stage=xlive-{name} status={(ok ? "PASS" : "FAIL")} reason={detail}");
+            if (!ok) fail++;
+        }
+        if (urls.Count == 0) { RdLog.Error("xlivetest", "需要推文 URL"); Shutdown(2); return; }
+        using var dyn = new DynamicProbe();
+        dyn.Show();
+        await dyn.EnsureReadyAsync(CancellationToken.None);
+        var r = await new ProbeService(dyn).ProbeAsync(urls[0], CancellationToken.None);
+        var cand = r.Candidates.FirstOrDefault(c => c.Kind is "Video" or "Manifest");
+        Check(r.Status == "OK" && cand != null, "probe", $"状态={r.Status} 候选={r.Candidates.Count} 视频={cand?.Kind}/{cand?.Ext} 档位={string.Join(",", cand?.Tiers ?? new())}");
+        if (cand == null) { Shutdown(1); return; }
+        Check(!string.IsNullOrEmpty(cand.ThumbnailUrl) && cand.Source is "x-auth" or "x-public", "poster-field", $"来源={cand.Source} 自带封面={!string.IsNullOrEmpty(cand.ThumbnailUrl)}");
+        var referer = string.IsNullOrEmpty(r.FinalUrl) ? null : r.FinalUrl;
+        var img = await Miliu.Preview.ThumbnailService.GetAsync(cand, referer, CancellationToken.None);
+        var bitmap = img as System.Windows.Media.Imaging.BitmapSource;
+        Check(bitmap != null && bitmap.PixelWidth > 0 && bitmap.PixelHeight > 0, "thumbnail-image", bitmap == null ? "GetAsync 返回空或非位图" : $"{bitmap.PixelWidth}×{bitmap.PixelHeight} {bitmap.GetType().Name}");
+        Preview.PreviewPlan plan;
+        try
+        {
+            plan = await Miliu.Preview.PreviewService.PrepareAsync(cand, referer, CancellationToken.None);
+            long sampleBytes = plan.Ok && plan.Source != null && File.Exists(plan.Source) ? new FileInfo(plan.Source).Length : 0;
+            Check(plan.Ok && plan.Kind == "direct-sample" && sampleBytes > 100_000, "preview-sample", $"Ok={plan.Ok} kind={plan.Kind} bytes={sampleBytes} error={plan.Error}");
+        }
+        finally
+        {
+            // 删除本次 xlivetest 可能留下的临时抽样（仅本人刚生成的 preview 临时文件）
+            try
+            {
+                foreach (var f in Directory.GetFiles(AppPaths.TmpDir, "miliu-preview-*.mp4"))
+                    if (DateTime.Now - File.GetLastWriteTime(f) < TimeSpan.FromMinutes(2)) File.Delete(f);
+            }
+            catch { }
+        }
+        Console.WriteLine($"[Info/xlivetest] {total - fail}/{total} 通过");
         Shutdown(fail == 0 ? 0 : 1);
     }
 

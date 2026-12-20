@@ -13,7 +13,7 @@ namespace Miliu.Probe;
 
 public sealed record DynamicResult(
     bool Ok, string? FinalUrl, List<string> MediaUrls, string? Error, int NavMs, string? Title = null,
-    Dictionary<string, string>? Families = null);
+    Dictionary<string, string>? Families = null, List<MediaCandidate>? XMedia = null);
 
 public sealed class DynamicProbe : IDisposable
 {
@@ -93,6 +93,12 @@ public sealed class DynamicProbe : IDisposable
     private readonly List<string> _bodyHits = new();
     private readonly List<string> _wsHits = new();
     private volatile bool _wired;
+    // X 登录态探测：当前目标推文 ID / 从 GraphQL JSON 精确提取到的目标媒体 / 已收到的 GraphQL JSON 响应数。
+    private volatile string? _xFocalId;
+    private readonly object _xFocalGate = new();
+    private readonly List<MediaCandidate> _xFocalMedia = new();
+    private int _xJsonResponses;
+    private int _xHtmlResponses;
 
     public DynamicProbe()
     {
@@ -146,6 +152,8 @@ public sealed class DynamicProbe : IDisposable
             {
                 try
                 {
+                    var rUri = args.Request?.Uri ?? "";
+                    var focalId = _xFocalId;
                     string? ct = args.Response?.Headers?.GetHeader("Content-Type");
                     if (string.IsNullOrEmpty(ct)) return;
                     var mime = ct.Split(';')[0].Trim().ToLowerInvariant();
@@ -154,14 +162,41 @@ public sealed class DynamicProbe : IDisposable
                     if (content == null) return;
                     await using var ms = new MemoryStream();
                     var buf = new byte[64 * 1024];
+                    // X 的 ThreadedConversation/TweetDetail 响应带整页回复与推荐，给足 8MB；其他站点维持 2MB。
+                    var maxBytes = focalId != null ? 8 * 1024 * 1024 : 2 * 1024 * 1024;
                     int total = 0, n;
-                    while (total < 2 * 1024 * 1024 && (n = await content.ReadAsync(buf.AsMemory(0, buf.Length))) > 0)
+                    while (total < maxBytes && (n = await content.ReadAsync(buf.AsMemory(0, buf.Length))) > 0)
                     {
                         ms.Write(buf, 0, n);
                         total += n;
                     }
                     var text = System.Text.Encoding.UTF8.GetString(ms.ToArray());
-                    if (total >= 2 * 1024 * 1024) return;   // 超大响应体不扫（截断会产生假 URL）
+                    if (total >= maxBytes) return;   // 超大响应体不扫（截断会产生假 URL）
+                    if (focalId != null)
+                    {
+                        List<MediaCandidate> captured = new();
+                        // 只信结构化数据：按目标推文 rest_id 精确取它自己的媒体，绝不扫整页正则。
+                        if (rUri.Contains("/graphql", StringComparison.OrdinalIgnoreCase) ||
+                            rUri.Contains("/i/api/", StringComparison.OrdinalIgnoreCase))
+                        {
+                            Interlocked.Increment(ref _xJsonResponses);
+                            captured.AddRange(XGraphqlParser.ExtractFocalMedia(text, focalId));
+                        }
+                        else if (mime == "text/html")
+                        {
+                            Interlocked.Increment(ref _xHtmlResponses);
+                            captured.AddRange(XGraphqlParser.ExtractFocalMediaFromHtml(text, focalId));
+                        }
+                        if (captured.Count > 0)
+                        {
+                            lock (_xFocalGate)
+                            {
+                                foreach (var c in captured)
+                                    if (!_xFocalMedia.Any(old => old.Url == c.Url)) _xFocalMedia.Add(c);
+                            }
+                        }
+                        return;   // X 登录态路径不再向通用正则投喂整页视频 URL
+                    }
                     foreach (System.Text.RegularExpressions.Match m in
                         System.Text.RegularExpressions.Regex.Matches(text,
                             @"https?:\\?/\\?/[\w\-.~:/?#\[\]@!$&'()*+,;=%\\]+?\.(?:m3u8|mpd|mp4|m4s|webm|mkv|ts|mp3|m4a|aac)(?:\?[\w\-.~:/?#\[\]@!$&'()*+,;=%\\]*)?",
@@ -298,6 +333,10 @@ public sealed class DynamicProbe : IDisposable
         await EnsureReadyAsync(ct);   // 幂等：确保 CoreWebView2 就绪
         _wv.CoreWebView2.IsMuted = true;   // 每个 URL 探测前再确认静音
         _netUrls.Clear();             // 每个 URL 独立收集，不跨站混入
+        _xFocalId = XResolver.TryParse(url, out var xTarget) ? xTarget.Id : null;
+        lock (_xFocalGate) _xFocalMedia.Clear();
+        Interlocked.Exchange(ref _xJsonResponses, 0);
+        Interlocked.Exchange(ref _xHtmlResponses, 0);
         var navCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var navTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var domTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -331,6 +370,7 @@ public sealed class DynamicProbe : IDisposable
         {
             _wv.CoreWebView2.NavigationCompleted -= onDone;
             _wv.CoreWebView2.DOMContentLoaded -= onDom;
+            _xFocalId = null;
             return new DynamicResult(false, null, new List<string>(), "导航超时（" + navTimeoutSec + "s）", (int)sw.ElapsedMilliseconds);
         }
 
@@ -408,26 +448,19 @@ public sealed class DynamicProbe : IDisposable
         await CollectOnceAsync();
 
         // X/Twitter 登录后的推文详情由页面脚本异步请求 GraphQL 后才带出视频地址。
-        // 未登录旧逻辑常在导航完成 1.5s 就收工；这里对 X 多观察最多 6s，看到视频 CDN 响应立刻收。
+        // 未登录旧逻辑常在导航完成 1.5s 就收工；这里对 X 多观察最多 6s，直到目标推文的结构化媒体出现。
         if (IsXHost(url) || IsXHost(finalUrl))
         {
-            static bool LooksLikeVideo(string s) =>
-                s.Contains("video.twimg.com", StringComparison.OrdinalIgnoreCase) ||
-                System.Text.RegularExpressions.Regex.IsMatch(s, @"\.(?:mp4|m3u8|mpd)(?:\?|$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-            bool HasVideoSignal()
-            {
-                lock (_bodiesGate) { if (_bodyHits.Any(LooksLikeVideo) || _wsHits.Any(LooksLikeVideo)) return true; }
-                return _netUrls.Keys.Any(LooksLikeVideo);
-            }
-            for (int i = 0; i < 12 && !HasVideoSignal() && !ct.IsCancellationRequested; i++)
+            bool FocalFound() { lock (_xFocalGate) return _xFocalMedia.Count > 0; }
+            for (int i = 0; i < 12 && !FocalFound() && !ct.IsCancellationRequested; i++)
                 await Task.Delay(500, CancellationToken.None);
-            if (HasVideoSignal())
+            if (FocalFound())
             {
-                await Task.Delay(200, CancellationToken.None);   // 让同批响应体落齐
+                await Task.Delay(200, CancellationToken.None);   // 让同一目标推文的其余媒体落齐
                 await CollectOnceAsync();
-                RdLog.Info("dyn", "X 登录态会话捕获到视频信号");
+                RdLog.Info("dyn", "X 登录态会话已结构化命中目标推文媒体");
             }
-            else RdLog.Info("dyn", "X 页面观察窗口内未捕获视频信号");
+            else RdLog.Warn("dyn", $"X 页面观察窗口内未命中目标推文（GraphQL JSON {Volatile.Read(ref _xJsonResponses)} 个 / HTML {Volatile.Read(ref _xHtmlResponses)} 个）");
         }
 
         // 兜底 1：完整 load 还没到 → 再等 1.2s 并补收一次（晚到的网络层 URL 不丢）。
@@ -448,10 +481,24 @@ public sealed class DynamicProbe : IDisposable
         _wv.CoreWebView2.DOMContentLoaded -= onDom;
         _wv.CoreWebView2.NavigationCompleted -= onDone;
 
+        List<MediaCandidate>? xMedia = null;
+        if (_xFocalId != null)
+        {
+            lock (_xFocalGate) xMedia = _xFocalMedia.Select(CloneCaptured).ToList();
+            RdLog.Info("dyn", $"X 结构捕获：GraphQL JSON 响应 {Volatile.Read(ref _xJsonResponses)} 个 / HTML {Volatile.Read(ref _xHtmlResponses)} 个，目标推文媒体 {xMedia.Count} 条");
+            _xFocalId = null;
+        }
         // 拿到媒体即算成功：load 迟迟不完成时旧逻辑会 50s 超时判失败，白丢已到手的清单
-        bool ok = navTcs.Task.IsCompletedSuccessfully ? navTcs.Task.Result : media.Count > 0;
-        return new DynamicResult(ok, finalUrl, media.Where(s => !string.IsNullOrEmpty(s)).Distinct(StringComparer.Ordinal).ToList(), null, (int)sw.ElapsedMilliseconds, title, families);
+        bool ok = navTcs.Task.IsCompletedSuccessfully ? navTcs.Task.Result : media.Count > 0 || (xMedia?.Count ?? 0) > 0;
+        return new DynamicResult(ok, finalUrl, media.Where(s => !string.IsNullOrEmpty(s)).Distinct(StringComparer.Ordinal).ToList(), null, (int)sw.ElapsedMilliseconds, title, families, xMedia);
     }
+
+    private static MediaCandidate CloneCaptured(MediaCandidate c) => new()
+    {
+        Url = c.Url, Kind = c.Kind, Ext = c.Ext, Source = c.Source, Tiers = c.Tiers.ToList(), Variants = c.Variants,
+        Encrypted = c.Encrypted, Drm = c.Drm, Title = c.Title, ThumbnailUrl = c.ThumbnailUrl,
+        PlayerFamily = c.PlayerFamily, FamilyUrls = c.FamilyUrls?.ToList(),
+    };
 
     private static bool IsXHost(string? url)
     {

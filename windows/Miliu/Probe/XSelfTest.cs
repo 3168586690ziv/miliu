@@ -60,6 +60,7 @@ public static class XSelfTest
               "all": [
                 {"type":"video","id":"vid1","width":1920,"height":1080,
                  "url":"https://video.twimg.com/amplify_video/1/vid/avc1/1920x1080/best.mp4?tag=29",
+                 "thumbnail_url":"https://pbs.twimg.com/ext_tw_video_thumb/1/pu/img/poster.jpg?name=small",
                  "formats":[
                    {"container":"m3u8","codec":null,"bitrate":null,"url":"https://video.twimg.com/amplify_video/1/pl/master.m3u8?tag=29"},
                    {"container":"mp4","codec":"h264","bitrate":256000,"url":"https://video.twimg.com/amplify_video/1/vid/avc1/480x270/low.mp4?tag=29"},
@@ -88,6 +89,8 @@ public static class XSelfTest
         Check(rich.Title == "Demo User (@demo)" && v?.Source == "x-public", "title-source", $"标题={rich.Title}；来源={v?.Source}");
         Check(v != null && !v.Tiers.Contains("2160p") && v.Variants!.All(q => q.Url.Contains("twimg.com") && !q.Url.Contains("m3u8")),
             "direct-mp4-only", "直链档位全部是 twimg MP4，不混入 m3u8");
+        Check(v?.ThumbnailUrl == "https://pbs.twimg.com/ext_tw_video_thumb/1/pu/img/poster.jpg?name=small",
+            "poster-kept", $"公开解析的视频封面应保留给缩略图直载：{v?.ThumbnailUrl}");
 
         // ---------- 3. 编码偏好：H.264 优先于更高清的 VP9/AV1 ----------
         const string Codecs = """

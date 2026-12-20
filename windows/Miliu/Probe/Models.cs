@@ -19,6 +19,10 @@ public sealed class MediaCandidate
     public bool Drm { get; set; }                      // DASH ContentProtection / FairPlay
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Title { get; set; }
+    /// 视频/推文媒体自带的封面图（如 X 的 pbs.twimg.com 缩略图）。有它时缩略图直接加载封面，
+    /// 不必先让 ffmpeg 拉整段视频抽帧；失败仍回退到原有抽帧链。
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ThumbnailUrl { get; set; }
     /// 播放器身份（动态腿注入脚本给的 data-rd-pid，等价 Mac 版 videoFamilyID）：
     /// 同一个 video 元素及其全部 source 共享一个值。跨 CDN 的同一段视频靠它合并，
     /// 只看 URL 形态合不了（实测同一视频的两个 720p 只差域名）。

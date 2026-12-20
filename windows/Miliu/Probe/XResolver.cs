@@ -236,7 +236,7 @@ public static class XResolver
         if (variants.Count == 0)
         {
             // 只有 HLS 清单时按 Manifest 交回，由既有 HLS 下载器处理。
-            if (TrySafeMediaUrl(Str(item, "url"), out var m3u8) &&
+                if (TrySafeMediaUrl(Str(item, "url"), out var m3u8) &&
                 new Uri(m3u8).AbsolutePath.EndsWith(".m3u8", StringComparison.OrdinalIgnoreCase))
             {
                 var tiers = new List<string>();
@@ -246,6 +246,7 @@ public static class XResolver
                 return new MediaCandidate
                 {
                     Url = m3u8, Ext = "m3u8", Kind = "Manifest", Source = "x-public", Tiers = tiers, Title = title,
+                    ThumbnailUrl = TrySafeMediaUrl(Str(item, "thumbnail_url"), out var poster) ? poster : null,
                     PlayerFamily = $"x-{statusId}-v{index}",
                 };
             }
@@ -278,6 +279,7 @@ public static class XResolver
             Tiers = tiersOrdered,
             Variants = ordered,
             Title = title,
+            ThumbnailUrl = TrySafeMediaUrl(Str(item, "thumbnail_url"), out var posterUrl) ? posterUrl : null,
             PlayerFamily = $"x-{statusId}-{mediaId}",
             FamilyUrls = ordered.Skip(1).Select(v => v.Url).ToList() is { Count: > 0 } rest ? rest : null,
         };
@@ -305,7 +307,7 @@ public static class XResolver
     }
 
     /// 媒体只允许来自 X 的 twimg CDN，且必须通过 URL 安全策略；防止解析结果被注入内网/危险链接。
-    private static bool TrySafeMediaUrl(string? raw, out string url)
+    internal static bool TrySafeMediaUrl(string? raw, out string url)
     {
         url = "";
         if (string.IsNullOrWhiteSpace(raw)) return false;
@@ -317,7 +319,7 @@ public static class XResolver
         return true;
     }
 
-    private static (int W, int H) ResolutionFromUrl(string url)
+    internal static (int W, int H) ResolutionFromUrl(string url)
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return (0, 0);
         var m = UrlResolution.Match(uri.AbsolutePath);
