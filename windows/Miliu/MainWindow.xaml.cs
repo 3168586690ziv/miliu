@@ -383,6 +383,17 @@ public sealed partial class MainWindow : Window
         DownloadHint.Text = "准备预览…";
         try
         {
+            var title = _lastProbe?.Title ?? cand.Ext;
+            // 直链视频/音频：新播放器在线播完整视频，原生进度条可拖动、可选画质/倍速/音量；
+            // Chromium 解不了的编码或防盗链源会由播放器自动回退到 ffmpeg 代理兼容样本。
+            if (Preview.PreviewWindow.CanStreamDirectly(cand))
+            {
+                var options = Preview.PreviewWindow.BuildDirectOptions(cand);
+                Preview.PreviewWindow.ShowPreview(new Preview.PreviewRequest(title, options, referer, cand.ThumbnailUrl, cand, AllowFallback: true));
+                DownloadHint.Text = "播放器已打开";
+                return;
+            }
+            // HLS/DASH 等浏览器不能直接吃的清单：维持既有 ffmpeg 抽样，再把本地样本交给同一新播放器。
             var plan = await Preview.PreviewService.PrepareAsync(cand, referer);
             if (!plan.Ok)
             {
@@ -392,7 +403,8 @@ public sealed partial class MainWindow : Window
             var isLocal = plan.Kind is "hls-sample" or "direct-sample";
             DownloadHint.Text = plan.Kind == "hls-sample" ? "HLS 抽样预览（前 10 秒）"
                              : plan.Kind == "direct-sample" ? "直链抽样预览（前 10 秒）" : "";
-            Preview.PreviewWindow.ShowPreview(_lastProbe?.Title ?? cand.Ext, plan.Source!, isLocal);
+            var sampleOption = new Preview.PreviewOption(isLocal ? "兼容样本" : "在线播放", plan.Source!, isLocal);
+            Preview.PreviewWindow.ShowPreview(new Preview.PreviewRequest(title, new[] { sampleOption }, referer, null, cand, AllowFallback: false));
         }
         finally { PreviewBtn.IsEnabled = true; }
     }

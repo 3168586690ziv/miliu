@@ -146,6 +146,11 @@ public partial class App : Application
             Shutdown(RunProgressRowSelfTest() == 0 ? 0 : 1);
             return;
         }
+        if (e.Args.Length >= 1 && e.Args[0] == "playertest")
+        {
+            _ = RunPlayerTestAsync(e.Args.Skip(1).Where(a => !a.StartsWith('-')).ToList());
+            return;
+        }
         if (e.Args.Length >= 1 && e.Args[0] == "uigeomtest")
         {
             _ = RunUiGeomTestAsync();
@@ -402,6 +407,148 @@ public partial class App : Application
         Check(rows2[0].State == "排队中" && rows2[1].State == "已失败" && rows2[1].Key == "job-2" && !ReferenceEquals(rows2[1], other), "two-jobs-isolated", $"两行各自更新：{rows2[0].Key}/{rows2[0].State}，{rows2[1].Key}/{rows2[1].State}");
         Console.WriteLine($"[Info/progtest] {total - fail}/{total} 通过");
         return fail == 0 ? 0 : 1;
+    }
+
+    /// playertest <推文URL>：真实探测拿候选后，用离屏 WebView2 播放器验证完整时长、自动播放、
+    /// 原生 controls、倍速、进度定位、音量/静音与画质切换。只用于自动化验收，不打印推文正文。
+    private async Task RunPlayerTestAsync(List<string> urls)
+    {
+        int fail = 0, total = 0;
+        void Check(bool ok, string name, string detail)
+        {
+            total++;
+            Console.WriteLine($"TEST_RESULT stage=player-{name} status={(ok ? "PASS" : "FAIL")} reason={detail}");
+            if (!ok) fail++;
+        }
+        if (urls.Count == 0) { RdLog.Error("playertest", "需要页面 URL"); Shutdown(2); return; }
+        Miliu.Preview.PreviewWindow? win = null;
+        try
+        {
+            using var dyn = new DynamicProbe();
+            dyn.Show();
+            await dyn.EnsureReadyAsync(CancellationToken.None);
+            var r = await new ProbeService(dyn).ProbeAsync(urls[0], CancellationToken.None);
+            var cand = r.Candidates.FirstOrDefault(c => c.Kind == "Video");
+            if (cand == null || !Miliu.Preview.PreviewWindow.CanStreamDirectly(cand))
+            {
+                Check(false, "candidate", $"未取得可直链预览的视频候选 status={r.Status} count={r.Candidates.Count}");
+                return;
+            }
+            var options = Miliu.Preview.PreviewWindow.BuildDirectOptions(cand);
+            Check(options.Count >= 2 && options[0].Url == cand.Url, "quality-options", $"画质/源选项 {options.Count} 个：{string.Join(" / ", options.Select(o => o.Label))}");
+            var req = new Preview.PreviewRequest(string.IsNullOrWhiteSpace(r.Title) ? "Rip 预览" : r.Title, options, r.FinalUrl, cand.ThumbnailUrl, cand, true);
+            Preview.PreviewWindow.ShowPreview(req, forTest: true);
+            win = Preview.PreviewWindow.InstanceForTest;
+            Check(win != null, "window-created", "播放器窗口实例已创建");
+            if (win == null) return;
+
+            async Task<JsonElement?> StateAsync()
+            {
+                if (!win.CoreReady) return null;
+                try
+                {
+                    var raw = await win.EvaluateForTestAsync("JSON.stringify(window.__ripPlayer ? window.__ripPlayer.state() : null)");
+                    var inner = JsonSerializer.Deserialize<string>(raw);
+                    if (string.IsNullOrEmpty(inner) || inner == "null") return null;
+                    using var doc = JsonDocument.Parse(inner);
+                    return doc.RootElement.Clone();
+                }
+                catch { return null; }
+            }
+            async Task<bool> WaitState(Func<JsonElement, bool> ok, int milliseconds)
+            {
+                var until = DateTime.UtcNow.AddMilliseconds(milliseconds);
+                while (DateTime.UtcNow < until)
+                {
+                    var s = await StateAsync();
+                    try { if (s.HasValue && ok(s.Value)) return true; } catch { /* 尚未加载完时 duration 等字段可能为 null */ }
+                    await Task.Delay(200);
+                }
+                return false;
+            }
+            var ready = await WaitState(s => s.GetProperty("readyState").GetInt32() >= 2 && s.GetProperty("duration").GetDouble() > 0, 25000);
+            var st = await StateAsync();
+            if (!ready || !st.HasValue)
+            {
+                var last = st.HasValue ? st.Value.ToString() : "null";
+                Check(false, "media-ready", "播放器未就绪 " + last);
+                return;
+            }
+            var s0 = st.Value;
+            double dur = s0.GetProperty("duration").GetDouble();
+            Check(s0.GetProperty("controls").GetBoolean() && s0.GetProperty("seekable").GetDouble() > 1,
+                "native-controls", $"controls={s0.GetProperty("controls").GetBoolean()} 可定位范围={s0.GetProperty("seekable").GetDouble():F2}s");
+            Check(dur > 10.5, "full-duration", $"视频时长 {dur:F2}s（旧播放器仅截前 10 秒样本；>10.5s 证明在线播完整片）");
+            Check(!s0.GetProperty("paused").GetBoolean() && s0.GetProperty("muted").GetBoolean(),
+                "autoplay-muted", $"paused={s0.GetProperty("paused").GetBoolean()} muted={s0.GetProperty("muted").GetBoolean()} 画面={s0.GetProperty("videoWidth").GetInt32()}×{s0.GetProperty("videoHeight").GetInt32()}");
+            var advanced = await WaitState(s => s.GetProperty("currentTime").GetDouble() > 0.25, 8000);
+            st = await StateAsync();
+            Check(advanced, "playing-progress", $"播放进度已推进到 {st?.GetProperty("currentTime").GetDouble():F2}s / {dur:F2}s");
+            Check(s0.GetProperty("speedCount").GetInt32() >= 6, "speed-options", $"倍速选项 {s0.GetProperty("speedCount").GetInt32()} 个");
+
+            // 倍速 1.5×：直接驱动 UI select 的 change 事件，读回 video.playbackRate。
+            await win.EvaluateForTestAsync("(()=>{const s=document.getElementById('speed');s.value='1.5';s.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
+            var rateOk = await WaitState(s => Math.Abs(s.GetProperty("playbackRate").GetDouble() - 1.5) < 0.001, 3000);
+            st = await StateAsync();
+            Check(rateOk, "speed-1.5", $"playbackRate={st?.GetProperty("playbackRate").GetDouble():F2}");
+
+            // 进度条定位：先暂停，拖动到全片中段，读回 currentTime（模拟拖进度条触发 seek）。
+            double seekTarget = dur * 0.5;
+            await win.EvaluateForTestAsync($"(()=>{{const v=window.__ripPlayer.video;v.pause();v.currentTime={seekTarget.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)};return true}})()");
+            var seekOk = await WaitState(s => s.GetProperty("paused").GetBoolean() && Math.Abs(s.GetProperty("currentTime").GetDouble() - seekTarget) < 0.75 && s.GetProperty("readyState").GetInt32() >= 2, 10000);
+            st = await StateAsync();
+            Check(seekOk, "seek-mid", $"暂停后定位到 {st?.GetProperty("currentTime").GetDouble():F2}s（目标 {seekTarget:F2}s，时长 {dur:F2}s）");
+
+            // 音量滑块 40%，再点静音/开声。
+            await win.EvaluateForTestAsync("(()=>{const a=document.getElementById('volume');a.value='40';a.dispatchEvent(new Event('input',{bubbles:true}));return true})()");
+            var volOk = await WaitState(s => Math.Abs(s.GetProperty("volume").GetDouble() - 0.4) < 0.01 && !s.GetProperty("muted").GetBoolean(), 3000);
+            st = await StateAsync();
+            Check(volOk, "volume-40", $"volume={st?.GetProperty("volume").GetDouble():F2} muted={st?.GetProperty("muted").GetBoolean()}");
+            await win.EvaluateForTestAsync("(()=>{document.getElementById('mute').click();return true})()");
+            var muteOk = await WaitState(s => s.GetProperty("muted").GetBoolean(), 3000);
+            Check(muteOk, "mute-toggle", "点击静音按钮后 muted=true");
+
+            // 切到第二档画质：应重新加载分辨率、保留倍速与播放位置，并且仍在暂停状态不偷跑。
+            if (options.Count >= 2)
+            {
+                int oldW = s0.GetProperty("videoWidth").GetInt32();
+                await win.EvaluateForTestAsync("(()=>{const q=document.getElementById('quality');q.value='1';q.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
+                var switched = await WaitState(s => s.GetProperty("selectedQuality").GetInt32() == 1 && s.GetProperty("readyState").GetInt32() >= 2 && s.GetProperty("videoWidth").GetInt32() > 0 && s.GetProperty("videoWidth").GetInt32() != oldW, 15000);
+                var s1 = await StateAsync();
+                double pos = s1?.GetProperty("currentTime").GetDouble() ?? -1;
+                Check(switched && s1.HasValue && Math.Abs(s1.Value.GetProperty("playbackRate").GetDouble() - 1.5) < 0.001 && Math.Abs(pos - seekTarget) < 1.0,
+                    "quality-switch", $"档位0 {oldW}px → 档位1 {s1?.GetProperty("videoWidth").GetInt32()}×{s1?.GetProperty("videoHeight").GetInt32()}，倍速保持 {s1?.GetProperty("playbackRate").GetDouble():F2}，位置 {pos:F2}s（目标 {seekTarget:F2}s）");
+            }
+
+            // 关窗后重新打开：验证本地兼容样本（ffmpeg 10s MP4）也能喂给同一新播放器，且旧窗清理不残留。
+            win.CloseForTest();
+            win = null;
+            await Task.Delay(900);
+            var samplePlan = await Miliu.Preview.PreviewService.PrepareAsync(cand, r.FinalUrl, CancellationToken.None);
+            bool sampleReady = samplePlan.Ok && samplePlan.Source != null && File.Exists(samplePlan.Source) && new FileInfo(samplePlan.Source).Length > 100_000;
+            Check(sampleReady, "fallback-sample-ready", $"ffmpeg 兼容样本：{samplePlan.Kind} {new FileInfo(samplePlan.Source ?? "missing").Exists} bytes={(samplePlan.Source != null && File.Exists(samplePlan.Source) ? new FileInfo(samplePlan.Source).Length : 0)}");
+            if (sampleReady)
+            {
+                var localReq = new Preview.PreviewRequest("本地兼容样本测试", new[] { new Preview.PreviewOption("兼容样本", samplePlan.Source!, true) }, r.FinalUrl, null, cand, false);
+                Preview.PreviewWindow.ShowPreview(localReq, forTest: true);
+                win = Preview.PreviewWindow.InstanceForTest;
+                var localOk = win != null && await WaitState(s => s.GetProperty("readyState").GetInt32() >= 2 && s.GetProperty("duration").GetDouble() > 0, 20000);
+                var sl = localOk ? await StateAsync() : null;
+                Check(localOk && sl.HasValue && sl.Value.GetProperty("controls").GetBoolean() && sl.Value.GetProperty("videoWidth").GetInt32() > 0 && sl.Value.GetProperty("duration").GetDouble() > 5,
+                    "local-sample-reopen", sl.HasValue ? $"重开窗口可播本地样本：{sl.Value.GetProperty("duration").GetDouble():F2}s {sl.Value.GetProperty("videoWidth").GetInt32()}×{sl.Value.GetProperty("videoHeight").GetInt32()} controls={sl.Value.GetProperty("controls").GetBoolean()}" : "重开后播放器未就绪");
+            }
+        }
+        catch (Exception ex)
+        {
+            Check(false, "exception", ex.GetType().Name + ": " + ex.Message);
+        }
+        finally
+        {
+            try { win?.CloseForTest(); } catch { }
+            await Task.Delay(500);
+        }
+        Console.WriteLine($"[Info/playertest] {total - fail}/{total} 通过");
+        Shutdown(fail == 0 ? 0 : 1);
     }
 
     /// integtest：下载完整性受控验证（cloudflare 确定字节数端点）。
