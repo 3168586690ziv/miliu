@@ -78,6 +78,12 @@ public sealed class DynamicProbe : IDisposable
     private readonly WebView2 _wv;
     private readonly string _profileDir;
     private bool _envReady;
+    private bool _interactive;
+    private bool _disposed;
+
+    /// 交互式登录窗口被用户关闭（回到离屏探测）后触发；主窗口据此刷新 X 登录态提示。
+    public event Action? InteractiveSessionEnded;
+    public bool IsInteractive => _interactive;
 
     /// 供 cookie 导入等外部接线使用的 CoreWebView2（EnsureReady 之后有效）。
     public CoreWebView2? Core => _wv.CoreWebView2;
@@ -121,7 +127,14 @@ public sealed class DynamicProbe : IDisposable
             core.Settings.IsStatusBarEnabled = false;
             core.IsMuted = true;                       // 探测全程静音（用户音响不再出声）
             core.Settings.AreHostObjectsAllowed = false;
-            core.NewWindowRequested += (_, args) => { args.Handled = true; };   // 弹窗一律拒绝
+            core.NewWindowRequested += (_, args) =>
+            {
+                args.Handled = true;
+                // 探测时弹窗一律拒绝；用户主动登录时，把 OAuth 等弹窗导航收进同一可见窗口。
+                if (_interactive && Uri.TryCreate(args.Uri, UriKind.Absolute, out var popup) &&
+                    popup.Scheme is "https" or "http")
+                    core.Navigate(popup.AbsoluteUri);
+            };
             core.WebResourceRequested += (_, args) =>
             {
                 try { _netUrls.TryAdd(args.Request.Uri, 0); } catch { }
@@ -165,6 +178,13 @@ public sealed class DynamicProbe : IDisposable
             _ = InitWebSocketScanAsync(core);
             _wired = true;
             _ready.TrySetResult(true);
+        };
+        // 登录窗口是复用离屏探测窗口显示的：用户点关闭只收起它，不销毁探测内核。
+        _win.Closing += (_, e) =>
+        {
+            if (_disposed || !_interactive) return;
+            e.Cancel = true;
+            EndInteractive();
         };
     }
 
@@ -273,6 +293,8 @@ public sealed class DynamicProbe : IDisposable
 
     public async Task<DynamicResult> ProbeAsync(string url, CancellationToken ct, int navTimeoutSec = 50)
     {
+        if (_interactive)
+            return new DynamicResult(false, null, new List<string>(), "X 登录窗口正打开，请登录完成后关闭该窗口再探测", 0);
         await EnsureReadyAsync(ct);   // 幂等：确保 CoreWebView2 就绪
         _wv.CoreWebView2.IsMuted = true;   // 每个 URL 探测前再确认静音
         _netUrls.Clear();             // 每个 URL 独立收集，不跨站混入
@@ -385,6 +407,29 @@ public sealed class DynamicProbe : IDisposable
 
         await CollectOnceAsync();
 
+        // X/Twitter 登录后的推文详情由页面脚本异步请求 GraphQL 后才带出视频地址。
+        // 未登录旧逻辑常在导航完成 1.5s 就收工；这里对 X 多观察最多 6s，看到视频 CDN 响应立刻收。
+        if (IsXHost(url) || IsXHost(finalUrl))
+        {
+            static bool LooksLikeVideo(string s) =>
+                s.Contains("video.twimg.com", StringComparison.OrdinalIgnoreCase) ||
+                System.Text.RegularExpressions.Regex.IsMatch(s, @"\.(?:mp4|m3u8|mpd)(?:\?|$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            bool HasVideoSignal()
+            {
+                lock (_bodiesGate) { if (_bodyHits.Any(LooksLikeVideo) || _wsHits.Any(LooksLikeVideo)) return true; }
+                return _netUrls.Keys.Any(LooksLikeVideo);
+            }
+            for (int i = 0; i < 12 && !HasVideoSignal() && !ct.IsCancellationRequested; i++)
+                await Task.Delay(500, CancellationToken.None);
+            if (HasVideoSignal())
+            {
+                await Task.Delay(200, CancellationToken.None);   // 让同批响应体落齐
+                await CollectOnceAsync();
+                RdLog.Info("dyn", "X 登录态会话捕获到视频信号");
+            }
+            else RdLog.Info("dyn", "X 页面观察窗口内未捕获视频信号");
+        }
+
         // 兜底 1：完整 load 还没到 → 再等 1.2s 并补收一次（晚到的网络层 URL 不丢）。
         // 实测那些 load 要 4s 的页，原先白等 2.5s 把探测拖到 4.6s；收紧后约 3.3s。
         if (!navTcs.Task.IsCompleted)
@@ -408,8 +453,120 @@ public sealed class DynamicProbe : IDisposable
         return new DynamicResult(ok, finalUrl, media.Where(s => !string.IsNullOrEmpty(s)).Distinct(StringComparer.Ordinal).ToList(), null, (int)sw.ElapsedMilliseconds, title, families);
     }
 
+    private static bool IsXHost(string? url)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(url) || !Uri.TryCreate(url, UriKind.Absolute, out var u)) return false;
+            var h = u.Host.ToLowerInvariant();
+            return h is "x.com" or "twitter.com" || h.EndsWith(".x.com") || h.EndsWith(".twitter.com");
+        }
+        catch { return false; }
+    }
+
+    /// 打开可见的 X 登录窗口（复用同一个 WebView2 profile，登录 cookie 自动留给后续探测使用）。
+    /// 只导航到 X 官方登录页；不读取、不记录、不向第三方发送账号或密码。
+    public async Task OpenXLoginAsync(string loginUrl = "https://x.com/login", CancellationToken ct = default)
+    {
+        if (_disposed) throw new ObjectDisposedException(nameof(DynamicProbe));
+        await EnsureReadyAsync(ct);
+        _interactive = true;
+        var wa = SystemParameters.WorkArea;
+        _win.WindowState = WindowState.Normal;
+        _win.Title = "X 登录 · Rip（登录完成后直接关闭本窗口）";
+        _win.ShowInTaskbar = true;
+        _win.ShowActivated = true;
+        _win.Topmost = true;
+        _win.Width = Math.Min(1180, Math.Max(820, wa.Width - 120));
+        _win.Height = Math.Min(840, Math.Max(620, wa.Height - 120));
+        _win.Left = wa.Left + Math.Max(0, (wa.Width - _win.Width) / 2);
+        _win.Top = wa.Top + Math.Max(0, (wa.Height - _win.Height) / 2);
+        _win.Show();
+        _win.Activate();
+        _wv.Focus();
+        _wv.CoreWebView2.Navigate(loginUrl);
+        RdLog.Info("xauth", "已打开 X 登录窗口（使用 Rip 自己的持久 WebView2 profile）");
+    }
+
+    private void EndInteractive()
+    {
+        _interactive = false;
+        try
+        {
+            _win.Topmost = false;
+            _win.Hide();
+            _win.ShowInTaskbar = false;
+            _win.ShowActivated = false;
+            _win.Title = "Miliu probe";
+            _win.WindowState = WindowState.Normal;
+            _win.Width = 1280;
+            _win.Height = 800;
+            _win.Left = -32000;
+            _win.Top = -32000;
+            RdLog.Info("xauth", "X 登录窗口已关闭，回到离屏探测");
+        }
+        catch (Exception ex) { RdLog.Warn("xauth", "收起登录窗口异常: " + ex.Message); }
+        try { InteractiveSessionEnded?.Invoke(); } catch { }
+    }
+
+    /// 登录态判据：WebView2 profile 的 x.com 域存在非空 auth_token（HttpOnly 可读到存在性）。
+    /// 只记布尔结果，不写 cookie 名称之外的值，不输出 token。是否真正有效仍以实际访问 X 为准。
+    public async Task<bool> HasXSessionAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            await EnsureReadyAsync(ct);
+            if (_wv.CoreWebView2 == null) return false;
+            foreach (var origin in new[] { "https://x.com", "https://twitter.com" })
+            {
+                var cookies = await _wv.CoreWebView2.CookieManager.GetCookiesAsync(origin)
+                    .WaitAsync(TimeSpan.FromSeconds(10), ct);
+                if (cookies.Any(c => string.Equals(c.Name, "auth_token", StringComparison.Ordinal) &&
+                                     !string.IsNullOrWhiteSpace(c.Value)))
+                {
+                    RdLog.Info("xauth", "检测到 X 登录态（auth_token 存在，值不记录）");
+                    return true;
+                }
+            }
+            RdLog.Info("xauth", "未检测到 X 登录态");
+            return false;
+        }
+        catch (Exception ex)
+        {
+            RdLog.Warn("xauth", "读取 X 登录态失败: " + ex.Message);
+            return false;
+        }
+    }
+
+    /// 仅清除 x.com / twitter.com 的 cookie，不影响 profile 中其他站点。
+    public async Task ClearXSessionAsync(CancellationToken ct = default)
+    {
+        await EnsureReadyAsync(ct);
+        if (_wv.CoreWebView2 == null) return;
+        int n = 0;
+        foreach (var origin in new[] { "https://x.com", "https://twitter.com" })
+        {
+            try
+            {
+                var cookies = await _wv.CoreWebView2.CookieManager.GetCookiesAsync(origin)
+                    .WaitAsync(TimeSpan.FromSeconds(10), ct);
+                foreach (var c in cookies)
+                {
+                    var d = c.Domain.TrimStart('.').ToLowerInvariant();
+                    if (d != "x.com" && !d.EndsWith(".x.com") && d != "twitter.com" && !d.EndsWith(".twitter.com")) continue;
+                    _wv.CoreWebView2.CookieManager.DeleteCookiesWithDomainAndPath(c.Name, c.Domain, c.Path);
+                    n++;
+                }
+            }
+            catch (Exception ex) { RdLog.Warn("xauth", "清除 cookie 失败: " + ex.Message); }
+        }
+        RdLog.Info("xauth", $"已清除 X/Twitter cookie（{n} 条，仅本站域名）");
+    }
+
     public void Dispose()
     {
+        _disposed = true;
+        _interactive = false;
         try { _wv?.Dispose(); } catch { }
         try { _win.Close(); } catch { }
     }

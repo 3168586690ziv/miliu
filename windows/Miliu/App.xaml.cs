@@ -122,6 +122,18 @@ public partial class App : Application
             Shutdown(f == 0 ? 0 : 1);
             return;
         }
+        if (e.Args.Length >= 1 && e.Args[0] == "xtest")
+        {
+            // X 推文专用解析自检（无窗口、不触网）
+            var f = Probe.XSelfTest.Run();
+            Shutdown(f == 0 ? 0 : 1);
+            return;
+        }
+        if (e.Args.Length >= 1 && e.Args[0] == "xauthtest")
+        {
+            _ = RunXAuthTestAsync();
+            return;
+        }
         if (e.Args.Length >= 1 && e.Args[0] == "uigeomtest")
         {
             _ = RunUiGeomTestAsync();
@@ -252,6 +264,54 @@ public partial class App : Application
             Shutdown(hit && okCount > 0 ? 0 : 1);
         }
         catch (Exception ex) { RdLog.Error("cookie", "cookieimport 异常: " + ex); Shutdown(1); }
+    }
+
+    /// xauthtest：X 登录态检测/清除的隔离自检。只在 RIP_DATA_DIR 指向独立数据目录时运行，
+    /// 只往该临时 profile 写一条假 auth_token，不访问 X，也不接触用户真实登录数据。
+    private async Task RunXAuthTestAsync()
+    {
+        int fail = 0, total = 0;
+        void Check(bool ok, string name, string detail)
+        {
+            total++;
+            Console.WriteLine($"TEST_RESULT stage=xauth-{name} status={(ok ? "PASS" : "FAIL")} reason={detail}");
+            if (!ok) fail++;
+        }
+        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("RIP_DATA_DIR")))
+        {
+            RdLog.Error("xauth", "xauthtest 拒绝运行：必须设置 RIP_DATA_DIR 隔离目录");
+            Shutdown(2);
+            return;
+        }
+        try
+        {
+            using var dyn = new DynamicProbe();
+            dyn.Show();
+            await dyn.EnsureReadyAsync(CancellationToken.None);
+            var cm = dyn.Core!.CookieManager;
+            var fake = cm.CreateCookie("auth_token", "rip-selftest-not-a-real-token", ".x.com", "/");
+            fake.IsHttpOnly = true;
+            fake.IsSecure = true;
+            cm.AddOrUpdateCookie(fake);
+            var keep = cm.CreateCookie("rip_keep", "1", "example.com", "/");
+            cm.AddOrUpdateCookie(keep);
+            await Task.Delay(250);
+            Check(await dyn.HasXSessionAsync(), "detect", "写入隔离 profile 的假 auth_token 后应检测为已登录");
+            var before = await cm.GetCookiesAsync("https://example.com/");
+            Check(before.Any(c => c.Name == "rip_keep"), "other-before", $"清除前其他站点 cookie 存在（{before.Count} 条）");
+            await dyn.ClearXSessionAsync();
+            Check(!await dyn.HasXSessionAsync(), "cleared", "清除 X 登录态后 auth_token 不应再存在");
+            var after = await cm.GetCookiesAsync("https://example.com/");
+            Check(after.Any(c => c.Name == "rip_keep"), "other-kept", "清除 X 登录态不得误删其他站点 cookie");
+            cm.DeleteCookiesWithDomainAndPath("rip_keep", "example.com", "/");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"TEST_RESULT stage=xauth-exception status=FAIL reason={ex.GetType().Name}: {ex.Message}");
+            fail++; total++;
+        }
+        Console.WriteLine($"[Info/xauthtest] {total - fail}/{total} 通过");
+        Shutdown(fail == 0 ? 0 : 1);
     }
 
     /// integtest：下载完整性受控验证（cloudflare 确定字节数端点）。
@@ -875,7 +935,10 @@ public partial class App : Application
             dyn.Show();
             await Task.Delay(500);
             var svc = new ProbeService(dyn);
-            var dest = AppPaths.DefaultDownloadDir;
+            // 自动化验收可指定隔离下载目录；正常使用仍是设置/默认目录。
+            var dest = Environment.GetEnvironmentVariable("RIP_DOWNLOAD_DIR") is { Length: > 0 } testDest
+                ? Path.GetFullPath(testDest)
+                : AppPaths.DefaultDownloadDir;
             Directory.CreateDirectory(dest);
             var wal = new QueueWal(AppPaths.QueueWalFile);
             var recovered = wal.RecoveredItems();

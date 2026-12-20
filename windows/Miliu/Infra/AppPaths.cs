@@ -8,8 +8,15 @@ namespace Miliu.Infra;
 public static class AppPaths
 {
     /// 应用数据目录：%LOCALAPPDATA%\Rip —— 设置、下载队列 WAL、日志都放这里。
-    public static string DataDir { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Rip");
+    /// 自动化验收可用 RIP_DATA_DIR 指向隔离目录，避免碰到用户正在使用的存档/队列/WebView2 profile。
+    public static string DataDir { get; } = ResolveDataDir();
+
+    private static string ResolveDataDir()
+    {
+        var overridden = Environment.GetEnvironmentVariable("RIP_DATA_DIR");
+        if (!string.IsNullOrWhiteSpace(overridden)) return Path.GetFullPath(overridden.Trim());
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Rip");
+    }
 
     public static string PrefsFile => Path.Combine(DataDir, "prefs.json");
     public static string QueueWalFile => Path.Combine(DataDir, "queue.wal");

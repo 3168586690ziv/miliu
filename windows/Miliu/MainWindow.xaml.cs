@@ -46,6 +46,13 @@ public sealed partial class MainWindow : Window
         _loadingPrefs = true;
         try
         {
+            // 旧的「只显示视频 / 清单」与「只显示图片」同时勾选会互相抵消成空列表，恢复为显示全部。
+            if (_prefs.VideoOnly && _prefs.ImageOnly)
+            {
+                _prefs = _prefs with { VideoOnly = false, ImageOnly = false };
+                _prefs.Save();
+                RdLog.Info("prefs", "内容过滤两项旧存档同时打开，已恢复为显示全部");
+            }
             PrefDownloadDir.Text = _prefs.DownloadDir;
             PrefPerf.SelectedIndex = _prefs.PerformanceStandard ? 1 : 0;
             PrefVideoOnly.IsChecked = _prefs.VideoOnly;
@@ -60,19 +67,73 @@ public sealed partial class MainWindow : Window
     /// 预热动态腿：窗口加载完就把 WebView2 环境建起来（离屏、全程静音）。
     /// 实测首屏冷启动要 8.7–18.9s（环境创建 + 首次导航），预热后用户点「探测」时环境已就绪。
     /// 尽力而为：失败不影响探测（探测路径仍会按需创建）。
-    private void WarmUpProbe()
+    private async void WarmUpProbe()
     {
         try
         {
             if (_dyn != null) return;
             _dyn = new DynamicProbe();
+            _dyn.InteractiveSessionEnded -= OnXInteractiveSessionEnded;
+            _dyn.InteractiveSessionEnded += OnXInteractiveSessionEnded;
             _dyn.Show();
-            _ = _dyn.EnsureReadyAsync(CancellationToken.None).ContinueWith(t =>
-            {
-                if (t.IsFaulted) RdLog.Warn("dyn", "预热失败（探测时按需重建）: " + t.Exception?.GetBaseException().Message);
-            }, TaskScheduler.Default);
+            await _dyn.EnsureReadyAsync(CancellationToken.None);
+            await RefreshXSessionStatusAsync();
         }
-        catch (Exception ex) { RdLog.Warn("dyn", "预热异常: " + ex.Message); }
+        catch (Exception ex)
+        {
+            RdLog.Warn("dyn", "预热失败（探测时按需重建）: " + ex.Message);
+            if (XLoginStatus != null) XLoginStatus.Text = "登录态检查失败（详见日志）";
+        }
+    }
+
+    /// 设置页的 X 登录态提示：只看 Rip 自己的 WebView2 profile 是否存在 auth_token，不显示任何 cookie 值。
+    private async Task RefreshXSessionStatusAsync()
+    {
+        bool has = false;
+        try { if (_dyn != null) has = await _dyn.HasXSessionAsync(CancellationToken.None); }
+        catch (Exception ex) { RdLog.Warn("xauth", "刷新登录态提示失败: " + ex.Message); }
+        if (XLoginStatus != null)
+            XLoginStatus.Text = has ? "已检测到 X 登录态" : "未检测到登录态（公共内容仍可解析）";
+        if (XLoginStatus != null)
+            XLoginStatus.ToolTip = has
+                ? "Rip 内置浏览器保存了 X 登录态。公开推文优先走公开解析；公开解析拿不到时再用登录态访问 X。"
+                : "匿名也能解析公开推文；要探测仅登录可见的推文，请点「登录 X…」在 Rip 内置窗口登录一次。";
+    }
+
+    private void OnXInteractiveSessionEnded() => _ = RefreshXSessionStatusAsync();
+
+    private async void OnXLogin(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (_dyn == null)
+            {
+                _dyn = new DynamicProbe();
+                _dyn.InteractiveSessionEnded -= OnXInteractiveSessionEnded;
+                _dyn.InteractiveSessionEnded += OnXInteractiveSessionEnded;
+                _dyn.Show();
+                await Task.Delay(200);
+            }
+            XLoginStatus.Text = "登录窗口已打开，登录后请关闭该窗口";
+            await _dyn.OpenXLoginAsync();
+        }
+        catch (Exception ex)
+        {
+            XLoginStatus.Text = "登录窗口打开失败（详见日志）";
+            RdLog.Error("xauth", "打开 X 登录窗口失败: " + ex.Message);
+        }
+    }
+
+    private async void OnXLogout(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (_dyn == null) return;
+            await _dyn.ClearXSessionAsync();
+            XLoginStatus.Text = "未检测到登录态（公共内容仍可解析）";
+            XLoginStatus.ToolTip = "已清除 Rip 内置浏览器里的 X/Twitter 登录 cookie，其他站点不受影响。";
+        }
+        catch (Exception ex) { RdLog.Warn("xauth", "清除 X 登录态失败: " + ex.Message); }
     }
 
     /// 内容过滤（对齐 Mac 版语义）：只显示视频 = 排除图片；只显示图片 = 只保留图片；同开 = 空。
@@ -177,6 +238,7 @@ public sealed partial class MainWindow : Window
             var site = ModeCombo.SelectedIndex == 1;
             ProbeResult merged = new() { InputUrl = string.Join(" | ", urls), Status = "OK" };
             var seenIds = new HashSet<string>(StringComparer.Ordinal);
+            var failureReasons = new List<string>();
             var done = 0;
             foreach (var url in urls)
             {
@@ -184,6 +246,8 @@ public sealed partial class MainWindow : Window
                 try { r = site ? await _svc.ProbeSiteAsync(url) : await _svc.ProbeAsync(url, CancellationToken.None); }
                 catch (Exception ex) { r = new ProbeResult { InputUrl = url, Status = "FAILED", Error = ex.Message }; }
                 done++;
+                if (r.Status != "OK" && !string.IsNullOrWhiteSpace(r.Reason ?? r.Error))
+                    failureReasons.Add((r.Reason ?? r.Error)!.Trim());
                 if (string.IsNullOrEmpty(merged.FinalUrl)) merged.FinalUrl = r.FinalUrl;
                 merged.Title ??= r.Title;
                 foreach (var c in r.Candidates)
@@ -235,8 +299,15 @@ public sealed partial class MainWindow : Window
             }
             else
             {
-                var why = merged.Candidates.Count > 0 ? "（已按内容过滤隐藏）" : "";
-                ProbeStatus.Text = $"OK　候选 0{why}（{urls.Count} 个网址去重后，原始 {merged.Candidates.Count} 条）";
+                if (merged.Candidates.Count > 0)
+                {
+                    ProbeStatus.Text = $"OK　候选 0（已按内容过滤隐藏）　原始 {merged.Candidates.Count} 条";
+                }
+                else
+                {
+                    var why = string.Join("；", failureReasons.Distinct());
+                    ProbeStatus.Text = why.Length > 0 ? "失败：" + why : "未发现可下载的媒体资源";
+                }
             }
         }
         catch (Exception ex)

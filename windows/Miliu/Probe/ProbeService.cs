@@ -45,6 +45,40 @@ public sealed class ProbeService
             return result;
         }
 
+        // ── X（推特）专用通道 ──
+        // 匿名抓 x.com 只能拿到要求 JavaScript 的通用壳页，媒体地址只出现在登录后的页面请求里。
+        // 先走公开解析（不携带任何登录态）；公开解析拿不到媒体且本机确有 X 登录态时，
+        // 再放行给下面通用的静态腿 + 已登录 WebView2 动态腿，兼顾仅登录可见的内容。
+        XResolveResult? xMiss = null;
+        if (XResolver.TryParse(url, out var xRef))
+        {
+            var xr = await XResolver.ResolveAsync(xRef, ct);
+            if (xr.Candidates.Count > 0)
+            {
+                result.Status = "OK";
+                result.FinalUrl = url;
+                result.Title = xr.Title;
+                result.Candidates = xr.Candidates.ToList();
+                result.Reason = null;
+                RdLog.Info("probe", $"X 公开解析 {url} → 候选 {result.Candidates.Count}（视频档位与图片已规范化）");
+                return result;
+            }
+            xMiss = xr;
+            bool hasXSession = false;
+            try { hasXSession = await _dynamic.HasXSessionAsync(ct); }
+            catch (Exception ex) { RdLog.Warn("xauth", "检查 X 登录态异常: " + ex.Message); }
+            if (!hasXSession)
+            {
+                result.Status = "FAILED";
+                result.Reason = xr.Kind == XResolveKind.Error
+                    ? xr.Message + "；Rip 当前也未检测到 X 登录态，可在「设置 → 登录 X」后重试。"
+                    : xr.Message;
+                RdLog.Warn("probe", $"X 未取得媒体 {url} :: {xr.Kind} {xr.Message}");
+                return result;
+            }
+            RdLog.Info("probe", $"X 公开解析未取得媒体（{xr.Kind}），改用 Rip 内已登录的 WebView2 会话探测 {xRef.Id}");
+        }
+
         // ── 双腿并发：动态腿先起（导航最慢），静态腿并行跑；合并顺序仍是静态→动态 ──
         // 实测静态腿 0.7–4.8s、动态腿 10–25s，串行等于白等静态那几秒。
         Task<DynamicResult> dynTask;
@@ -227,7 +261,10 @@ public sealed class ProbeService
 
         result.Candidates = merged;
         result.Status = merged.Count > 0 ? "OK" : "FAILED";
-        if (merged.Count == 0) result.Reason = "未发现媒体资源";
+        if (merged.Count == 0)
+            result.Reason = xMiss != null
+                ? xMiss.Message + "（已用 Rip 内 X 登录态探测，仍未发现媒体）"
+                : "未发现媒体资源";
         if (string.IsNullOrEmpty(result.Title) && pageHtml != null)
             result.Title = StaticProbe.ExtractTitle(pageHtml);
         RdLog.Info("probe", $"完成 {url} 状态={result.Status} 候选={merged.Count} 总耗时={sw.ElapsedMilliseconds}ms");
@@ -319,7 +356,8 @@ public sealed class ProbeService
     public async Task<ProbeResult> ProbeSiteAsync(string url, int maxSubPages = 6, CancellationToken ct = default)
     {
         var result = await ProbeAsync(url, ct);
-        if (result.Status == "BLOCKED") return result;
+        // X 单条推文只走专用解析；「总站」不再拿匿名壳页去抓同源子页。
+        if (result.Status == "BLOCKED" || XResolver.TryParse(url, out _)) return result;
 
         var baseUrl = string.IsNullOrEmpty(result.FinalUrl) ? url : result.FinalUrl;
         var seenIds = result.Candidates.Select(c => IdentityKey(c.Url)).ToHashSet(StringComparer.Ordinal);

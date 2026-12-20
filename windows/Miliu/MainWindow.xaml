@@ -205,6 +205,15 @@
                               Checked="FilterChanged" Unchecked="FilterChanged" />
                     <Button x:Name="BtnOpenLogs" Content="打开日志文件夹" Canvas.Left="0" Canvas.Top="248" Width="110" Height="29.2"
                             Padding="12,6" Click="OnOpenLogs" />
+                    <!-- X（推特）登录态：公开推文无需登录也能走公开解析；仅登录可见的内容用内置 WebView2 登录一次即可复用 -->
+                    <TextBlock x:Name="LabelXAuth" Text="X（推特）登录态" Foreground="#6B7680"
+                               Canvas.Left="0" Canvas.Top="288" Width="240.2" />
+                    <Button x:Name="BtnXLogin" Content="登录 X…" Canvas.Left="0" Canvas.Top="308" Width="92" Height="29.2"
+                            Padding="10,6" Click="OnXLogin" />
+                    <Button x:Name="BtnXLogout" Content="清除登录态" Canvas.Left="100" Canvas.Top="308" Width="104" Height="29.2"
+                            Padding="10,6" Click="OnXLogout" />
+                    <TextBlock x:Name="XLoginStatus" Text="正在检查 X 登录态…" Foreground="#6B7680" FontSize="12"
+                               Canvas.Left="216" Canvas.Top="314" Width="280" TextTrimming="CharacterEllipsis" />
                 </Canvas>
             </Grid>
         </Grid>
