@@ -140,6 +140,12 @@ public partial class App : Application
             _ = RunXLiveTestAsync(e.Args.Skip(1).Where(a => !a.StartsWith('-')).ToList());
             return;
         }
+        if (e.Args.Length >= 1 && e.Args[0] == "progtest")
+        {
+            // 下载页行跟踪回归：开始后替换过行对象，进度/终态仍必须落在同一 Key 的当前行上。
+            Shutdown(RunProgressRowSelfTest() == 0 ? 0 : 1);
+            return;
+        }
         if (e.Args.Length >= 1 && e.Args[0] == "uigeomtest")
         {
             _ = RunUiGeomTestAsync();
@@ -363,6 +369,39 @@ public partial class App : Application
         }
         Console.WriteLine($"[Info/xlivetest] {total - fail}/{total} 通过");
         Shutdown(fail == 0 ? 0 : 1);
+    }
+
+    private static int RunProgressRowSelfTest()
+    {
+        int fail = 0, total = 0;
+        void Check(bool ok, string name, string detail)
+        {
+            total++;
+            Console.WriteLine($"TEST_RESULT stage=prog-{name} status={(ok ? "PASS" : "FAIL")} reason={detail}");
+            if (!ok) fail++;
+        }
+        var rows = new System.Collections.ObjectModel.ObservableCollection<DownloadRow>();
+        var stamp = new DownloadRow("x.mp4", "排队中", "-", "-", @"E:\…") { Key = "job-1", Progress = 0, ProgressText = "0%" };
+        rows.Add(stamp);
+        bool r1 = Miliu.MainWindow.ReplaceRowByKey(rows, stamp, r => r with { State = "下载中" });
+        Check(r1 && rows.Count == 1 && rows[0].Key == "job-1" && rows[0].State == "下载中" && !ReferenceEquals(rows[0], stamp),
+            "stage-start", $"开始后行对象已替换，Key={rows[0].Key} State={rows[0].State}");
+        bool r2 = Miliu.MainWindow.ReplaceRowByKey(rows, stamp, r => r with { State = "下载中", Progress = 37.5, ProgressText = "37%" });
+        Check(r2 && rows.Count == 1 && rows[0].Key == "job-1" && Math.Abs(rows[0].Progress - 37.5) < 0.001 && rows[0].ProgressText == "37%" && rows[0].State == "下载中",
+            "progress-after-replace", $"旧 stamp 仍能找到当前行：Progress={rows[0].Progress} Text={rows[0].ProgressText} State={rows[0].State}");
+        bool r3 = Miliu.MainWindow.ReplaceRowByKey(rows, stamp, r => r with { Progress = 82, ProgressText = "82%" });
+        Check(r3 && rows[0].Progress == 82 && rows[0].ProgressText == "82%" && rows.Count == 1, "progress-82", $"Progress={rows[0].Progress} Text={rows[0].ProgressText}");
+        bool r4 = Miliu.MainWindow.ReplaceRowByKey(rows, stamp, r => r with { State = "已成功", Progress = 100, ProgressText = "100%", SizeText = "11.8 MB", Backend = "multi", Path = @"E:\AV\x.mp4" });
+        Check(r4 && rows[0].State == "已成功" && rows[0].Progress == 100 && rows[0].ProgressText == "100%" && rows[0].SizeText == "11.8 MB" && rows[0].Backend == "multi" && rows[0].Path.EndsWith("x.mp4"),
+            "terminal-success", $"State={rows[0].State} Progress={rows[0].Progress} Text={rows[0].ProgressText} Size={rows[0].SizeText} Backend={rows[0].Backend}");
+        var other = new DownloadRow("other.mp4", "排队中", "-", "-", @"E:\…") { Key = "job-2" };
+        bool miss = Miliu.MainWindow.ReplaceRowByKey(rows, other, r => r with { State = "已失败" });
+        Check(!miss && rows[0].State == "已成功" && rows[0].Key == "job-1", "wrong-key-noop", "另一个任务的旧 stamp 不得误改其他下载行");
+        var rows2 = new System.Collections.ObjectModel.ObservableCollection<DownloadRow> { stamp, other };
+        Miliu.MainWindow.ReplaceRowByKey(rows2, other, r => r with { State = "已失败", Progress = 12, ProgressText = "12%" });
+        Check(rows2[0].State == "排队中" && rows2[1].State == "已失败" && rows2[1].Key == "job-2" && !ReferenceEquals(rows2[1], other), "two-jobs-isolated", $"两行各自更新：{rows2[0].Key}/{rows2[0].State}，{rows2[1].Key}/{rows2[1].State}");
+        Console.WriteLine($"[Info/progtest] {total - fail}/{total} 通过");
+        return fail == 0 ? 0 : 1;
     }
 
     /// integtest：下载完整性受控验证（cloudflare 确定字节数端点）。

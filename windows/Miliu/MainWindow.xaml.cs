@@ -418,13 +418,16 @@ public sealed partial class MainWindow : Window
         wal.AppendEnqueued(new Dictionary<string, object?> { ["id"] = jobId, ["url"] = cand.Url, ["quality"] = cand.Tiers.LastOrDefault() ?? "" }, _downloadRows.Count - 1);
         wal.AppendStarted(jobId);
         var connections = _prefs.PerformanceStandard ? 20 : 2;   // 性能档：省电 2 / 标准 20（对齐 Mac 版）
-        var progress = new Progress<(long Done, long? Total)>(p =>
-        {
-            var pct = p.Total.HasValue && p.Total.Value > 0 ? (double)p.Done / p.Total.Value * 100.0 : 0;
-            wal.AppendProgress(jobId, pct);   // WAL 内部 5% 步进节流
-            // 状态列不再带百分比，百分比挪到进度条右侧（一律显示，条子长度由 MinWidth 固定）
-            _ = ReplaceRow(row, r => r with { State = "下载中", Progress = pct, ProgressText = $"{pct:F0}%" });
-        });
+            var progress = new Progress<(long Done, long? Total)>(p =>
+            {
+                var pct = p.Total.HasValue && p.Total.Value > 0 ? (double)p.Done / p.Total.Value * 100.0 : 0;
+                wal.AppendProgress(jobId, pct);   // WAL 内部 5% 步进节流
+                // 状态列不再带百分比，百分比挪到进度条右侧（一律显示，条子长度由 MinWidth 固定）
+                // 进度可能跨线程并发上报且回调顺序不保证：只接受不低于当前值的进度，避免百分比倒退。
+                _ = ReplaceRow(row, r => pct >= r.Progress
+                    ? r with { State = "下载中", Progress = Math.Min(pct, 99.0), ProgressText = $"{Math.Min(pct, 99.0):F0}%" }
+                    : r);
+            });
         await ReplaceRow(row, r => r with { State = "下载中" });
         try
         {
@@ -466,10 +469,23 @@ public sealed partial class MainWindow : Window
 
     private async Task ReplaceRow(DownloadRow old, Func<DownloadRow, DownloadRow> map)
     {
-        var idx = _downloadRows.IndexOf(old);
-        if (idx < 0) return;
-        _downloadRows[idx] = map(old);
+        ReplaceRowByKey(_downloadRows, old, map);
         await Task.CompletedTask;
+    }
+
+    /// 下载行身份是 Key，不是对象的引用或显示值：每次 with 都会生成新记录，且开始下载时
+    /// 第一件事就是把「排队中」替换成「下载中」。旧实现用 IndexOf(old) 后，后续进度回调拿的
+    /// 初始 row 已不在集合里，全部静默丢弃 → 界面永远停在下载中 0%，成功/失败也不刷新。
+    /// 这里按 Key 在当前集合定位，并用当前行做映射，保证进度、终态、后端和保存路径都能落回同一行。
+    internal static bool ReplaceRowByKey(ObservableCollection<DownloadRow> rows, DownloadRow stamp, Func<DownloadRow, DownloadRow> map)
+    {
+        for (int i = 0; i < rows.Count; i++)
+        {
+            if (rows[i].Key != stamp.Key) continue;
+            rows[i] = map(rows[i]);
+            return true;
+        }
+        return false;
     }
 
     // ---- 设置 ----
