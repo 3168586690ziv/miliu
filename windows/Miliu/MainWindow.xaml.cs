@@ -417,8 +417,10 @@ public sealed partial class MainWindow : Window
         var referer = string.IsNullOrEmpty(_lastProbe.FinalUrl) ? null : _lastProbe.FinalUrl;
         var dest = _prefs.DownloadDir;
         Directory.CreateDirectory(dest);
+        // HLS 清单最终由 ffmpeg 合流成 MP4；输出名必须是 .mp4，不能沿用清单后缀 .m3u8 让 muxer 再写清单。
+        var outputExt = cand.Ext == "m3u8" ? "mp4" : cand.Ext;
         var name = Downloader.FileNameFrom(cand.Url,
-            string.IsNullOrEmpty(_lastProbe.Title) ? null : _lastProbe.Title + "." + cand.Ext);
+            string.IsNullOrEmpty(_lastProbe.Title) ? null : _lastProbe.Title + "." + outputExt);
         var row = new DownloadRow(Shorten(cand.Url), "排队中", "-", "-", dest + "\\…");
         _downloadRows.Add(row);
         DownloadBtn.IsEnabled = false;

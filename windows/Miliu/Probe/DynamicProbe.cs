@@ -13,13 +13,14 @@ namespace Miliu.Probe;
 
 public sealed record DynamicResult(
     bool Ok, string? FinalUrl, List<string> MediaUrls, string? Error, int NavMs, string? Title = null,
-    Dictionary<string, string>? Families = null, List<MediaCandidate>? XMedia = null);
+    Dictionary<string, string>? Families = null, List<MediaCandidate>? XMedia = null,
+    List<string>? PrimaryUrls = null, string? PrimaryPoster = null);
 
 public sealed class DynamicProbe : IDisposable
 {
     private const string CollectJs = """
         (() => {
-          const out = { dom: [], perf: [], media: [], title: "" };
+          const out = { dom: [], perf: [], media: [], title: "", primary: [], poster: "" };
           const MEDIA = /\.(m3u8|mpd|mp4|webm|mkv|mov|m4v|flv|ts|mp3|m4a|aac|ogg|wav)([?#]|$)/i;
           const push = (u) => { if (u) out.dom.push(String(u)); };
           try { out.title = String(document.title || ""); } catch (e) {}
@@ -69,6 +70,36 @@ public sealed class DynamicProbe : IDisposable
               const n = r.name || '';
               if (MEDIA.test(n) || /manifest|playlist|hls|dash|master/i.test(n)) out.perf.push(n);
             });
+          } catch (e) {}
+          // 页面自己的主播放器线索：优先看全局播放器配置变量（jable 等站内联 var hlsUrl），
+          // 再看 id=player 的 <video>（取 poster / 直接 src）。广告 iframe 里的 blob 播放器不算主播放器。
+          try {
+            const addPrimary = (u) => {
+              if (typeof u !== 'string') return;
+              u = u.trim().replace(/\\\//g, '/');
+              if (/^https?:\/\//i.test(u) && MEDIA.test(u) && !out.primary.includes(u)) out.primary.push(u);
+            };
+            for (const k of ['hlsUrl', 'hls_url', 'hlsSrc', 'hls_src', 'videoUrl', 'video_url', 'mainVideoUrl', 'main_video_url']) {
+              try { addPrimary(window[k]); } catch (e) {}
+            }
+            if (out.primary.length === 0) {
+              const re = /\b(?:hlsUrl|hls_url|hlsSrc|hls_src|videoUrl|video_url|mainVideoUrl|main_video_url)\b\s*=\s*['"](https?:\/\/[^'"]+\.(?:m3u8|mp4)(?:\?[^'"]*)?)['"]/ig;
+              for (const s of document.scripts) {
+                if (s.src) continue;
+                const txt = s.textContent || ''; let m;
+                while ((m = re.exec(txt))) addPrimary(m[1]);
+              }
+            }
+            const vs = [...document.querySelectorAll('video')];
+            const main = vs.find(v => v.id === 'player') || vs.find(v => {
+              const r = v.getBoundingClientRect();
+              return !/advert/i.test(v.title || '') && r.width >= 240 && r.height >= 135 && MEDIA.test(v.currentSrc || v.src || '');
+            });
+            if (main) {
+              const p = main.poster || main.getAttribute('poster') || '';
+              if (/^https?:\/\//i.test(p)) out.poster = p;
+              addPrimary(main.currentSrc || main.src || '');
+            }
           } catch (e) {}
           return out;
         })()
@@ -391,6 +422,8 @@ public sealed class DynamicProbe : IDisposable
         var finalUrl = _wv.CoreWebView2.Source;
         var media = new List<string>();
         string? title = null;
+        var primaryUrls = new List<string>();
+        string? primaryPoster = null;
         // 播放器身份表：url → family（跨 CDN 的同一段视频靠它认出同族）
         var families = new Dictionary<string, string>(StringComparer.Ordinal);
 
@@ -429,6 +462,17 @@ public sealed class DynamicProbe : IDisposable
                         if (tt.Length > 300) tt = tt[..300];
                         title ??= tt;
                     }
+                }
+                if (doc.RootElement.TryGetProperty("primary", out var primary) && primary.ValueKind == JsonValueKind.Array)
+                    foreach (var v in primary.EnumerateArray())
+                    {
+                        var u = v.GetString();
+                        if (!string.IsNullOrWhiteSpace(u) && !primaryUrls.Contains(u, StringComparer.Ordinal)) primaryUrls.Add(u);
+                    }
+                if (doc.RootElement.TryGetProperty("poster", out var poster))
+                {
+                    var pp = poster.GetString();
+                    if (!string.IsNullOrWhiteSpace(pp)) primaryPoster ??= pp;
                 }
             }
             catch (Exception ex)
@@ -490,7 +534,9 @@ public sealed class DynamicProbe : IDisposable
         }
         // 拿到媒体即算成功：load 迟迟不完成时旧逻辑会 50s 超时判失败，白丢已到手的清单
         bool ok = navTcs.Task.IsCompletedSuccessfully ? navTcs.Task.Result : media.Count > 0 || (xMedia?.Count ?? 0) > 0;
-        return new DynamicResult(ok, finalUrl, media.Where(s => !string.IsNullOrEmpty(s)).Distinct(StringComparer.Ordinal).ToList(), null, (int)sw.ElapsedMilliseconds, title, families, xMedia);
+        if (primaryUrls.Count > 0 || !string.IsNullOrEmpty(primaryPoster))
+            RdLog.Info("dyn", $"主播放器线索：{primaryUrls.Count} 个媒体地址，封面={(string.IsNullOrEmpty(primaryPoster) ? "无" : "有")}");
+        return new DynamicResult(ok, finalUrl, media.Where(s => !string.IsNullOrEmpty(s)).Distinct(StringComparer.Ordinal).ToList(), null, (int)sw.ElapsedMilliseconds, title, families, xMedia, primaryUrls, primaryPoster);
     }
 
     private static MediaCandidate CloneCaptured(MediaCandidate c) => new()

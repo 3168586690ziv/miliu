@@ -183,6 +183,35 @@ public sealed class ProbeService
                     });
                 }
             }
+            if (!isXUrl && dyn.PrimaryUrls is { Count: > 0 } primaryHints)
+            {
+                // 页面明确声明了主播放器（如 Jable 的 var hlsUrl）：只保留该地址对应的媒体。
+                // 同页的广告 iframe、推荐卡片 hover 预览 mp4、站点 logo/缩略图全部不属于输入视频。
+                var hinted = merged.Where(c => primaryHints.Any(p => SameMediaUrl(c.Url, p))).ToList();
+                if (hinted.Count == 0)
+                {
+                    foreach (var p in primaryHints)
+                    {
+                        var u = p.Replace("\\/", "/");
+                        if (!UrlPolicy.EvaluateTextUrl(u).Allowed) continue;
+                        var ext = StaticProbe.PathExtensionOf(u.Split('#')[0]);
+                        var kind = MediaExt.KindOf(ext);
+                        if (kind == "Unknown") continue;
+                        hinted.Add(new MediaCandidate { Url = u.Split('#')[0], Ext = ext, Kind = kind, Source = "dyn" });
+                    }
+                }
+                if (hinted.Count > 0)
+                {
+                    merged = hinted;
+                    foreach (var c in merged)
+                        if (string.IsNullOrEmpty(c.ThumbnailUrl) && !string.IsNullOrEmpty(dyn.PrimaryPoster)) c.ThumbnailUrl = dyn.PrimaryPoster;
+                    RdLog.Info("probe", $"主播放器收口 {url} -> {merged.Count} 条（只留主播放器声明的媒体，广告/推荐预览已丢弃）");
+                }
+                else
+                {
+                    RdLog.Warn("probe", $"检测到主播放器线索 {primaryHints.Count} 个，但未能与网络媒体对应；保留常规候选");
+                }
+            }
             RdLog.Info("probe", $"动态腿 {url} -> 合并后 {merged.Count} 候选");
 
             // ── 探测期预取首行缩略图 ──
@@ -196,7 +225,7 @@ public sealed class ProbeService
                 .OrderByDescending(m => LinkExpiryEpoch(m.Url) > 0)
                 .ThenBy(m => QualityFamily.TierFromUrl(m.Url) is { } t ? TierRank(t) : int.MaxValue)
                 .FirstOrDefault();
-            if (pre != null && !string.IsNullOrEmpty(result.FinalUrl)
+            if (pre != null && string.IsNullOrEmpty(pre.ThumbnailUrl) && !string.IsNullOrEmpty(result.FinalUrl)
                 && Environment.GetEnvironmentVariable("MILIU_NO_PREFETCH") != "1")
             {
                 RdLog.Info("probe", $"预取缩略图 {pre.Kind} {pre.Url}");
@@ -529,6 +558,13 @@ public sealed class ProbeService
     private static string? HostOf(string url)
     {
         try { return new Uri(url).Host; } catch { return null; }
+    }
+
+    private static bool SameMediaUrl(string a, string b)
+    {
+        if (string.Equals(a, b, StringComparison.Ordinal)) return true;
+        try { return string.Equals(IdentityKey(a), IdentityKey(b), StringComparison.Ordinal); }
+        catch { return false; }
     }
 
     private static List<MediaCandidate> AggregateFamilies(List<MediaCandidate> list)
