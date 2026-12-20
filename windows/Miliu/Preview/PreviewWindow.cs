@@ -173,6 +173,9 @@ public sealed class PreviewWindow : Window
             _currentReferer = req.Referer;
             await EnsureCoreAsync();
             if (_disposed || seq != _requestSeq || _view.CoreWebView2 == null) return;
+            // 首次请求就直接是本地样本（HLS 等）时同样登记；与 RunFallback 产生的样本一起关窗清理。
+            foreach (var o in req.Options)
+                if (o.IsLocalFile && File.Exists(o.Url)) _tempSamples.Add(o.Url);
             var opts = NormalizeOptions(req.Options);
             _view.CoreWebView2.NavigateToString(BuildHtml(req.Title, req.PosterUrl, opts));
             RdLog.Info("preview", $"播放器加载：{opts.Count} 个选项，首选 {opts[0].Label}");

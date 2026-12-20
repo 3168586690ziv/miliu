@@ -462,23 +462,43 @@ public static class Downloader
 
     public static string FileNameFrom(string url, string? suggested)
     {
-        string name = suggested ?? "";
-        if (string.IsNullOrWhiteSpace(name))
+        string raw = suggested?.Trim() ?? "";
+        if (raw.Length == 0)
         {
             try
             {
                 var u = new Uri(url);
-                name = Path.GetFileName(u.AbsolutePath);
+                raw = Uri.UnescapeDataString(Path.GetFileName(u.AbsolutePath));
             }
             catch { }
-            if (string.IsNullOrWhiteSpace(name)) name = "media";
-            var qm = Regex.Match(url, @"[?&](?:secure|token|sig)=[^&]*,(\d{9,12})");
-            // 文件名不带签名参数
+            if (string.IsNullOrWhiteSpace(raw)) raw = "media";
+            // AbsolutePath 已去掉签名查询串；文件名不带签名参数。
         }
+
+        // 关键：先把扩展名从「标题 + 后缀」里拆出来，再截断标题主体。
+        // 旧实现先截整串 120 字符：长推文标题会把末尾 .mp4 一起截掉，实际内容是 MP4 却没有后缀，
+        // Windows 按未知类型打开像乱码，手动补 .mp4 才能播（2026-12-21 真实用户反馈）。
+        string ext = "";
+        int dot = raw.LastIndexOf('.');
+        if (dot > 0 && dot < raw.Length - 1)
+        {
+            var tail = raw[(dot + 1)..];
+            if (tail.Length is >= 1 and <= 8 && tail.All(c => c < 128 && char.IsLetterOrDigit(c)))
+            {
+                ext = "." + tail.ToLowerInvariant();
+                raw = raw[..dot];
+            }
+        }
+
         var invalid = Path.GetInvalidFileNameChars();
-        var clean = new string(name.Select(c => invalid.Contains(c) ? '_' : c).ToArray()).Trim();
-        if (clean.Length > 120) clean = clean[..120];
-        return clean;
+        var stem = new string(raw.Select(c => invalid.Contains(c) || char.IsControl(c) ? '_' : c).ToArray()).Trim().TrimEnd('.', ' ');
+        if (stem.Length == 0) stem = "media";
+        if (Regex.IsMatch(stem, @"^(?i:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$")) stem = "_" + stem;
+        // 120 字符预算包含扩展名；至少给主体留 1 个字符。截断后再清一次尾部点/空格，防止 Windows 吞后缀。
+        int maxStem = Math.Max(1, 120 - ext.Length);
+        if (stem.Length > maxStem) stem = stem[..maxStem].TrimEnd('.', ' ');
+        if (stem.Length == 0) stem = "media";
+        return stem + ext;
     }
 
     private static string UniquePath(string path)

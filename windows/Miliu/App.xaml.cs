@@ -151,6 +151,11 @@ public partial class App : Application
             _ = RunPlayerTestAsync(e.Args.Skip(1).Where(a => !a.StartsWith('-')).ToList());
             return;
         }
+        if (e.Args.Length >= 1 && e.Args[0] == "nametest")
+        {
+            Shutdown(RunFileNameSelfTest() == 0 ? 0 : 1);
+            return;
+        }
         if (e.Args.Length >= 1 && e.Args[0] == "uigeomtest")
         {
             _ = RunUiGeomTestAsync();
@@ -409,6 +414,44 @@ public partial class App : Application
         return fail == 0 ? 0 : 1;
     }
 
+    private static int RunFileNameSelfTest()
+    {
+        int fail = 0, total = 0;
+        void Check(bool ok, string name, string detail)
+        {
+            total++;
+            Console.WriteLine($"TEST_RESULT stage=name-{name} status={(ok ? "PASS" : "FAIL")} reason={detail}");
+            if (!ok) fail++;
+        }
+        string longTitle = new string('长', 200);
+        var a = Downloader.FileNameFrom("https://video.twimg.com/a.mp4", longTitle + ".mp4");
+        Check(a.EndsWith(".mp4", StringComparison.Ordinal) && a.Length == 120 && a.AsSpan(0, 116).ToString() == new string('长', 116),
+            "long-title-mp4", $"长标题 {longTitle.Length} 字 + .mp4 → 输出 {a.Length} 字符且保留后缀（ends={a[^4..]}）");
+
+        var b = Downloader.FileNameFrom("https://video.twimg.com/a.mp4", "W on X_ _到点了…… #火辣预警 #情侣日常.W on X_ _长标题 #标签." + new string('啊', 90) + ".mp4");
+        Check(b.EndsWith(".mp4", StringComparison.Ordinal) && b.Length <= 120, "long-mixed-dots", $"带句点/井号/空格的超长标题 → {b.Length} 字符，以 .mp4 结尾");
+
+        var c = Downloader.FileNameFrom("https://video.twimg.com/a.mp4", "Ttt (@TturAZS).mp4");
+        Check(c == "Ttt (@TturAZS).mp4", "normal-unchanged", $"普通标题保持原样：{c}");
+
+        var d = Downloader.FileNameFrom("https://video.twimg.com/amplify_video/123/vid/avc1/1280x720/abc_D-1.mp4?tag=29", null);
+        Check(d == "abc_D-1.mp4", "from-url", $"无标题时从 URL 取文件名（去查询串）：{d}");
+
+        var e = Downloader.FileNameFrom("https://video.twimg.com/a.mp4", "A/B:C*D\"E<F>G|H?I\\J.mp4");
+        Check(e.EndsWith(".mp4", StringComparison.Ordinal) && e.IndexOfAny(Path.GetInvalidFileNameChars()) < 0, "invalid-chars", $"非法字符替换为下划线且保后缀：{e}");
+
+        var f = Downloader.FileNameFrom("https://video.twimg.com/a.mp4", new string('a', 116) + "......mp4");
+        Check(f.EndsWith(".mp4", StringComparison.Ordinal) && !f.EndsWith("..mp4", StringComparison.Ordinal) && f.Length <= 120, "trim-dots", $"截断后尾部点清理掉、不吞后缀，长度 {f.Length}");
+
+        var g = Downloader.FileNameFrom("https://video.twimg.com/a.mp4", "原标题.MP4");
+        Check(g == "原标题.mp4", "uppercase-ext", $"大写后缀规范为小写且主体不变：{g}");
+
+        var h = Downloader.FileNameFrom("https://x.com/a/status/1", "hls-20261221-071500.mp4");
+        Check(h == "hls-20261221-071500.mp4", "hls-mp4", $"HLS 合流输出名保持 .mp4：{h}");
+        Console.WriteLine($"[Info/nametest] {total - fail}/{total} 通过");
+        return fail == 0 ? 0 : 1;
+    }
+
     /// playertest <推文URL>：真实探测拿候选后，用离屏 WebView2 播放器验证完整时长、自动播放、
     /// 原生 controls、倍速、进度定位、音量/静音与画质切换。只用于自动化验收，不打印推文正文。
     private async Task RunPlayerTestAsync(List<string> urls)
@@ -536,6 +579,10 @@ public partial class App : Application
                 var sl = localOk ? await StateAsync() : null;
                 Check(localOk && sl.HasValue && sl.Value.GetProperty("controls").GetBoolean() && sl.Value.GetProperty("videoWidth").GetInt32() > 0 && sl.Value.GetProperty("duration").GetDouble() > 5,
                     "local-sample-reopen", sl.HasValue ? $"重开窗口可播本地样本：{sl.Value.GetProperty("duration").GetDouble():F2}s {sl.Value.GetProperty("videoWidth").GetInt32()}×{sl.Value.GetProperty("videoHeight").GetInt32()} controls={sl.Value.GetProperty("controls").GetBoolean()}" : "重开后播放器未就绪");
+                win?.CloseForTest();
+                win = null;
+                await Task.Delay(700);
+                Check(!File.Exists(samplePlan.Source!), "local-sample-cleaned", $"关窗后自动删除本次 ffmpeg 临时样本：left_exists={File.Exists(samplePlan.Source!)}");
             }
         }
         catch (Exception ex)
