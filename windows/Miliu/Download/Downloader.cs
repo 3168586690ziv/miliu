@@ -14,7 +14,8 @@ public sealed record DownloadOutcome(bool Ok, long Bytes, string FilePath, strin
 
 /// 统一进度：BytesDone/BytesTotal 用于实时体积与速率；ItemsDone/ItemsTotal 用于 HLS 分片百分比。
 /// Merging=true 表示分片全部落盘、ffmpeg 正在合流（此时不再按网络速率展示）。
-public sealed record DownloadProgress(long BytesDone, long? BytesTotal, int ItemsDone = 0, int ItemsTotal = 0, bool Merging = false);
+/// Preparing=true 表示 HLS 正在预读各分片 Content-Length 计算下载总量（下载尚未开始）。
+public sealed record DownloadProgress(long BytesDone, long? BytesTotal, int ItemsDone = 0, int ItemsTotal = 0, bool Merging = false, bool Preparing = false);
 
 public static class Downloader
 {
@@ -203,8 +204,21 @@ public static class Downloader
     {
         private readonly IProgress<DownloadProgress>? _p;
         private readonly long? _total;
+        private readonly object _gate = new();
+        private long _lastAt = Environment.TickCount64;
         public ProgressInfoGate(IProgress<DownloadProgress>? p, long? total) { _p = p; _total = total; }
-        public void Report(long done) => _p?.Report(new DownloadProgress(done, _total));
+        /// 20 路并发每读 128KB 就投递一次 UI 会制造数千次无意义刷新；50ms 合并一次，终值必达。
+        public void Report(long done)
+        {
+            bool send;
+            lock (_gate)
+            {
+                var now = Environment.TickCount64;
+                send = done >= _total || now - _lastAt >= 50;
+                if (send) _lastAt = now;
+            }
+            if (send) _p?.Report(new DownloadProgress(done, _total));
+        }
     }
 
     public static async Task<DownloadOutcome> DownloadSingleAsync(
@@ -233,9 +247,11 @@ public static class Downloader
             return first with { FilePath = target };
         }
         // curl 回退（传输失败 / 403 / 429 / 503）
+        if (ct.IsCancellationRequested) throw new OperationCanceledException(ct);
         if (!ShouldFallback(first.Error)) return first;
         RdLog.Warn("download", $"HttpClient 失败（{first.Error}），curl 回退 {url}");
         var second = await DownloadViaCurlAsync(url, referer, partPath, ct);
+        if (ct.IsCancellationRequested) throw new OperationCanceledException(ct);
         if (second.Ok)
         {
             var sig2 = SignatureCheck(partPath, finalName);
@@ -249,6 +265,24 @@ public static class Downloader
         }
         try { File.Delete(partPath); } catch { }
         return first;   // 保留原始失败原因
+    }
+
+    /// HLS 分片元数据预检：只发 HEAD 读服务器 Content-Length，不下载分片正文。
+    /// 返回 null 表示服务器没给可信长度，调用方必须显示总量未知，不能猜测。
+    internal static async Task<long?> ProbeContentLengthAsync(string url, string? referer, CancellationToken ct)
+    {
+        try
+        {
+            if (!UrlPolicy.EvaluateTextUrl(url).Allowed) return null;
+            using var req = new HttpRequestMessage(HttpMethod.Head, new Uri(url));
+            if (!string.IsNullOrEmpty(referer)) req.Headers.TryAddWithoutValidation("Referer", referer);
+            using var resp = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
+            if (!resp.IsSuccessStatusCode) return null;
+            var len = resp.Content.Headers.ContentLength;
+            return len is >= 0 ? len.Value : null;
+        }
+        catch (OperationCanceledException) { throw; }
+        catch { return null; }
     }
 
     /// 期望容器签名校验：mp4/m4v/mov→ftyp；webm/mkv→EBML；m3u8→#EXTM3U。
@@ -326,6 +360,7 @@ public static class Downloader
             }
             catch (Exception ex)
             {
+                if (ct.IsCancellationRequested) throw new OperationCanceledException(ct);
                 var inner = ex.InnerException?.Message ?? ex.Message;
                 RdLog.Warn("download", $"HttpClient 传输失败 {current.AbsoluteUri} :: {inner}");
                 return new DownloadOutcome(false, 0, partPath, "传输失败: " + inner);

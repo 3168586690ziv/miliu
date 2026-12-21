@@ -20,7 +20,7 @@ public static class HlsDownloader
 
     public static async Task<HlsOutcome> DownloadAsync(
         string manifestUrl, string? referer, string destDir, string? suggestedName, string? wantTier, CancellationToken ct,
-        IProgress<DownloadProgress>? progress = null)
+        IProgress<DownloadProgress>? progress = null, int maxConnections = 8)
     {
         var ffmpeg = FfmpegPath;
         if (ffmpeg == null)
@@ -104,21 +104,40 @@ public static class HlsDownloader
             // 顺序编号 + 4 路并发下载；单个分片失败重试一次
             var segList = segUrls.Distinct().ToList();
             var results = new (string Url, string Local, string? Err)?[segList.Count];
+            // 先向服务器预读各分片 Content-Length，拿到整条 HLS 的总字节后再开始下载。
+            // 这样大小列从一开始就是稳定的「已下 / 总量」，不会每秒把已下载量误当成总大小。
+            long? totalBytes = null;
+            if (progress != null && Environment.GetEnvironmentVariable("MILIU_HLS_NO_PREFLIGHT") != "1")
+            {
+                progress.Report(new DownloadProgress(0, null, 0, segList.Count, Preparing: true));
+                var swSize = Stopwatch.StartNew();
+                totalBytes = await ProbeTotalBytesAsync(segList, referer ?? baseUrl, progress, ct);
+                RdLog.Info("hls", totalBytes.HasValue
+                    ? $"总量预检完成 {segList.Count} 个分片，总大小 {totalBytes.Value} 字节，耗时 {swSize.ElapsedMilliseconds}ms"
+                    : $"总量预检未取得完整 Content-Length（{segList.Count} 个分片，耗时 {swSize.ElapsedMilliseconds}ms），下载期间明确显示为已下载量");
+            }
+            progress?.Report(new DownloadProgress(0, totalBytes, 0, segList.Count));
+            maxConnections = Math.Clamp(maxConnections, 2, 16);
             // 分片按小文件分别下载，但界面要看到「已下载多少 / 多快」：把每片的实时字节汇总。
-            // HLS 没有总字节声明，BytesTotal=null；百分比用已完成分片数/总分片数，不冒充字节比例。
+            // 有预检时 BytesTotal=总下载字节；百分比用已完成分片数/总分片数。
             var segBytes = new long[segList.Count];
             var progressGate = new object();
             int segDone = 0;
-            void ReportProgress(bool merging = false)
+            long lastProgressAt = 0;
+            void ReportProgress(bool merging = false, bool force = false)
             {
                 lock (progressGate)
                 {
+                    var now = Environment.TickCount64;
+                    if (!force && !merging && now - lastProgressAt < 50) return;
+                    lastProgressAt = now;
                     long sum = 0;
                     for (int bi = 0; bi < segBytes.Length; bi++) sum += Volatile.Read(ref segBytes[bi]);
-                    progress?.Report(new DownloadProgress(sum, null, Volatile.Read(ref segDone), segList.Count, merging));
+                    progress?.Report(new DownloadProgress(sum, totalBytes, Volatile.Read(ref segDone), segList.Count, merging));
                 }
             }
-            var semaphore = new SemaphoreSlim(4);
+            RdLog.Info("hls", $"并行下载 {maxConnections} 路，共 {segList.Count} 个分片");
+            var semaphore = new SemaphoreSlim(maxConnections);
             var tasks = segList.Select(async (segUrl, idx) =>
             {
                 await semaphore.WaitAsync(ct);
@@ -166,7 +185,7 @@ public static class HlsDownloader
             }
             if (segIndex == 0) return new HlsOutcome(false, "", "清单中没有分片", 0, encrypted);
             RdLog.Info("hls", $"分片下载完成 {segIndex} 个（encrypted={encrypted}）");
-            ReportProgress(merging: true);
+            ReportProgress(merging: true, force: true);
 
             // 3) playlist URI 改写为本地
             var resolved = RewritePlaylist(lines, baseUrl, segMap, keys);
@@ -187,6 +206,49 @@ public static class HlsDownloader
         {
             try { Directory.Delete(work, recursive: true); } catch { }
         }
+    }
+
+    /// 并发 HEAD 预读全部分片的 Content-Length；只收服务器明确返回的长度，30 秒未收齐按未知处理。
+    private static async Task<long?> ProbeTotalBytesAsync(
+        List<string> segUrls, string referer, IProgress<DownloadProgress>? progress, CancellationToken ct)
+    {
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        linked.CancelAfter(TimeSpan.FromSeconds(30));
+        long sum = 0, lastReport = 0;
+        int ok = 0, done = 0, unknown = 0;
+        var gate = new SemaphoreSlim(64);
+        var watch = Stopwatch.StartNew();
+        var tasks = segUrls.Select(async u =>
+        {
+            try
+            {
+                await gate.WaitAsync(linked.Token);
+                try
+                {
+                    var len = await Downloader.ProbeContentLengthAsync(u, referer, linked.Token);
+                    if (len.HasValue) { Interlocked.Add(ref sum, len.Value); Interlocked.Increment(ref ok); }
+                    else Interlocked.Exchange(ref unknown, 1);
+                }
+                finally { gate.Release(); }
+            }
+            catch (OperationCanceledException) { Interlocked.Exchange(ref unknown, 1); }
+            catch { Interlocked.Exchange(ref unknown, 1); }
+            finally
+            {
+                var n = Interlocked.Increment(ref done);
+                var now = Environment.TickCount64;
+                if (n == segUrls.Count || now - Interlocked.Read(ref lastReport) >= 100)
+                {
+                    if (Interlocked.Exchange(ref lastReport, now) != now)
+                        progress?.Report(new DownloadProgress(0, null, Volatile.Read(ref done), segUrls.Count, Preparing: true));
+                }
+            }
+        }).ToList();
+        await Task.WhenAll(tasks);
+        ct.ThrowIfCancellationRequested();
+        progress?.Report(new DownloadProgress(0, null, segUrls.Count, segUrls.Count, Preparing: true));
+        RdLog.Info("hls", $"HEAD 总大小探测：成功 {Volatile.Read(ref ok)}/{segUrls.Count}，耗时 {watch.ElapsedMilliseconds}ms");
+        return Volatile.Read(ref unknown) == 0 && Volatile.Read(ref ok) == segUrls.Count ? Interlocked.Read(ref sum) : null;
     }
 
     /// playlist URI 改写（纯函数，供 aestest 单测）：

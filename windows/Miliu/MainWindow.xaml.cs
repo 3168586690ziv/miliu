@@ -461,18 +461,19 @@ public sealed partial class MainWindow : Window
         var rateMeter = new RateMeter();
         var progress = new Progress<DownloadProgress>(p =>
         {
-            wal.AppendProgress(jobId, DownloadPercent(p));   // WAL 内部 5% 步进节流
+            if (!p.Preparing) wal.AppendProgress(jobId, DownloadPercent(p));   // WAL 内部 5% 步进节流；预检不算下载进度
             // 20 路并发回调/Progress 投递可能乱序：百分比只前进不倒退；最新字节与速率覆盖展示。
             _ = ReplaceRow(row, r => ApplyTransferProgress(r, p, rateMeter));
         });
-        await ReplaceRow(row, r => r with { State = "下载中" });
+        await ReplaceRow(row, r => r with { State = "准备中" });
         try
         {
             DownloadOutcome outcome;
             if (cand.Ext == "m3u8")
             {
                 var tier = cand.Tiers.Count > 0 ? cand.Tiers.Max() : null;
-                var h = await HlsDownloader.DownloadAsync(cand.Url, referer, dest, name, tier, CancellationToken.None, progress);
+                var h = await HlsDownloader.DownloadAsync(cand.Url, referer, dest, name, tier, CancellationToken.None, progress,
+                    _prefs.PerformanceStandard ? 16 : 2);
                 outcome = h.Ok
                     ? new DownloadOutcome(true, new FileInfo(h.FilePath).Length, h.FilePath, null, "hls")
                     : new DownloadOutcome(false, 0, "", h.Error, "hls");
@@ -533,10 +534,16 @@ public sealed partial class MainWindow : Window
     /// 把一次传输进度落到当前下载行：实时大小/总量、速率、百分比。纯展示逻辑可单测。
     internal static DownloadRow ApplyTransferProgress(DownloadRow current, DownloadProgress p, RateMeter meter)
     {
+        if (p.Preparing)
+        {
+            // Progress<T> 跨线程投递可能乱序：一旦已进入真实下载/合流，忽略迟到的预检快照。
+            if (current.State is not ("准备中" or "读取大小")) return current;
+            return current with { State = "读取大小", SizeText = "总量计算中…", RateText = "准备中" };
+        }
         var next = Math.Max(current.Progress, DownloadPercent(p));
         var sizeText = p.BytesTotal is > 0
             ? $"{FormatBytes(p.BytesDone)} / {FormatBytes(p.BytesTotal.Value)}"
-            : p.BytesDone > 0 ? FormatBytes(p.BytesDone) : "0 B";
+            : p.BytesDone > 0 ? $"已下 {FormatBytes(p.BytesDone)}" : "总量未知";
         var rateText = p.Merging ? "合并中" : p.BytesDone > 0 ? FormatRate(meter.Sample(p.BytesDone)) : "等待数据";
         return current with
         {

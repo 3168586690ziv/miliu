@@ -156,6 +156,11 @@ public partial class App : Application
             Shutdown(RunFileNameSelfTest() == 0 ? 0 : 1);
             return;
         }
+        if (e.Args.Length >= 2 && e.Args[0] == "hlstest")
+        {
+            _ = RunHlsBenchAsync(e.Args.Skip(1).ToList());
+            return;
+        }
         if (e.Args.Length >= 1 && e.Args[0] == "uigeomtest")
         {
             _ = RunUiGeomTestAsync();
@@ -402,14 +407,24 @@ public partial class App : Application
         bool r3 = Miliu.MainWindow.ReplaceRowByKey(rows, stamp, r => r with { Progress = 82, ProgressText = "82%" });
         Check(r3 && rows[0].Progress == 82 && rows[0].ProgressText == "82%" && rows.Count == 1, "progress-82", $"Progress={rows[0].Progress} Text={rows[0].ProgressText}");
         var meter = new Miliu.RateMeter();
+        var prepRow = Miliu.MainWindow.ApplyTransferProgress(stamp with { State = "准备中", SizeText = "0 B" },
+            new Miliu.Download.DownloadProgress(0, null, 100, 2340, Preparing: true), meter);
+        Check(prepRow.State == "读取大小" && prepRow.SizeText == "总量计算中…" && prepRow.RateText == "准备中" && prepRow.Progress == 0,
+            "hls-preflight-state", $"预检阶段不把已下量当总量：State={prepRow.State} Size={prepRow.SizeText} Rate={prepRow.RateText}");
+        var downloadingRow = stamp with { State = "下载中", Progress = 20, SizeText = "5.0 MB / 12.0 MB", RateText = "1.0 MB/s" };
+        var stalePrep = Miliu.MainWindow.ApplyTransferProgress(downloadingRow, new Miliu.Download.DownloadProgress(0, null, 2000, 2340, Preparing: true), meter);
+        Check(stalePrep.State == "下载中", "hls-stale-preflight-ignored", $"已开始下载后忽略迟到预检快照：State={stalePrep.State}");
         var liveHttp = Miliu.MainWindow.ApplyTransferProgress(stamp, new Miliu.Download.DownloadProgress(5L * 1024 * 1024, 12L * 1024 * 1024), meter);
         Check(liveHttp.State == "下载中" && Math.Abs(liveHttp.Progress - 41.6667) < 0.01 && liveHttp.ProgressText == "42%" && liveHttp.SizeText == "5.0 MB / 12.0 MB" && liveHttp.RateText.EndsWith("/s"),
             "live-http-size-rate", $"直链实时体积/速率：State={liveHttp.State} Progress={liveHttp.Progress:F1}% Size={liveHttp.SizeText} Rate={liveHttp.RateText}");
-        var liveHls = Miliu.MainWindow.ApplyTransferProgress(liveHttp, new Miliu.Download.DownloadProgress(331L * 1024 * 1024, null, 300, 500), meter);
-        Check(liveHls.State == "下载中" && Math.Abs(liveHls.Progress - 60) < 0.01 && liveHls.ProgressText == "60%" && liveHls.SizeText == "331.0 MB" && liveHls.RateText.EndsWith("/s"),
+        var liveHls = Miliu.MainWindow.ApplyTransferProgress(liveHttp, new Miliu.Download.DownloadProgress(331L * 1024 * 1024, 2400L * 1024 * 1024, 300, 500), meter);
+        Check(liveHls.State == "下载中" && Math.Abs(liveHls.Progress - 60) < 0.01 && liveHls.ProgressText == "60%" && liveHls.SizeText == "331.0 MB / 2.34 GB" && liveHls.RateText.EndsWith("/s"),
             "live-hls-size-rate", $"HLS 字节汇总/分片比例：State={liveHls.State} Progress={liveHls.Progress:F1}% Size={liveHls.SizeText} Rate={liveHls.RateText}");
-        var merging = Miliu.MainWindow.ApplyTransferProgress(liveHls, new Miliu.Download.DownloadProgress(331L * 1024 * 1024, null, 500, 500, true), meter);
-        Check(merging.State == "合并中" && merging.Progress == 99 && merging.ProgressText == "99%" && merging.RateText == "合并中" && merging.SizeText == "331.0 MB",
+        var unknownTotal = Miliu.MainWindow.ApplyTransferProgress(stamp, new Miliu.Download.DownloadProgress(331L * 1024 * 1024, null, 100, 500), new Miliu.RateMeter());
+        Check(unknownTotal.SizeText == "已下 331.0 MB" && unknownTotal.State == "下载中",
+            "hls-unknown-total-labeled", $"服务器未给完整长度时明确标为已下载量：Size={unknownTotal.SizeText}");
+        var merging = Miliu.MainWindow.ApplyTransferProgress(liveHls, new Miliu.Download.DownloadProgress(331L * 1024 * 1024, 2400L * 1024 * 1024, 500, 500, true), meter);
+        Check(merging.State == "合并中" && merging.Progress == 99 && merging.ProgressText == "99%" && merging.RateText == "合并中" && merging.SizeText == "331.0 MB / 2.34 GB",
             "hls-merging-state", $"合流阶段：State={merging.State} Progress={merging.Progress} Size={merging.SizeText} Rate={merging.RateText}");
         var displayCand = new MediaCandidate { Kind = "Manifest", Ext = "m3u8", Tiers = { "720p" } };
         var rawCand = new MediaCandidate { Kind = "Video", Ext = "mp4" };
@@ -466,6 +481,58 @@ public partial class App : Application
         Check(h == "hls-20261221-071500.mp4", "hls-mp4", $"HLS 合流输出名保持 .mp4：{h}");
         Console.WriteLine($"[Info/nametest] {total - fail}/{total} 通过");
         return fail == 0 ? 0 : 1;
+    }
+
+    /// hlstest <m3u8> [下载毫秒] [并发]：临时目录限时下载真实 HLS，验证总量预检/显示与实测吞吐，取消后清理。
+    private async Task RunHlsBenchAsync(List<string> args)
+    {
+        int durationMs = args.Count > 1 && int.TryParse(args[1], out var d) ? d : 15000;
+        int max = args.Count > 2 && int.TryParse(args[2], out var m) ? m : 8;
+        var dir = Path.Combine(Path.GetTempPath(), "rip-hls-bench-download");
+        if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        var samples = new List<(double Ms, DownloadProgress P)>();
+        var gate = new object();
+        double firstDownloadMs = -1;
+        long? total = null;
+        var progress = new Miliu.Download.InlineProgress<DownloadProgress>(p =>
+        {
+            lock (gate)
+            {
+                samples.Add((sw.Elapsed.TotalMilliseconds, p));
+                if (!p.Preparing)
+                {
+                    if (firstDownloadMs < 0) firstDownloadMs = sw.Elapsed.TotalMilliseconds;
+                    if (total == null && p.BytesTotal.HasValue) total = p.BytesTotal;
+                }
+            }
+            if (!p.Preparing && p.BytesDone > 0 && firstDownloadMs >= 0 && sw.Elapsed.TotalMilliseconds - firstDownloadMs >= durationMs)
+                cts.Cancel();
+        });
+        string status;
+        try
+        {
+            var h = await HlsDownloader.DownloadAsync(args[0], null, dir, "bench.mp4", null, cts.Token, progress, max);
+            status = h.Ok ? "COMPLETE" : "FAILED:" + h.Error;
+        }
+        catch (OperationCanceledException) { status = "CANCELLED_AS_REQUESTED"; }
+        finally { try { if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true); } catch { } }
+        lock (gate)
+        {
+            var pre = samples.Where(x => x.P.Preparing).ToList();
+            var real = samples.Where(x => !x.P.Preparing && !x.P.Merging && x.P.BytesDone > 0).ToList();
+            Console.WriteLine($"TEST_RESULT stage=hls-size-preflight status={(total is > 0 ? "PASS" : "FAIL")} reason=totalBytes={total?.ToString() ?? "null"} displayStart=0 B / {Miliu.MainWindow.FormatBytes(total ?? 0)} preflightSamples={pre.Count} preflightMs={firstDownloadMs:F0}");
+            if (real.Count >= 2)
+            {
+                var a = real.First(); var b = real.Last();
+                var sec = (b.Ms - a.Ms) / 1000.0;
+                var mibps = (b.P.BytesDone - a.P.BytesDone) / 1048576.0 / Math.Max(0.001, sec);
+                Console.WriteLine($"HLS_BENCH status={status} concurrency={max} duration={sec:F1}s downloadedMiB={(b.P.BytesDone - a.P.BytesDone) / 1048576.0:F1} speedMiBps={mibps:F2} progressSamples={real.Count} firstSize={Miliu.MainWindow.FormatBytes(a.P.BytesDone)} lastSize={Miliu.MainWindow.FormatBytes(b.P.BytesDone)} segments={b.P.ItemsDone}/{b.P.ItemsTotal}");
+            }
+            else Console.WriteLine($"HLS_BENCH status={status} concurrency={max} realSamples={real.Count} totalSamples={samples.Count}");
+        }
+        Shutdown(0);
     }
 
     /// playertest <推文URL>：真实探测拿候选后，用离屏 WebView2 播放器验证完整时长、自动播放、

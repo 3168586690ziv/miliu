@@ -143,12 +143,12 @@
                     </ListView.ItemContainerStyle>
                     <ListView.View>
                         <GridView>
-                            <GridViewColumn Header="地址" Width="340" DisplayMemberBinding="{Binding UrlShort}" />
+                            <GridViewColumn Header="地址" Width="320" DisplayMemberBinding="{Binding UrlShort}" />
                             <GridViewColumn Header="状态" Width="110" DisplayMemberBinding="{Binding State}" />
-                            <GridViewColumn Header="大小" Width="150" DisplayMemberBinding="{Binding SizeText}" />
+                            <GridViewColumn Header="大小（已下 / 总量）" Width="180" DisplayMemberBinding="{Binding SizeText}" />
                             <GridViewColumn Header="速率" Width="100" DisplayMemberBinding="{Binding RateText}" />
                             <!-- 进度：进度条 + 右侧百分比（原「后端」「保存路径」两列已删，位置让给进度） -->
-                            <GridViewColumn Header="进度" Width="330">
+                            <GridViewColumn Header="进度" Width="300">
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate>
                                         <Grid>
