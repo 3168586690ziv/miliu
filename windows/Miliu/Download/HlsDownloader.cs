@@ -16,13 +16,11 @@ public sealed record HlsOutcome(bool Ok, string FilePath, string? Error, int Seg
 
 public static class HlsDownloader
 {
-    private static long _segDone;   // 并发分片完成计数（进度上报用）
-
     public static string? FfmpegPath => AppPaths.FfmpegPath;
 
     public static async Task<HlsOutcome> DownloadAsync(
         string manifestUrl, string? referer, string destDir, string? suggestedName, string? wantTier, CancellationToken ct,
-        IProgress<(long Done, long? Total)>? progress = null)
+        IProgress<DownloadProgress>? progress = null)
     {
         var ffmpeg = FfmpegPath;
         if (ffmpeg == null)
@@ -104,9 +102,22 @@ public static class HlsDownloader
             if (segUrls.Count == 0) return new HlsOutcome(false, "", "清单中没有分片", 0, encrypted);
 
             // 顺序编号 + 4 路并发下载；单个分片失败重试一次
-            _segDone = 0;
             var segList = segUrls.Distinct().ToList();
             var results = new (string Url, string Local, string? Err)?[segList.Count];
+            // 分片按小文件分别下载，但界面要看到「已下载多少 / 多快」：把每片的实时字节汇总。
+            // HLS 没有总字节声明，BytesTotal=null；百分比用已完成分片数/总分片数，不冒充字节比例。
+            var segBytes = new long[segList.Count];
+            var progressGate = new object();
+            int segDone = 0;
+            void ReportProgress(bool merging = false)
+            {
+                lock (progressGate)
+                {
+                    long sum = 0;
+                    for (int bi = 0; bi < segBytes.Length; bi++) sum += Volatile.Read(ref segBytes[bi]);
+                    progress?.Report(new DownloadProgress(sum, null, Volatile.Read(ref segDone), segList.Count, merging));
+                }
+            }
             var semaphore = new SemaphoreSlim(4);
             var tasks = segList.Select(async (segUrl, idx) =>
             {
@@ -115,12 +126,18 @@ public static class HlsDownloader
                 {
                     var segName = $"seg-{idx:D6}.ts";
                     var ok = false; string? err = null;
+                    long finalBytes = 0;
+                    var segProgress = new InlineProgress<DownloadProgress>(p =>
+                    {
+                        Volatile.Write(ref segBytes[idx], Math.Max(0, p.BytesDone));
+                        ReportProgress();
+                    });
                     for (int attempt = 0; attempt < 2 && !ok; attempt++)
                     {
                         try
                         {
-                            var d = await Downloader.DownloadToFileAsync(segUrl, referer ?? baseUrl, work, segName, ct);
-                            ok = d.Ok; err = d.Error;
+                            var d = await Downloader.DownloadToFileAsync(segUrl, referer ?? baseUrl, work, segName, ct, segProgress);
+                            ok = d.Ok; err = d.Error; if (ok) finalBytes = d.Bytes;
                         }
                         catch (OperationCanceledException) { throw; }
                         catch (Exception ex)
@@ -132,8 +149,9 @@ public static class HlsDownloader
                     results[idx] = ok ? (segUrl, Path.Combine(work, segName), (string?)null) : (segUrl, "", err);
                     if (ok)
                     {
-                        var done = Interlocked.Increment(ref _segDone);
-                        progress?.Report((done, segList.Count));
+                        Volatile.Write(ref segBytes[idx], finalBytes);
+                        Interlocked.Increment(ref segDone);
+                        ReportProgress();
                     }
                 }
                 finally { semaphore.Release(); }
@@ -148,6 +166,7 @@ public static class HlsDownloader
             }
             if (segIndex == 0) return new HlsOutcome(false, "", "清单中没有分片", 0, encrypted);
             RdLog.Info("hls", $"分片下载完成 {segIndex} 个（encrypted={encrypted}）");
+            ReportProgress(merging: true);
 
             // 3) playlist URI 改写为本地
             var resolved = RewritePlaylist(lines, baseUrl, segMap, keys);
@@ -264,4 +283,12 @@ public static class HlsDownloader
         s = s.Trim();
         return s.Length <= len ? s : s[^len..];
     }
+}
+
+/// 同步直调进度回调：并发分片内部用 Progress<T> 会异步排队/乱序，这里直接汇总字节。
+internal sealed class InlineProgress<T> : IProgress<T>
+{
+    private readonly Action<T> _report;
+    public InlineProgress(Action<T> report) => _report = report;
+    public void Report(T value) => _report(value);
 }

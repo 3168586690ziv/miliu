@@ -2,6 +2,7 @@
 //   版本号链路对齐 AGENTS.md：v<行数>.<fixRound>，构建期生成，顶栏右上角小字浅灰不可交互。
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -18,6 +19,31 @@ public sealed record DownloadRow(string UrlShort, string State, string SizeText,
     public string Key { get; init; } = Guid.NewGuid().ToString("N");
     public double Progress { get; init; }             // 0-100，驱动进度条
     public string ProgressText { get; init; } = "0%"; // 进度条右侧的百分比文字（一律显示，0% 也显示）
+    public string RateText { get; init; } = "—";       // 实时下载速率（如 12.3 MB/s）
+}
+
+/// 下载速率采样：按字节增量/时间增量做平滑，避免 20 路并发或 HLS 四路分片的瞬时抖动。
+internal sealed class RateMeter
+{
+    private readonly Stopwatch _sw = Stopwatch.StartNew();
+    private long _lastBytes;
+    private TimeSpan _lastAt = TimeSpan.Zero;
+    private double _rate;
+
+    public double Sample(long bytes)
+    {
+        var now = _sw.Elapsed;
+        var dt = (now - _lastAt).TotalSeconds;
+        if ((_lastAt == TimeSpan.Zero || dt >= 0.2) && dt > 0)
+        {
+            var inst = Math.Max(0, bytes - _lastBytes) / dt;
+            _rate = _rate <= 0 ? inst : _rate * 0.65 + inst * 0.35;
+            _lastBytes = bytes;
+            _lastAt = now;
+        }
+        if (_rate <= 0 && now.TotalSeconds > 0) _rate = Math.Max(0, bytes) / now.TotalSeconds;
+        return _rate;
+    }
 }
 
 public sealed partial class MainWindow : Window
@@ -321,10 +347,10 @@ public sealed partial class MainWindow : Window
     {
         _selected = CandidateList.SelectedItem as MediaCandidate;
         if (_selected == null) { DownloadBtn.IsEnabled = false; return; }
-        DetailTitle.Text = _lastProbe?.Title ?? "（未知标题）";
+        DetailTitle.Text = DisplayTitle(_lastProbe?.Title, _selected.Url);
         DetailSource.Text = _selected.Source;
         DetailUrl.Text = _selected.Url;
-        TierCombo.ItemsSource = _selected.Tiers.Count > 0 ? _selected.Tiers : new[] { "（无档位）" };
+        TierCombo.ItemsSource = _selected.Tiers.Count > 0 ? _selected.Tiers : new[] { "原始画质" };
         TierCombo.SelectedIndex = 0;
         var previewable = _selected.Kind is "Video" or "Manifest" && !_selected.Drm;
         DownloadBtn.IsEnabled = _selected.Kind is "Video" or "Manifest";
@@ -421,7 +447,7 @@ public sealed partial class MainWindow : Window
         var outputExt = cand.Ext == "m3u8" ? "mp4" : cand.Ext;
         var name = Downloader.FileNameFrom(cand.Url,
             string.IsNullOrEmpty(_lastProbe.Title) ? null : _lastProbe.Title + "." + outputExt);
-        var row = new DownloadRow(Shorten(cand.Url), "排队中", "-", "-", dest + "\\…");
+        var row = new DownloadRow(Shorten(cand.Url), "排队中", "0 B", "-", dest + "\\…");
         _downloadRows.Add(row);
         DownloadBtn.IsEnabled = false;
         DownloadHint.Text = "已加入下载队列";
@@ -432,16 +458,13 @@ public sealed partial class MainWindow : Window
         wal.AppendEnqueued(new Dictionary<string, object?> { ["id"] = jobId, ["url"] = cand.Url, ["quality"] = cand.Tiers.LastOrDefault() ?? "" }, _downloadRows.Count - 1);
         wal.AppendStarted(jobId);
         var connections = _prefs.PerformanceStandard ? 20 : 2;   // 性能档：省电 2 / 标准 20（对齐 Mac 版）
-            var progress = new Progress<(long Done, long? Total)>(p =>
-            {
-                var pct = p.Total.HasValue && p.Total.Value > 0 ? (double)p.Done / p.Total.Value * 100.0 : 0;
-                wal.AppendProgress(jobId, pct);   // WAL 内部 5% 步进节流
-                // 状态列不再带百分比，百分比挪到进度条右侧（一律显示，条子长度由 MinWidth 固定）
-                // 进度可能跨线程并发上报且回调顺序不保证：只接受不低于当前值的进度，避免百分比倒退。
-                _ = ReplaceRow(row, r => pct >= r.Progress
-                    ? r with { State = "下载中", Progress = Math.Min(pct, 99.0), ProgressText = $"{Math.Min(pct, 99.0):F0}%" }
-                    : r);
-            });
+        var rateMeter = new RateMeter();
+        var progress = new Progress<DownloadProgress>(p =>
+        {
+            wal.AppendProgress(jobId, DownloadPercent(p));   // WAL 内部 5% 步进节流
+            // 20 路并发回调/Progress 投递可能乱序：百分比只前进不倒退；最新字节与速率覆盖展示。
+            _ = ReplaceRow(row, r => ApplyTransferProgress(r, p, rateMeter));
+        });
         await ReplaceRow(row, r => r with { State = "下载中" });
         try
         {
@@ -463,7 +486,8 @@ public sealed partial class MainWindow : Window
             await ReplaceRow(row, r => r with
             {
                 State = outcome.Ok ? "已成功" : "已失败",
-                SizeText = outcome.Ok ? $"{outcome.Bytes / 1024.0 / 1024.0:F1} MB" : "-",
+                SizeText = outcome.Ok ? FormatBytes(outcome.Bytes) : (outcome.Bytes > 0 ? FormatBytes(outcome.Bytes) : r.SizeText),
+                RateText = outcome.Ok ? (outcome.Backend == "hls" ? "合流完成" : "完成") : "已停止",
                 Backend = outcome.Backend,
                 Path = outcome.Ok ? outcome.FilePath : (outcome.Error ?? ""),
                 Progress = outcome.Ok ? 100 : r.Progress,
@@ -480,6 +504,65 @@ public sealed partial class MainWindow : Window
     }
 
     private static string Shorten(string url) => url.Length <= 52 ? url : url[..49] + "…";
+
+    internal static string FormatBytes(long bytes)
+    {
+        if (bytes >= 1L << 30) return $"{bytes / 1073741824.0:F2} GB";
+        if (bytes >= 1L << 20) return $"{bytes / 1048576.0:F1} MB";
+        if (bytes >= 1024) return $"{bytes / 1024.0:F0} KB";
+        return $"{Math.Max(0, bytes)} B";
+    }
+
+    internal static string FormatRate(double bytesPerSecond)
+    {
+        if (bytesPerSecond <= 0 || double.IsNaN(bytesPerSecond) || double.IsInfinity(bytesPerSecond)) return "—";
+        if (bytesPerSecond >= 1048576) return $"{bytesPerSecond / 1048576.0:F1} MB/s";
+        if (bytesPerSecond >= 1024) return $"{bytesPerSecond / 1024.0:F0} KB/s";
+        return $"{bytesPerSecond:F0} B/s";
+    }
+
+    internal static double DownloadPercent(DownloadProgress p)
+    {
+        // 直链：字节/总字节；HLS：已完成分片/总分片。封顶 99，终态落盘后才写 100。
+        double pct = p.ItemsTotal > 0
+            ? (double)p.ItemsDone / p.ItemsTotal * 100.0
+            : p.BytesTotal is > 0 ? (double)p.BytesDone / p.BytesTotal.Value * 100.0 : 0;
+        return Math.Clamp(pct, 0, 99);
+    }
+
+    /// 把一次传输进度落到当前下载行：实时大小/总量、速率、百分比。纯展示逻辑可单测。
+    internal static DownloadRow ApplyTransferProgress(DownloadRow current, DownloadProgress p, RateMeter meter)
+    {
+        var next = Math.Max(current.Progress, DownloadPercent(p));
+        var sizeText = p.BytesTotal is > 0
+            ? $"{FormatBytes(p.BytesDone)} / {FormatBytes(p.BytesTotal.Value)}"
+            : p.BytesDone > 0 ? FormatBytes(p.BytesDone) : "0 B";
+        var rateText = p.Merging ? "合并中" : p.BytesDone > 0 ? FormatRate(meter.Sample(p.BytesDone)) : "等待数据";
+        return current with
+        {
+            State = p.Merging ? "合并中" : "下载中",
+            Progress = next,
+            ProgressText = $"{next:F0}%",
+            SizeText = sizeText,
+            RateText = rateText,
+        };
+    }
+
+    /// 标题选择兜底：优先页面标题；直接媒体地址没有页面标题时取末段文件名或主机名。
+    /// 永不把空标题渲染成「未知标题」；页面文案与资源真实来源保持一致。
+    internal static string DisplayTitle(string? pageTitle, string? mediaUrl)
+    {
+        if (!string.IsNullOrWhiteSpace(pageTitle)) return pageTitle.Trim();
+        try
+        {
+            var u = new Uri(mediaUrl ?? "");
+            var name = Uri.UnescapeDataString(Path.GetFileName(u.AbsolutePath)).Trim();
+            if (name.Length > 0) return name;
+            if (!string.IsNullOrWhiteSpace(u.Host)) return u.Host;
+        }
+        catch { }
+        return "未命名视频";
+    }
 
     private async Task ReplaceRow(DownloadRow old, Func<DownloadRow, DownloadRow> map)
     {

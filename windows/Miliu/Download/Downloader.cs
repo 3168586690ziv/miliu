@@ -12,6 +12,10 @@ namespace Miliu.Download;
 
 public sealed record DownloadOutcome(bool Ok, long Bytes, string FilePath, string? Error, string Backend = "http");
 
+/// 统一进度：BytesDone/BytesTotal 用于实时体积与速率；ItemsDone/ItemsTotal 用于 HLS 分片百分比。
+/// Merging=true 表示分片全部落盘、ffmpeg 正在合流（此时不再按网络速率展示）。
+public sealed record DownloadProgress(long BytesDone, long? BytesTotal, int ItemsDone = 0, int ItemsTotal = 0, bool Merging = false);
+
 public static class Downloader
 {
     private static readonly HttpClient Http = new(new HttpClientHandler
@@ -55,7 +59,7 @@ public static class Downloader
 
     public static async Task<DownloadOutcome> DownloadToFileAsync(
         string url, string? referer, string destDir, string? suggestedName, CancellationToken ct,
-        IProgress<(long Done, long? Total)>? progress = null, int connections = 4)
+        IProgress<DownloadProgress>? progress = null, int connections = 4)
     {
         // 空间预检在入队前由调用方执行（携带本批在途总量）；此处兜底单任务水位
         var spaceIssue = SpacePrecheck(destDir, 0);
@@ -73,7 +77,7 @@ public static class Downloader
     /// 返回 null = 服务器不支持多连接（无 Content-Length / 不支持 Range / 文件太小）。
     private static async Task<DownloadOutcome?> DownloadMultiAsync(
         string url, string? referer, string destDir, string? suggestedName, int connections, CancellationToken ct,
-        IProgress<(long Done, long? Total)>? progress)
+        IProgress<DownloadProgress>? progress)
     {
         // Range 探测：bytes=0-0 → 206 + Content-Range total
         var d = UrlPolicy.EvaluateTextUrl(url);
@@ -197,16 +201,15 @@ public static class Downloader
 
     private sealed class ProgressInfoGate
     {
-        private readonly IProgress<(long, long?)>? _p;
+        private readonly IProgress<DownloadProgress>? _p;
         private readonly long? _total;
-        private long _last;
-        public ProgressInfoGate(IProgress<(long, long?)>? p, long? total) { _p = p; _total = total; }
-        public void Report(long done) => _p?.Report((done, _total));
+        public ProgressInfoGate(IProgress<DownloadProgress>? p, long? total) { _p = p; _total = total; }
+        public void Report(long done) => _p?.Report(new DownloadProgress(done, _total));
     }
 
     public static async Task<DownloadOutcome> DownloadSingleAsync(
         string url, string? referer, string destDir, string? suggestedName, CancellationToken ct,
-        IProgress<(long Done, long? Total)>? progress = null)
+        IProgress<DownloadProgress>? progress = null)
     {
         var d = UrlPolicy.EvaluateTextUrl(url);
         if (!d.Allowed) return new DownloadOutcome(false, 0, "", d.UserMessage);
@@ -303,7 +306,7 @@ public static class Downloader
 
     private static async Task<DownloadOutcome> DownloadViaHttpAsync(
         string url, string? referer, string partPath, CancellationToken ct,
-        IProgress<(long Done, long? Total)>? progress = null)
+        IProgress<DownloadProgress>? progress = null)
     {
         var current = new Uri(url);
         for (int hop = 0; hop < 8; hop++)
@@ -360,7 +363,7 @@ public static class Downloader
                             await dst.WriteAsync(buf.AsMemory(0, n), ct);
                             written += n;
                             if (progress != null && (written & 0x3FFFFF) == 0)   // 每 4MB 报一次
-                                progress.Report((existing + written, expected.HasValue ? expected.Value + existing : (long?)null));
+                                progress.Report(new DownloadProgress(existing + written, expected.HasValue ? expected.Value + existing : (long?)null));
                         }
                     }
                 }

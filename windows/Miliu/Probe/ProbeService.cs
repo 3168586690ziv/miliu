@@ -1,6 +1,7 @@
 // ProbeService.cs — 双腿合并编排 + HLS/DASH 画质解析（对齐 RDHybridPageProbe / RDManifestParser / RDQualityTier 语义）
 using System.Net;
 using System.Net.Http;
+using System.IO;
 using System.Text.RegularExpressions;
 using Miliu.Infra;
 using Miliu.Policy;
@@ -204,8 +205,15 @@ public sealed class ProbeService
                 {
                     merged = hinted;
                     foreach (var c in merged)
+                    {
                         if (string.IsNullOrEmpty(c.ThumbnailUrl) && !string.IsNullOrEmpty(dyn.PrimaryPoster)) c.ThumbnailUrl = dyn.PrimaryPoster;
-                    RdLog.Info("probe", $"主播放器收口 {url} -> {merged.Count} 条（只留主播放器声明的媒体，广告/推荐预览已丢弃）");
+                        // 单档 HLS 的媒体清单没有 EXT-X-STREAM-INF：用主播放器实际渲染出的
+                        // videoWidth×videoHeight 补真实档位（取短边，竖屏同样成立），不伪造清晰度。
+                        if (c.Tiers.Count == 0 && dyn.PrimaryWidth > 0 && dyn.PrimaryHeight > 0
+                            && QualityFamily.TierOf(Math.Min(dyn.PrimaryWidth, dyn.PrimaryHeight)) is { } measuredTier)
+                            c.Tiers.Add(measuredTier);
+                    }
+                    RdLog.Info("probe", $"主播放器收口 {url} -> {merged.Count} 条（只留主播放器声明的媒体，广告/推荐预览已丢弃；实测画面 {dyn.PrimaryWidth}×{dyn.PrimaryHeight}）");
                 }
                 else
                 {
@@ -314,10 +322,29 @@ public sealed class ProbeService
                     ? xMiss.Message + "；已用 Rip 内 X 登录态探测目标推文，仍未提取到媒体。"
                     : "公开解析没有返回这条推文的媒体（通常是仅登录可见或受限内容）。已用 Rip 内 X 登录态探测目标推文，但未提取到视频或图片；该推文可能没有媒体或页面尚未加载完整。")
                 : "未发现媒体资源";
-        if (string.IsNullOrEmpty(result.Title) && pageHtml != null)
+        if (string.IsNullOrWhiteSpace(result.Title) && pageHtml != null)
             result.Title = StaticProbe.ExtractTitle(pageHtml);
+        if (string.IsNullOrWhiteSpace(result.Title)) result.Title = TitleFromInputUrl(url);
         RdLog.Info("probe", $"完成 {url} 状态={result.Status} 候选={merged.Count} 总耗时={sw.ElapsedMilliseconds}ms");
         return result;
+    }
+
+    /// 直接探测媒体直链时，浏览器把 m3u8/mp4 当文档打开往往没有 document.title；
+    /// 用输入地址的末段文件名（如 13468-720p）兜底，不再给用户显示「无标题」。
+    private static string? TitleFromInputUrl(string url)
+    {
+        try
+        {
+            var u = new Uri(url);
+            var name = Uri.UnescapeDataString(Path.GetFileName(u.AbsolutePath)).Trim();
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                var stem = Path.GetFileNameWithoutExtension(name).Trim();
+                if (!string.IsNullOrWhiteSpace(stem)) return stem;
+            }
+            return string.IsNullOrWhiteSpace(u.Host) ? null : u.Host;
+        }
+        catch { return null; }
     }
 
     /// 解析 master playlist / MPD：画质档位、AES-128、DRM（METHOD=NONE 不误报）。
@@ -363,7 +390,9 @@ public sealed class ProbeService
                 .OrderByDescending(v => v.Height)
                 .ThenByDescending(v => v.Bandwidth)
                 .ToList();
-            man.Tiers = man.Variants.Select(v => TierOf(v.Height)).Distinct().ToList();
+            // 媒体清单（无 STREAM-INF）没有多档声明；保留主播放器实测出的单档，不能清空成「无档位」。
+            if (man.Variants.Count > 0)
+                man.Tiers = man.Variants.Select(v => TierOf(v.Height)).Distinct().ToList();
         }
         else if (man.Ext == "mpd")
         {
@@ -385,7 +414,8 @@ public sealed class ProbeService
             }
             if (body.Contains("ContentProtection", StringComparison.OrdinalIgnoreCase)) man.Drm = true;
             man.Variants = variants.OrderByDescending(v => v.Height).ToList();
-            man.Tiers = man.Variants.Select(v => TierOf(v.Height)).Distinct().ToList();
+            if (man.Variants.Count > 0)
+                man.Tiers = man.Variants.Select(v => TierOf(v.Height)).Distinct().ToList();
         }
     }
 

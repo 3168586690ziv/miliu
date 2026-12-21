@@ -401,6 +401,22 @@ public partial class App : Application
             "progress-after-replace", $"旧 stamp 仍能找到当前行：Progress={rows[0].Progress} Text={rows[0].ProgressText} State={rows[0].State}");
         bool r3 = Miliu.MainWindow.ReplaceRowByKey(rows, stamp, r => r with { Progress = 82, ProgressText = "82%" });
         Check(r3 && rows[0].Progress == 82 && rows[0].ProgressText == "82%" && rows.Count == 1, "progress-82", $"Progress={rows[0].Progress} Text={rows[0].ProgressText}");
+        var meter = new Miliu.RateMeter();
+        var liveHttp = Miliu.MainWindow.ApplyTransferProgress(stamp, new Miliu.Download.DownloadProgress(5L * 1024 * 1024, 12L * 1024 * 1024), meter);
+        Check(liveHttp.State == "下载中" && Math.Abs(liveHttp.Progress - 41.6667) < 0.01 && liveHttp.ProgressText == "42%" && liveHttp.SizeText == "5.0 MB / 12.0 MB" && liveHttp.RateText.EndsWith("/s"),
+            "live-http-size-rate", $"直链实时体积/速率：State={liveHttp.State} Progress={liveHttp.Progress:F1}% Size={liveHttp.SizeText} Rate={liveHttp.RateText}");
+        var liveHls = Miliu.MainWindow.ApplyTransferProgress(liveHttp, new Miliu.Download.DownloadProgress(331L * 1024 * 1024, null, 300, 500), meter);
+        Check(liveHls.State == "下载中" && Math.Abs(liveHls.Progress - 60) < 0.01 && liveHls.ProgressText == "60%" && liveHls.SizeText == "331.0 MB" && liveHls.RateText.EndsWith("/s"),
+            "live-hls-size-rate", $"HLS 字节汇总/分片比例：State={liveHls.State} Progress={liveHls.Progress:F1}% Size={liveHls.SizeText} Rate={liveHls.RateText}");
+        var merging = Miliu.MainWindow.ApplyTransferProgress(liveHls, new Miliu.Download.DownloadProgress(331L * 1024 * 1024, null, 500, 500, true), meter);
+        Check(merging.State == "合并中" && merging.Progress == 99 && merging.ProgressText == "99%" && merging.RateText == "合并中" && merging.SizeText == "331.0 MB",
+            "hls-merging-state", $"合流阶段：State={merging.State} Progress={merging.Progress} Size={merging.SizeText} Rate={merging.RateText}");
+        var displayCand = new MediaCandidate { Kind = "Manifest", Ext = "m3u8", Tiers = { "720p" } };
+        var rawCand = new MediaCandidate { Kind = "Video", Ext = "mp4" };
+        Check(displayCand.TiersText == "720p" && displayCand.Summary == "HLS 流媒体" && rawCand.TiersText == "原始画质" && rawCand.Summary == "MP4 视频",
+            "probe-display-fields", $"列表绑定：TiersText={displayCand.TiersText} Summary={displayCand.Summary}；无档位显示={rawCand.TiersText}");
+        Check(Miliu.MainWindow.DisplayTitle(null, "https://cdn.example/13468-720p.mp4?token=x") == "13468-720p.mp4" && Miliu.MainWindow.DisplayTitle("  ", "https://cdn.example/a/") == "cdn.example",
+            "title-fallback", "直链无页面标题时用文件名兜底，不显示「未知标题」");
         bool r4 = Miliu.MainWindow.ReplaceRowByKey(rows, stamp, r => r with { State = "已成功", Progress = 100, ProgressText = "100%", SizeText = "11.8 MB", Backend = "multi", Path = @"E:\AV\x.mp4" });
         Check(r4 && rows[0].State == "已成功" && rows[0].Progress == 100 && rows[0].ProgressText == "100%" && rows[0].SizeText == "11.8 MB" && rows[0].Backend == "multi" && rows[0].Path.EndsWith("x.mp4"),
             "terminal-success", $"State={rows[0].State} Progress={rows[0].Progress} Text={rows[0].ProgressText} Size={rows[0].SizeText} Backend={rows[0].Backend}");
@@ -487,7 +503,7 @@ public partial class App : Application
 
             async Task<JsonElement?> StateAsync()
             {
-                if (!win.CoreReady) return null;
+                if (!win!.CoreReady) return null;
                 try
                 {
                     var raw = await win.EvaluateForTestAsync("JSON.stringify(window.__ripPlayer ? window.__ripPlayer.state() : null)");
@@ -636,6 +652,15 @@ public partial class App : Application
             // T3 多连接（4 路）总量一致
             var r3 = await Downloader.DownloadToFileAsync(Url, null, dir, "t3.bin", CancellationToken.None, connections: 4);
             Check(r3.Ok && r3.Bytes == Expected, "integ-multi", $"bytes={r3.Bytes} backend={r3.Backend} {r3.Error ?? ""}");
+            // T3b 真实 10MB 多连接：核对进度回调携带已下载字节/总大小（界面速率与体积的数据源）
+            const long ProgExpected = 10L * 1024 * 1024;
+            var multiSamples = new List<DownloadProgress>();
+            var progressGate = new object();
+            var capture = new Miliu.Download.InlineProgress<DownloadProgress>(p => { lock (progressGate) multiSamples.Add(p); });
+            var rp = await Downloader.DownloadToFileAsync("https://proof.ovh.net/files/10Mb.dat", null, dir, "t3prog.bin", CancellationToken.None, capture, connections: 4);
+            lock (progressGate)
+                Check(rp.Ok && rp.Bytes == ProgExpected && multiSamples.Count > 0 && multiSamples.Any(p => p.BytesDone > 0 && p.BytesDone <= ProgExpected && p.BytesTotal == ProgExpected),
+                    "integ-live-progress", $"真实传输进度样本 {multiSamples.Count} 次；末次 {multiSamples.LastOrDefault()?.BytesDone}/{multiSamples.LastOrDefault()?.BytesTotal} 字节 bytes={rp.Bytes} {rp.Error}");
 
             // T4 长度不符拒绝：构造 Content-Length 谎报场景 → 用云_endpoint 与期望不符的断言不可行，
             // 改验伪媒体拒绝：把一个 HTML 页存成 .mp4 期望 → 伪媒体拒绝

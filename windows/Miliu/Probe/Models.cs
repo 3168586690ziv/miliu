@@ -32,6 +32,19 @@ public sealed class MediaCandidate
     /// 但抽帧 / 下载失败时可换这些链重试——实测主站 1080p 403 而镜像 720p 可抽帧。
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public List<string>? FamilyUrls { get; set; }
+    /// 列表「画质」列绑定：没有可验证档位时如实显示原始画质，不显示空值/「无选项」。
+    [JsonIgnore]
+    public string TiersText => Tiers.Count > 0 ? string.Join(" / ", Tiers) : "原始画质";
+    /// 列表「摘要」列绑定：本地化类型说明，避免列表摘要栏空白。
+    [JsonIgnore]
+    public string Summary => Kind switch
+    {
+        "Video" => string.IsNullOrEmpty(Ext) ? "视频" : $"{Ext.ToUpperInvariant()} 视频",
+        "Manifest" => Ext.Equals("mpd", StringComparison.OrdinalIgnoreCase) ? "DASH 清单" : "HLS 流媒体",
+        "Image" => string.IsNullOrEmpty(Ext) ? "图片" : $"{Ext.ToUpperInvariant()} 图片",
+        "Audio" => string.IsNullOrEmpty(Ext) ? "音频" : $"{Ext.ToUpperInvariant()} 音频",
+        _ => string.IsNullOrEmpty(Ext) ? Kind : Ext.ToUpperInvariant(),
+    };
 }
 
 public sealed class ProbeResult

@@ -14,13 +14,13 @@ namespace Miliu.Probe;
 public sealed record DynamicResult(
     bool Ok, string? FinalUrl, List<string> MediaUrls, string? Error, int NavMs, string? Title = null,
     Dictionary<string, string>? Families = null, List<MediaCandidate>? XMedia = null,
-    List<string>? PrimaryUrls = null, string? PrimaryPoster = null);
+    List<string>? PrimaryUrls = null, string? PrimaryPoster = null, int PrimaryWidth = 0, int PrimaryHeight = 0);
 
 public sealed class DynamicProbe : IDisposable
 {
     private const string CollectJs = """
         (() => {
-          const out = { dom: [], perf: [], media: [], title: "", primary: [], poster: "" };
+          const out = { dom: [], perf: [], media: [], title: "", primary: [], poster: "", videoW: 0, videoH: 0 };
           const MEDIA = /\.(m3u8|mpd|mp4|webm|mkv|mov|m4v|flv|ts|mp3|m4a|aac|ogg|wav)([?#]|$)/i;
           const push = (u) => { if (u) out.dom.push(String(u)); };
           try { out.title = String(document.title || ""); } catch (e) {}
@@ -98,6 +98,8 @@ public sealed class DynamicProbe : IDisposable
             if (main) {
               const p = main.poster || main.getAttribute('poster') || '';
               if (/^https?:\/\//i.test(p)) out.poster = p;
+              out.videoW = Number(main.videoWidth) || 0;
+              out.videoH = Number(main.videoHeight) || 0;
               addPrimary(main.currentSrc || main.src || '');
             }
           } catch (e) {}
@@ -424,6 +426,7 @@ public sealed class DynamicProbe : IDisposable
         string? title = null;
         var primaryUrls = new List<string>();
         string? primaryPoster = null;
+        int primaryWidth = 0, primaryHeight = 0;
         // 播放器身份表：url → family（跨 CDN 的同一段视频靠它认出同族）
         var families = new Dictionary<string, string>(StringComparer.Ordinal);
 
@@ -474,6 +477,8 @@ public sealed class DynamicProbe : IDisposable
                     var pp = poster.GetString();
                     if (!string.IsNullOrWhiteSpace(pp)) primaryPoster ??= pp;
                 }
+                if (primaryWidth <= 0 && doc.RootElement.TryGetProperty("videoW", out var vw) && vw.TryGetInt32(out var ww) && ww > 0) primaryWidth = ww;
+                if (primaryHeight <= 0 && doc.RootElement.TryGetProperty("videoH", out var vh) && vh.TryGetInt32(out var hh) && hh > 0) primaryHeight = hh;
             }
             catch (Exception ex)
             {
@@ -536,7 +541,7 @@ public sealed class DynamicProbe : IDisposable
         bool ok = navTcs.Task.IsCompletedSuccessfully ? navTcs.Task.Result : media.Count > 0 || (xMedia?.Count ?? 0) > 0;
         if (primaryUrls.Count > 0 || !string.IsNullOrEmpty(primaryPoster))
             RdLog.Info("dyn", $"主播放器线索：{primaryUrls.Count} 个媒体地址，封面={(string.IsNullOrEmpty(primaryPoster) ? "无" : "有")}");
-        return new DynamicResult(ok, finalUrl, media.Where(s => !string.IsNullOrEmpty(s)).Distinct(StringComparer.Ordinal).ToList(), null, (int)sw.ElapsedMilliseconds, title, families, xMedia, primaryUrls, primaryPoster);
+        return new DynamicResult(ok, finalUrl, media.Where(s => !string.IsNullOrEmpty(s)).Distinct(StringComparer.Ordinal).ToList(), null, (int)sw.ElapsedMilliseconds, title, families, xMedia, primaryUrls, primaryPoster, primaryWidth, primaryHeight);
     }
 
     private static MediaCandidate CloneCaptured(MediaCandidate c) => new()
