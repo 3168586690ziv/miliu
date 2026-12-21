@@ -4,7 +4,9 @@
 //    解密与合流交给随包 ffmpeg——其网络协议已禁用，与 Mac 版分工一致。）
 using System.Diagnostics;
 using System.IO;
+using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Miliu.Infra;
 using Miliu.Policy;
@@ -14,13 +16,24 @@ namespace Miliu.Download;
 
 public sealed record HlsOutcome(bool Ok, string FilePath, string? Error, int Segments, bool Encrypted);
 
+/// 断点状态：只保存稳定分片名签名与各分片期望长度，不保存临时签名 URL/密钥。
+internal sealed class HlsResumeState
+{
+    public int Version { get; set; } = 1;
+    public int Segments { get; set; }
+    public string Signature { get; set; } = "";
+    public long TotalBytes { get; set; }
+    public long[]? Lengths { get; set; }
+    public string CreatedAt { get; set; } = "";
+}
+
 public static class HlsDownloader
 {
     public static string? FfmpegPath => AppPaths.FfmpegPath;
 
     public static async Task<HlsOutcome> DownloadAsync(
         string manifestUrl, string? referer, string destDir, string? suggestedName, string? wantTier, CancellationToken ct,
-        IProgress<DownloadProgress>? progress = null, int maxConnections = 8)
+        IProgress<DownloadProgress>? progress = null, int maxConnections = 8, string? workKeyOverride = null)
     {
         var ffmpeg = FfmpegPath;
         if (ffmpeg == null)
@@ -39,8 +52,15 @@ public static class HlsDownloader
                 return new HlsOutcome(false, "", $"网站返回 DRM 保护（{methodText}）：此流受版权技术保护，软件层面不解密", 0, true);
             }
         }
-        var work = Path.Combine(destDir, ".hls-" + DateTime.Now.Ticks);
+        Directory.CreateDirectory(destDir);
+        var outName = Downloader.FileNameFrom(manifestUrl, suggestedName);
+        var outPath = Path.Combine(destDir, outName);
+        // 断点目录必须稳定：同一个输出名+同一主机的清单尾路径 → 同一目录；不再用随机 ticks。
+        var workKey = !string.IsNullOrWhiteSpace(workKeyOverride) && Regex.IsMatch(workKeyOverride, "^[0-9a-f]{20}$")
+            ? workKeyOverride : StableWorkKey(manifestUrl, outName);
+        var work = Path.Combine(destDir, ".rip-hls-" + workKey);
         Directory.CreateDirectory(work);
+        bool completed = false;
         try
         {
             // 1) 拉清单（master → 选档位 → media playlist）
@@ -71,6 +91,7 @@ public static class HlsDownloader
             var segMap = new Dictionary<string, string>(StringComparer.Ordinal);   // 原URI → 本地文件
             var keys = new Dictionary<string, string>(StringComparer.Ordinal);     // 原keyURI → 本地key文件
             var segUrls = new List<string>();
+            var segRelNames = new List<string>();
             for (int i = 0; i < lines.Count; i++)
             {
                 var line = lines[i];
@@ -84,6 +105,8 @@ public static class HlsDownloader
                         if (keyUrl != null && !keys.ContainsKey(keyUrl))
                         {
                             var keyPath = Path.Combine(work, $"key-{keys.Count}.bin");
+                            // 续传目录里可能已有上次下载的 key：先移除，确保这次取到的是当前清单对应的最新密钥。
+                            try { if (File.Exists(keyPath)) File.Delete(keyPath); } catch { }
                             var d = await Downloader.DownloadToFileAsync(keyUrl, referer ?? baseUrl, work, Path.GetFileName(keyPath), ct);
                             if (!d.Ok) return new HlsOutcome(false, "", "AES 密钥下载失败：" + d.Error, segIndex, true);
                             var keyBytes = await File.ReadAllBytesAsync(keyPath, ct);
@@ -98,31 +121,109 @@ public static class HlsDownloader
                 var segUrl = Abs(baseUrl, line);
                 if (segUrl == null || segMap.ContainsKey(segUrl) || segUrls.Contains(segUrl)) continue;
                 segUrls.Add(segUrl);
+                segRelNames.Add(StableSegmentName(line));
             }
             if (segUrls.Count == 0) return new HlsOutcome(false, "", "清单中没有分片", 0, encrypted);
 
-            // 顺序编号 + 4 路并发下载；单个分片失败重试一次
+            // 顺序编号 + 多路并发；已完整落盘的分片直接复用，未完成 .part 由 Downloader Range 续传。
             var segList = segUrls.Distinct().ToList();
             var results = new (string Url, string Local, string? Err)?[segList.Count];
-            // 先向服务器预读各分片 Content-Length，拿到整条 HLS 的总字节后再开始下载。
-            // 这样大小列从一开始就是稳定的「已下 / 总量」，不会每秒把已下载量误当成总大小。
+            var signature = ResumeSignature(segRelNames);
+            var allowPreflight = progress != null && Environment.GetEnvironmentVariable("MILIU_HLS_NO_PREFLIGHT") != "1";
+            var statePath = Path.Combine(work, "resume.json");
+            HlsResumeState? state = allowPreflight ? LoadResumeState(statePath) : null;
             long? totalBytes = null;
-            if (progress != null && Environment.GetEnvironmentVariable("MILIU_HLS_NO_PREFLIGHT") != "1")
+            long[]? lengths = null;
+            if (state != null && state.Segments == segList.Count && state.Signature == signature
+                && state.Lengths is { Length: > 0 } saved && saved.Length == segList.Count && state.TotalBytes > 0)
             {
-                progress.Report(new DownloadProgress(0, null, 0, segList.Count, Preparing: true));
-                var swSize = Stopwatch.StartNew();
-                totalBytes = await ProbeTotalBytesAsync(segList, referer ?? baseUrl, progress, ct);
-                RdLog.Info("hls", totalBytes.HasValue
-                    ? $"总量预检完成 {segList.Count} 个分片，总大小 {totalBytes.Value} 字节，耗时 {swSize.ElapsedMilliseconds}ms"
-                    : $"总量预检未取得完整 Content-Length（{segList.Count} 个分片，耗时 {swSize.ElapsedMilliseconds}ms），下载期间明确显示为已下载量");
+                totalBytes = state.TotalBytes;
+                lengths = saved;
+                RdLog.Info("hls", $"发现断点：{segList.Count} 个分片的清单签名一致，复用已保存总大小 {totalBytes.Value} 字节，跳过 HEAD 预检");
             }
-            progress?.Report(new DownloadProgress(0, totalBytes, 0, segList.Count));
+            else
+            {
+                if (state != null)
+                {
+                    RdLog.Warn("hls", $"旧断点清单已变化（原 {state.Segments} 片 / 现 {segList.Count} 片），清理旧分片缓存重新开始");
+                    foreach (var old in Directory.EnumerateFiles(work))
+                    {
+                        if (Path.GetFileName(old) is "resume.json" or "local.m3u8" or "merged.mp4") File.Delete(old);
+                        else if (Path.GetFileName(old).StartsWith("seg-", StringComparison.Ordinal) || Path.GetFileName(old).StartsWith("key-", StringComparison.Ordinal)) File.Delete(old);
+                    }
+                }
+                // 先向服务器预读各分片 Content-Length，拿到整条 HLS 的总字节后再开始下载。
+                // 这样大小列从一开始就是稳定的「已下 / 总量」，不会每秒把已下载量误当成总大小。
+                if (allowPreflight)
+                {
+                    progress!.Report(new DownloadProgress(0, null, 0, segList.Count, Preparing: true));
+                    var swSize = Stopwatch.StartNew();
+                    (totalBytes, lengths) = await ProbeTotalBytesAsync(segList, referer ?? baseUrl, progress, ct);
+                    RdLog.Info("hls", totalBytes.HasValue
+                        ? $"总量预检完成 {segList.Count} 个分片，总大小 {totalBytes.Value} 字节，耗时 {swSize.ElapsedMilliseconds}ms"
+                        : $"总量预检未取得完整 Content-Length（{segList.Count} 个分片，耗时 {swSize.ElapsedMilliseconds}ms），下载期间明确显示为已下载量");
+                    if (totalBytes.HasValue && lengths != null)
+                        SaveResumeState(statePath, new HlsResumeState
+                        {
+                            Segments = segList.Count, Signature = signature, TotalBytes = totalBytes.Value, Lengths = lengths,
+                            CreatedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                        });
+                }
+            }
+
+            // 断点盘点：完整分片必须长度吻合（有服务器长度时）；正好写完但尚未改名的 .part 扶正；
+            // 不完整的 .part / 多连接子片保留，Downloader 会从已有字节发 Range 续传。
             maxConnections = Math.Clamp(maxConnections, 2, 16);
-            // 分片按小文件分别下载，但界面要看到「已下载多少 / 多快」：把每片的实时字节汇总。
-            // 有预检时 BytesTotal=总下载字节；百分比用已完成分片数/总分片数。
             var segBytes = new long[segList.Count];
+            var completedSeg = new bool[segList.Count];
+            int resumedDone = 0;
+            long resumedBytes = 0;
+            for (int idx = 0; idx < segList.Count; idx++)
+            {
+                var name = $"seg-{idx:D6}.ts";
+                var target = Path.Combine(work, name);
+                var part = target + ".part";
+                long? expected = lengths is { Length: > 0 } ls && idx < ls.Length ? ls[idx] : null;
+                if (File.Exists(target))
+                {
+                    var len = new FileInfo(target).Length;
+                    if (len > 0 && (expected == null || expected.Value == len))
+                    {
+                        completedSeg[idx] = true; segBytes[idx] = len; resumedDone++; resumedBytes += len; continue;
+                    }
+                    try { File.Delete(target); } catch { }
+                }
+                if (File.Exists(part))
+                {
+                    var len = new FileInfo(part).Length;
+                    if (len > 0 && expected != null && len == expected.Value)
+                    {
+                        try
+                        {
+                            File.Move(part, target, true);
+                            completedSeg[idx] = true; segBytes[idx] = len; resumedDone++; resumedBytes += len; continue;
+                        }
+                        catch { }
+                    }
+                    if (len <= 0 || (expected != null && len > expected.Value)) { try { File.Delete(part); } catch { } }
+                }
+                // 多连接分片可能留下 .part.p0/.part.p1：只计入初始字节，由 Downloader 自己续传合并。
+                foreach (var sub in Directory.EnumerateFiles(work, name + ".part.*"))
+                {
+                    try { segBytes[idx] += new FileInfo(sub).Length; } catch { }
+                }
+                resumedBytes += segBytes[idx];
+            }
+            bool wasResumed = resumedDone > 0 || resumedBytes > 0;
+            if (wasResumed)
+                RdLog.Info("hls", $"断点续传：复用 {resumedDone}/{segList.Count} 个完整分片，已落盘 {resumedBytes} 字节，待下载 {segList.Count - resumedDone} 个分片");
+            else
+                RdLog.Info("hls", $"从头下载：{segList.Count} 个分片，总量 {(totalBytes.HasValue ? totalBytes.Value + " 字节" : "未知")}");
+            progress?.Report(new DownloadProgress(resumedBytes, totalBytes, resumedDone, segList.Count, Resumed: wasResumed));
+
+            // 分片按小文件分别下载，但界面要看到「已下载多少 / 多快」：把每片的实时字节汇总。
             var progressGate = new object();
-            int segDone = 0;
+            int segDone = resumedDone;
             long lastProgressAt = 0;
             void ReportProgress(bool merging = false, bool force = false)
             {
@@ -133,13 +234,18 @@ public static class HlsDownloader
                     lastProgressAt = now;
                     long sum = 0;
                     for (int bi = 0; bi < segBytes.Length; bi++) sum += Volatile.Read(ref segBytes[bi]);
-                    progress?.Report(new DownloadProgress(sum, totalBytes, Volatile.Read(ref segDone), segList.Count, merging));
+                    progress?.Report(new DownloadProgress(sum, totalBytes, Volatile.Read(ref segDone), segList.Count, merging, Resumed: wasResumed));
                 }
             }
-            RdLog.Info("hls", $"并行下载 {maxConnections} 路，共 {segList.Count} 个分片");
+            RdLog.Info("hls", $"并行下载 {maxConnections} 路，共 {segList.Count} 个分片（待下载 {segList.Count - resumedDone}）");
             var semaphore = new SemaphoreSlim(maxConnections);
             var tasks = segList.Select(async (segUrl, idx) =>
             {
+                if (completedSeg[idx])
+                {
+                    results[idx] = (segUrl, Path.Combine(work, $"seg-{idx:D6}.ts"), null);
+                    return;
+                }
                 await semaphore.WaitAsync(ct);
                 try
                 {
@@ -192,33 +298,38 @@ public static class HlsDownloader
             var localPlaylist = Path.Combine(work, "local.m3u8");
             await File.WriteAllTextAsync(localPlaylist, string.Join("\n", resolved), new UTF8Encoding(false));
 
-            // 4) ffmpeg 合流（分片/密钥全为本地文件；AES 由 crypto 协议解密）
-            var outPath = Path.Combine(destDir, Downloader.FileNameFrom(manifestUrl, suggestedName));
+            // 4) ffmpeg 合流到断点目录里的临时成品：中途失败/断电不会留下半截 .mp4 冒充成品，
+            //    全部合流成功后才原子改名到最终路径。
+            var mergedPath = Path.Combine(work, "merged.mp4");
             var args = $"-y -allowed_extensions ALL -protocol_whitelist file,crypto " +
-                       $"-i \"{localPlaylist}\" -c copy -bsf:a aac_adtstoasc \"{outPath}\"";
+                       $"-i \"{localPlaylist}\" -c copy -bsf:a aac_adtstoasc \"{mergedPath}\"";
             var (exitCode, stderr) = await RunFfmpegAsync(ffmpeg, args, ct);
-            if (exitCode != 0 || !File.Exists(outPath) || new FileInfo(outPath).Length == 0)
+            if (exitCode != 0 || !File.Exists(mergedPath) || new FileInfo(mergedPath).Length == 0)
                 return new HlsOutcome(false, "", $"ffmpeg 合流失败 exit={exitCode}: {Tail(stderr, 400)}", segIndex, encrypted);
+            File.Move(mergedPath, outPath, overwrite: true);
+            completed = true;
             RdLog.Info("hls", $"合流完成 {outPath} bytes={new FileInfo(outPath).Length}");
             return new HlsOutcome(true, outPath, null, segIndex, encrypted);
         }
         finally
         {
-            try { Directory.Delete(work, recursive: true); } catch { }
+            if (completed) { try { Directory.Delete(work, recursive: true); } catch { } }
+            else RdLog.Info("hls", $"下载未完成，已保留断点目录 {work}");
         }
     }
 
     /// 并发 HEAD 预读全部分片的 Content-Length；只收服务器明确返回的长度，30 秒未收齐按未知处理。
-    private static async Task<long?> ProbeTotalBytesAsync(
+    private static async Task<(long? Total, long[]? Lengths)> ProbeTotalBytesAsync(
         List<string> segUrls, string referer, IProgress<DownloadProgress>? progress, CancellationToken ct)
     {
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct);
         linked.CancelAfter(TimeSpan.FromSeconds(30));
         long sum = 0, lastReport = 0;
         int ok = 0, done = 0, unknown = 0;
+        var lengths = new long[segUrls.Count];
         var gate = new SemaphoreSlim(64);
         var watch = Stopwatch.StartNew();
-        var tasks = segUrls.Select(async u =>
+        var tasks = segUrls.Select(async (u, index) =>
         {
             try
             {
@@ -226,7 +337,7 @@ public static class HlsDownloader
                 try
                 {
                     var len = await Downloader.ProbeContentLengthAsync(u, referer, linked.Token);
-                    if (len.HasValue) { Interlocked.Add(ref sum, len.Value); Interlocked.Increment(ref ok); }
+                    if (len.HasValue) { lengths[index] = len.Value; Interlocked.Add(ref sum, len.Value); Interlocked.Increment(ref ok); }
                     else Interlocked.Exchange(ref unknown, 1);
                 }
                 finally { gate.Release(); }
@@ -248,7 +359,60 @@ public static class HlsDownloader
         ct.ThrowIfCancellationRequested();
         progress?.Report(new DownloadProgress(0, null, segUrls.Count, segUrls.Count, Preparing: true));
         RdLog.Info("hls", $"HEAD 总大小探测：成功 {Volatile.Read(ref ok)}/{segUrls.Count}，耗时 {watch.ElapsedMilliseconds}ms");
-        return Volatile.Read(ref unknown) == 0 && Volatile.Read(ref ok) == segUrls.Count ? Interlocked.Read(ref sum) : null;
+        return Volatile.Read(ref unknown) == 0 && Volatile.Read(ref ok) == segUrls.Count
+            ? (Interlocked.Read(ref sum), lengths) : (null, null);
+    }
+
+    private static string StableSegmentName(string raw)
+    {
+        var s = raw.Trim().Replace("\\/", "/");
+        var cut = s.IndexOfAny(new[] { '?', '#' });
+        if (cut >= 0) s = s[..cut];
+        var parts = s.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length > 0 ? parts[^1] : s;
+    }
+
+    private static string ResumeSignature(List<string> stableNames)
+    {
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(string.Join("\n", stableNames)));
+        return Convert.ToHexString(bytes).ToLowerInvariant();
+    }
+
+    /// 首次下载时算出的断点目录键；任务存档保存它，刷新签名地址后继续复用同一目录。
+    public static string StableWorkKey(string manifestUrl, string outName)
+    {
+        string host = "", tail = "";
+        try
+        {
+            var u = new Uri(manifestUrl);
+            host = u.Host.ToLowerInvariant();
+            var parts = u.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            tail = string.Join("/", parts.TakeLast(2));
+        }
+        catch { }
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(host + "|" + tail + "|" + outName.ToLowerInvariant()));
+        return Convert.ToHexString(bytes)[..20].ToLowerInvariant();
+    }
+
+    private static HlsResumeState? LoadResumeState(string path)
+    {
+        try
+        {
+            if (!File.Exists(path)) return null;
+            return JsonSerializer.Deserialize<HlsResumeState>(File.ReadAllText(path));
+        }
+        catch { return null; }
+    }
+
+    private static void SaveResumeState(string path, HlsResumeState state)
+    {
+        try
+        {
+            var tmp = path + ".tmp";
+            File.WriteAllText(tmp, JsonSerializer.Serialize(state));
+            File.Move(tmp, path, overwrite: true);
+        }
+        catch (Exception ex) { RdLog.Warn("hls", $"保存断点状态失败（不影响本次下载）: {ex.Message}"); }
     }
 
     /// playlist URI 改写（纯函数，供 aestest 单测）：

@@ -55,6 +55,9 @@ public sealed partial class MainWindow : Window
     private int _thumbSeq;   // 缩略图加载序号：过期请求的进度回调不再动 UI
     private readonly ObservableCollection<DownloadRow> _downloadRows = new();
     private Prefs _prefs = Prefs.Load();
+    private Task? _warmTask;
+    private bool _resumeStarted;
+    private const int MaxResumeAttempts = 3;
 
     public MainWindow()
     {
@@ -87,13 +90,14 @@ public sealed partial class MainWindow : Window
         finally { _loadingPrefs = false; }
         ApplyFilter();
         StartProgressWave();
-        WarmUpProbe();
+        _warmTask = WarmUpProbe();
+        _ = ResumePendingDownloadsAsync();
     }
 
     /// 预热动态腿：窗口加载完就把 WebView2 环境建起来（离屏、全程静音）。
     /// 实测首屏冷启动要 8.7–18.9s（环境创建 + 首次导航），预热后用户点「探测」时环境已就绪。
     /// 尽力而为：失败不影响探测（探测路径仍会按需创建）。
-    private async void WarmUpProbe()
+    private async Task WarmUpProbe()
     {
         try
         {
@@ -454,36 +458,64 @@ public sealed partial class MainWindow : Window
         TabDownloads.IsChecked = true;
 
         var jobId = Guid.NewGuid().ToString("N")[..12];
-        var wal = new QueueWal(AppPaths.QueueWalFile);
-        wal.AppendEnqueued(new Dictionary<string, object?> { ["id"] = jobId, ["url"] = cand.Url, ["quality"] = cand.Tiers.LastOrDefault() ?? "" }, _downloadRows.Count - 1);
-        wal.AppendStarted(jobId);
-        var connections = _prefs.PerformanceStandard ? 20 : 2;   // 性能档：省电 2 / 标准 20（对齐 Mac 版）
+        var sourcePage = _lastProbe.InputUrl?.Trim() ?? "";
+        if (sourcePage.Contains(" | ", StringComparison.Ordinal) || !sourcePage.StartsWith("http", StringComparison.OrdinalIgnoreCase)) sourcePage = "";
+        var job = new ResumableJob
+        {
+            Id = jobId, Url = cand.Url, Referrer = referer ?? "", SourcePageUrl = sourcePage,
+            Title = _lastProbe.Title ?? "", Kind = cand.Kind, Ext = cand.Ext, Tiers = cand.Tiers.ToList(),
+            DestDir = dest, SuggestedName = name, Connections = _prefs.PerformanceStandard ? 20 : 2, State = "running",
+            WorkKey = cand.Ext == "m3u8" ? HlsDownloader.StableWorkKey(cand.Url, name) : null,
+        };
+        ResumeStore.RemoveForTarget(dest, name, jobId);
+        ResumeStore.Save(job);
+        await ExecuteDownloadAsync(job, row, new QueueWal(AppPaths.QueueWalFile), recovery: false);
+    }
+
+    /// 新任务与重启恢复共用同一执行链：进度落同一下载行，任务存档只在成功后删除。
+    private async Task ExecuteDownloadAsync(ResumableJob job, DownloadRow row, QueueWal wal, bool recovery)
+    {
+        job.Attempts++;
+        job.State = "running";
+        job.LastError = null;
+        ResumeStore.Save(job);
+        var referer = string.IsNullOrEmpty(job.Referrer) ? null : job.Referrer;
+        wal.AppendEnqueued(new Dictionary<string, object?> { ["id"] = job.Id, ["url"] = job.Url, ["quality"] = job.Tiers.LastOrDefault() ?? "", ["resume"] = recovery }, _downloadRows.Count - 1);
+        wal.AppendStarted(job.Id);
         var rateMeter = new RateMeter();
         var progress = new Progress<DownloadProgress>(p =>
         {
-            if (!p.Preparing) wal.AppendProgress(jobId, DownloadPercent(p));   // WAL 内部 5% 步进节流；预检不算下载进度
+            if (!p.Preparing) wal.AppendProgress(job.Id, DownloadPercent(p));   // WAL 内部 5% 步进节流；预检不算下载进度
             // 20 路并发回调/Progress 投递可能乱序：百分比只前进不倒退；最新字节与速率覆盖展示。
             _ = ReplaceRow(row, r => ApplyTransferProgress(r, p, rateMeter));
         });
-        await ReplaceRow(row, r => r with { State = "准备中" });
+        await ReplaceRow(row, r => r with { State = recovery ? "恢复中" : "准备中" });
         try
         {
             DownloadOutcome outcome;
-            if (cand.Ext == "m3u8")
+            if (job.Ext.Equals("m3u8", StringComparison.OrdinalIgnoreCase))
             {
-                var tier = cand.Tiers.Count > 0 ? cand.Tiers.Max() : null;
-                var h = await HlsDownloader.DownloadAsync(cand.Url, referer, dest, name, tier, CancellationToken.None, progress,
-                    _prefs.PerformanceStandard ? 16 : 2);
+                var tier = job.Tiers.Count > 0 ? job.Tiers.Max() : null;
+                var h = await HlsDownloader.DownloadAsync(job.Url, referer, job.DestDir, job.SuggestedName, tier, CancellationToken.None, progress,
+                    job.Connections >= 16 ? 16 : 2, job.WorkKey);
                 outcome = h.Ok
                     ? new DownloadOutcome(true, new FileInfo(h.FilePath).Length, h.FilePath, null, "hls")
                     : new DownloadOutcome(false, 0, "", h.Error, "hls");
             }
             else
             {
-                outcome = await Downloader.DownloadToFileAsync(cand.Url, referer, dest, name, CancellationToken.None, progress, connections);
+                outcome = await Downloader.DownloadToFileAsync(job.Url, referer, job.DestDir, job.SuggestedName, CancellationToken.None, progress, job.Connections);
             }
-            wal.AppendTerminal(jobId, outcome.Ok ? 0 : 1);
+            wal.AppendTerminal(job.Id, outcome.Ok ? 0 : 1);
             wal.CompactIfNeeded();
+            if (outcome.Ok) ResumeStore.Delete(job.Id);
+            else
+            {
+                job.State = "interrupted";
+                job.LastError = outcome.Error;
+                ResumeStore.Save(job);
+                RdLog.Warn("resume", $"任务 {job.Id} 中断，保留断点待续传：{outcome.Error}");
+            }
             await ReplaceRow(row, r => r with
             {
                 State = outcome.Ok ? "已成功" : "已失败",
@@ -494,14 +526,72 @@ public sealed partial class MainWindow : Window
                 Progress = outcome.Ok ? 100 : r.Progress,
                 ProgressText = outcome.Ok ? "100%" : r.ProgressText,
             });
-            if (!outcome.Ok) DownloadHint.Text = "失败：" + outcome.Error;
+            if (!outcome.Ok) DownloadHint.Text = "已暂停，保留断点待续传：" + outcome.Error;
         }
         catch (Exception ex)
         {
-            wal.AppendTerminal(jobId, 1);
-            await ReplaceRow(row, r => r with { State = "已失败", Path = ex.Message });
+            wal.AppendTerminal(job.Id, 1);
+            job.State = "interrupted";
+            job.LastError = ex.Message;
+            ResumeStore.Save(job);
+            await ReplaceRow(row, r => r with { State = "已暂停", RateText = "已停止", Path = ex.Message });
+            DownloadHint.Text = "已暂停，保留断点待续传";
         }
         finally { DownloadBtn.IsEnabled = true; }
+    }
+
+    /// 启动时恢复未完成任务（包括上次被强制关闭/断电的任务）。只自动重试有限次数；
+    /// 页面任务重新探测刷新签名地址，磁盘上的已验证分片/部分文件原样复用。
+    private async Task ResumePendingDownloadsAsync()
+    {
+        if (_resumeStarted) return;
+        _resumeStarted = true;
+        List<ResumableJob> jobs;
+        try { jobs = ResumeStore.LoadAll(); } catch { return; }
+        if (jobs.Count == 0) return;
+        try { if (_warmTask != null) await _warmTask; } catch { }
+        if (_dyn != null) _svc ??= new ProbeService(_dyn);
+        foreach (var job in jobs)
+        {
+            if (job.Attempts >= MaxResumeAttempts)
+            {
+                job.State = "failed";
+                job.LastError ??= "自动续传多次未完成，等待重新探测下载";
+                ResumeStore.Save(job);
+                continue;
+            }
+            var row = new DownloadRow(Shorten(job.Url), "恢复中", "0 B", "-", job.DestDir + "\\…");
+            _downloadRows.Add(row);
+            TabDownloads.IsChecked = true;
+            DownloadHint.Text = "发现未完成下载，正在检查断点…";
+            RdLog.Info("resume", $"发现未完成任务 {job.Id}，第 {job.Attempts + 1} 次尝试，复用已有断点");
+            await TryRefreshJobUrlAsync(job);
+            try { await ExecuteDownloadAsync(job, row, new QueueWal(AppPaths.QueueWalFile), recovery: true); }
+            catch (Exception ex) { RdLog.Warn("resume", $"恢复任务 {job.Id} 异常：{ex.Message}"); }
+        }
+    }
+
+    private async Task TryRefreshJobUrlAsync(ResumableJob job)
+    {
+        try
+        {
+            if (_dyn == null || _svc == null || string.IsNullOrWhiteSpace(job.SourcePageUrl)
+                || string.Equals(job.SourcePageUrl, job.Url, StringComparison.OrdinalIgnoreCase)) return;
+            // 只刷新网页型来源的 HLS 签名；直链本身带时效且无法从旧地址续期时保留原地址再试。
+            var pagePath = new Uri(job.SourcePageUrl).AbsolutePath;
+            if (pagePath.EndsWith(".m3u8", StringComparison.OrdinalIgnoreCase) || pagePath.EndsWith(".mp4", StringComparison.OrdinalIgnoreCase)) return;
+            var r = await _svc.ProbeAsync(job.SourcePageUrl, CancellationToken.None);
+            if (r.Status != "OK") { RdLog.Warn("resume", $"刷新任务 {job.Id} 来源页失败 status={r.Status}，仍尝试原地址"); return; }
+            var match = r.Candidates.FirstOrDefault(c => c.Ext.Equals(job.Ext, StringComparison.OrdinalIgnoreCase) && c.Kind == job.Kind);
+            if (match == null) { RdLog.Warn("resume", $"刷新任务 {job.Id} 未找到同类型媒体，仍尝试原地址"); return; }
+            job.Url = match.Url;
+            if (!string.IsNullOrEmpty(r.FinalUrl)) job.Referrer = r.FinalUrl;
+            if (!string.IsNullOrWhiteSpace(r.Title)) job.Title = r.Title;
+            job.Tiers = match.Tiers.ToList();
+            ResumeStore.Save(job);
+            RdLog.Info("resume", $"已刷新任务 {job.Id} 的签名地址，类型 {match.Kind}/{match.Ext}");
+        }
+        catch (Exception ex) { RdLog.Warn("resume", $"刷新任务 {job.Id} 地址异常：{ex.Message}"); }
     }
 
     private static string Shorten(string url) => url.Length <= 52 ? url : url[..49] + "…";
@@ -547,7 +637,7 @@ public sealed partial class MainWindow : Window
         var rateText = p.Merging ? "合并中" : p.BytesDone > 0 ? FormatRate(meter.Sample(p.BytesDone)) : "等待数据";
         return current with
         {
-            State = p.Merging ? "合并中" : "下载中",
+            State = p.Merging ? "合并中" : p.Resumed ? "续传中" : "下载中",
             Progress = next,
             ProgressText = $"{next:F0}%",
             SizeText = sizeText,

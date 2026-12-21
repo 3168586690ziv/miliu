@@ -156,6 +156,11 @@ public partial class App : Application
             Shutdown(RunFileNameSelfTest() == 0 ? 0 : 1);
             return;
         }
+        if (e.Args.Length >= 1 && e.Args[0] == "resumetest")
+        {
+            Shutdown(RunResumeStoreSelfTest() == 0 ? 0 : 1);
+            return;
+        }
         if (e.Args.Length >= 2 && e.Args[0] == "hlstest")
         {
             _ = RunHlsBenchAsync(e.Args.Skip(1).ToList());
@@ -483,15 +488,58 @@ public partial class App : Application
         return fail == 0 ? 0 : 1;
     }
 
+    private static int RunResumeStoreSelfTest()
+    {
+        int fail = 0, total = 0;
+        void Check(bool ok, string name, string detail)
+        {
+            total++;
+            Console.WriteLine($"TEST_RESULT stage=resume-{name} status={(ok ? "PASS" : "FAIL")} reason={detail}");
+            if (!ok) fail++;
+        }
+        var resumed = Miliu.MainWindow.ApplyTransferProgress(
+            new DownloadRow("x", "恢复中", "0 B", "-", "E:\\") { Progress = 0, ProgressText = "0%" },
+            new Miliu.Download.DownloadProgress(512L * 1024 * 1024, 2L * 1024 * 1024 * 1024, 600, 2340, Resumed: true), new Miliu.RateMeter());
+        Check(resumed.State == "续传中" && resumed.ProgressText == "26%" && resumed.SizeText == "512.0 MB / 2.00 GB",
+            "ui-resumed-state", $"State={resumed.State} Progress={resumed.ProgressText} Size={resumed.SizeText}");
+        var id = "selftest-" + Guid.NewGuid().ToString("N")[..10];
+        var job = new Miliu.Download.ResumableJob
+        {
+            Id = id, Url = "https://media.example/video.m3u8?token=abc", SourcePageUrl = "https://page.example/v/1",
+            Referrer = "https://page.example/v/1", Title = "示例", Kind = "Manifest", Ext = "m3u8", Tiers = { "720p" },
+            DestDir = Path.Combine(Path.GetTempPath(), "rip-resume-store-test"), SuggestedName = "示例.mp4", Connections = 20,
+            WorkKey = Miliu.Download.HlsDownloader.StableWorkKey("https://media.example/video.m3u8?token=abc", "示例.mp4"),
+        };
+        try
+        {
+            Miliu.Download.ResumeStore.Save(job);
+            var loaded = Miliu.Download.ResumeStore.LoadAll().FirstOrDefault(j => j.Id == id);
+            Check(loaded != null && loaded.Url == job.Url && loaded.Kind == "Manifest" && loaded.Tiers.SequenceEqual(new[] { "720p" }) && loaded.Connections == 20 && loaded.WorkKey == job.WorkKey && loaded.WorkKey?.Length == 20,
+                "save-load", $"任务存档落盘再读回：id={loaded?.Id} 类型={loaded?.Kind}/{loaded?.Ext} HLS断点键长度={loaded?.WorkKey?.Length}");
+            job.Attempts = 2; job.State = "interrupted"; job.LastError = "模拟网络中断"; job.Url = "https://media.example/video.m3u8?token=fresh";
+            Miliu.Download.ResumeStore.Save(job);
+            var updated = Miliu.Download.ResumeStore.LoadAll().FirstOrDefault(j => j.Id == id);
+            Check(updated != null && updated.Attempts == 2 && updated.State == "interrupted" && updated.Url.Contains("fresh") && updated.LastError == "模拟网络中断",
+                "update-resume-metadata", $"续传次数/新签名/错误原因更新成功：attempts={updated?.Attempts} state={updated?.State}");
+            Miliu.Download.ResumeStore.Delete(id);
+            Check(Miliu.Download.ResumeStore.LoadAll().All(j => j.Id != id), "delete-after-success", "成功后任务存档已删除，不重复恢复");
+        }
+        finally { Miliu.Download.ResumeStore.Delete(id); }
+        Console.WriteLine($"[Info/resumetest] {total - fail}/{total} 通过");
+        return fail == 0 ? 0 : 1;
+    }
+
     /// hlstest <m3u8> [下载毫秒] [并发]：临时目录限时下载真实 HLS，验证总量预检/显示与实测吞吐，取消后清理。
     private async Task RunHlsBenchAsync(List<string> args)
     {
         int durationMs = args.Count > 1 && int.TryParse(args[1], out var d) ? d : 15000;
         int max = args.Count > 2 && int.TryParse(args[2], out var m) ? m : 8;
+        bool keep = args.Skip(3).Any(a => a.Equals("keep", StringComparison.OrdinalIgnoreCase));
+        bool untilComplete = args.Skip(3).Any(a => a.Equals("complete", StringComparison.OrdinalIgnoreCase));
         var dir = Path.Combine(Path.GetTempPath(), "rip-hls-bench-download");
-        if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+        if (!keep && Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
         var sw = System.Diagnostics.Stopwatch.StartNew();
-        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        using var cts = new CancellationTokenSource(untilComplete ? TimeSpan.FromMinutes(8) : TimeSpan.FromSeconds(90));
         var samples = new List<(double Ms, DownloadProgress P)>();
         var gate = new object();
         double firstDownloadMs = -1;
@@ -507,17 +555,19 @@ public partial class App : Application
                     if (total == null && p.BytesTotal.HasValue) total = p.BytesTotal;
                 }
             }
-            if (!p.Preparing && p.BytesDone > 0 && firstDownloadMs >= 0 && sw.Elapsed.TotalMilliseconds - firstDownloadMs >= durationMs)
+            if (!untilComplete && !p.Preparing && p.BytesDone > 0 && firstDownloadMs >= 0 && sw.Elapsed.TotalMilliseconds - firstDownloadMs >= durationMs)
                 cts.Cancel();
         });
         string status;
+        string completedPath = ""; long completedBytes = 0;
         try
         {
             var h = await HlsDownloader.DownloadAsync(args[0], null, dir, "bench.mp4", null, cts.Token, progress, max);
             status = h.Ok ? "COMPLETE" : "FAILED:" + h.Error;
+            completedPath = h.FilePath; completedBytes = h.Ok && File.Exists(h.FilePath) ? new FileInfo(h.FilePath).Length : 0;
         }
         catch (OperationCanceledException) { status = "CANCELLED_AS_REQUESTED"; }
-        finally { try { if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true); } catch { } }
+        finally { if (!keep) { try { if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true); } catch { } } }
         lock (gate)
         {
             var pre = samples.Where(x => x.P.Preparing).ToList();
@@ -528,9 +578,11 @@ public partial class App : Application
                 var a = real.First(); var b = real.Last();
                 var sec = (b.Ms - a.Ms) / 1000.0;
                 var mibps = (b.P.BytesDone - a.P.BytesDone) / 1048576.0 / Math.Max(0.001, sec);
-                Console.WriteLine($"HLS_BENCH status={status} concurrency={max} duration={sec:F1}s downloadedMiB={(b.P.BytesDone - a.P.BytesDone) / 1048576.0:F1} speedMiBps={mibps:F2} progressSamples={real.Count} firstSize={Miliu.MainWindow.FormatBytes(a.P.BytesDone)} lastSize={Miliu.MainWindow.FormatBytes(b.P.BytesDone)} segments={b.P.ItemsDone}/{b.P.ItemsTotal}");
+                Console.WriteLine($"HLS_BENCH status={status} concurrency={max} duration={sec:F1}s downloadedMiB={(b.P.BytesDone - a.P.BytesDone) / 1048576.0:F1} speedMiBps={mibps:F2} progressSamples={real.Count} resumed={a.P.Resumed} startSegments={a.P.ItemsDone}/{a.P.ItemsTotal} startBytes={a.P.BytesDone} lastBytes={b.P.BytesDone} segments={b.P.ItemsDone}/{b.P.ItemsTotal}");
             }
             else Console.WriteLine($"HLS_BENCH status={status} concurrency={max} realSamples={real.Count} totalSamples={samples.Count}");
+            if (completedBytes > 0) Console.WriteLine($"HLS_OUTPUT bytes={completedBytes} exists={File.Exists(completedPath)} path={completedPath}");
+            else Console.WriteLine($"HLS_OUTPUT status={status} workleft={(Directory.Exists(dir) ? Directory.EnumerateFileSystemEntries(dir).Count() : 0)}");
         }
         Shutdown(0);
     }
@@ -728,6 +780,25 @@ public partial class App : Application
             lock (progressGate)
                 Check(rp.Ok && rp.Bytes == ProgExpected && multiSamples.Count > 0 && multiSamples.Any(p => p.BytesDone > 0 && p.BytesDone <= ProgExpected && p.BytesTotal == ProgExpected),
                     "integ-live-progress", $"真实传输进度样本 {multiSamples.Count} 次；末次 {multiSamples.LastOrDefault()?.BytesDone}/{multiSamples.LastOrDefault()?.BytesTotal} 字节 bytes={rp.Bytes} {rp.Error}");
+            // T3c 真实单连接 Range 续传：从 rp 已下载成品截取前 5MB 作为 .part，再让 Downloader 补齐；
+            // 首帧必须从 5MB 起算、最终与完整下载逐字节一致。
+            const long Prefix = 5L * 1024 * 1024;
+            var t2bPart = Path.Combine(dir, "t2b.bin.part");
+            using (var full = File.OpenRead(Path.Combine(dir, "t3prog.bin")))
+            await using (var partial = File.Create(t2bPart))
+            {
+                var buf = new byte[1024 * 1024];
+                long left = Prefix;
+                while (left > 0) { var n = await full.ReadAsync(buf.AsMemory(0, (int)Math.Min(buf.Length, left))); if (n <= 0) break; await partial.WriteAsync(buf.AsMemory(0, n)); left -= n; }
+            }
+            var resumeSamples = new List<DownloadProgress>();
+            var resumeCapture = new Miliu.Download.InlineProgress<DownloadProgress>(p => { lock (resumeSamples) resumeSamples.Add(p); });
+            var rProg = await Downloader.DownloadToFileAsync("https://proof.ovh.net/files/10Mb.dat", null, dir, "t2b.bin", CancellationToken.None, resumeCapture, connections: 1);
+            var hFull = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(Path.Combine(dir, "t3prog.bin"))));
+            var hRes = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(Path.Combine(dir, "t2b.bin"))));
+            lock (resumeSamples)
+                Check(rProg.Ok && rProg.Bytes == ProgExpected && hFull == hRes && resumeSamples.Any(p => p.Resumed && p.BytesDone == Prefix && p.BytesTotal == ProgExpected),
+                    "integ-resume-range-progress", $"真实 Range 续传：{rProg.Bytes} 字节，哈希一致={hFull == hRes}，首帧已下 {resumeSamples.FirstOrDefault()?.BytesDone}/{resumeSamples.FirstOrDefault()?.BytesTotal}，resumed={resumeSamples.FirstOrDefault()?.Resumed}，样本={resumeSamples.Count}");
 
             // T4 长度不符拒绝：构造 Content-Length 谎报场景 → 用云_endpoint 与期望不符的断言不可行，
             // 改验伪媒体拒绝：把一个 HTML 页存成 .mp4 期望 → 伪媒体拒绝

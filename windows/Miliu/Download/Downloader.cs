@@ -14,8 +14,8 @@ public sealed record DownloadOutcome(bool Ok, long Bytes, string FilePath, strin
 
 /// 统一进度：BytesDone/BytesTotal 用于实时体积与速率；ItemsDone/ItemsTotal 用于 HLS 分片百分比。
 /// Merging=true 表示分片全部落盘、ffmpeg 正在合流（此时不再按网络速率展示）。
-/// Preparing=true 表示 HLS 正在预读各分片 Content-Length 计算下载总量（下载尚未开始）。
-public sealed record DownloadProgress(long BytesDone, long? BytesTotal, int ItemsDone = 0, int ItemsTotal = 0, bool Merging = false, bool Preparing = false);
+/// Preparing=true 表示 HLS 正在预读各分片 Content-Length 计算下载总量（下载尚未开始）；Resumed=true 表示复用已有断点。
+public sealed record DownloadProgress(long BytesDone, long? BytesTotal, int ItemsDone = 0, int ItemsTotal = 0, bool Merging = false, bool Preparing = false, bool Resumed = false);
 
 public static class Downloader
 {
@@ -136,7 +136,10 @@ public static class Downloader
         }
         var partFiles = bounds.Select((_, i) => $"{partPath}.p{i}").ToArray();
         var done = new long[n];
-        var overall = new ProgressInfoGate(progress, total);
+        for (int i = 0; i < n; i++)
+            if (File.Exists(partFiles[i])) done[i] = Math.Min(new FileInfo(partFiles[i]).Length, bounds[i].To - bounds[i].From + 1);
+        var overall = new ProgressInfoGate(progress, total, done.Any(v => v > 0));
+        if (done.Any(v => v > 0)) overall.Report(done.Sum());
         RdLog.Info("download", $"多连接 {n} 路 total={total.Value}");
 
         var failures = 0;
@@ -204,9 +207,10 @@ public static class Downloader
     {
         private readonly IProgress<DownloadProgress>? _p;
         private readonly long? _total;
+        private readonly bool _resumed;
         private readonly object _gate = new();
-        private long _lastAt = Environment.TickCount64;
-        public ProgressInfoGate(IProgress<DownloadProgress>? p, long? total) { _p = p; _total = total; }
+        private long _lastAt;
+        public ProgressInfoGate(IProgress<DownloadProgress>? p, long? total, bool resumed = false) { _p = p; _total = total; _resumed = resumed; }
         /// 20 路并发每读 128KB 就投递一次 UI 会制造数千次无意义刷新；50ms 合并一次，终值必达。
         public void Report(long done)
         {
@@ -217,7 +221,7 @@ public static class Downloader
                 send = done >= _total || now - _lastAt >= 50;
                 if (send) _lastAt = now;
             }
-            if (send) _p?.Report(new DownloadProgress(done, _total));
+            if (send) _p?.Report(new DownloadProgress(done, _total, Resumed: _resumed));
         }
     }
 
@@ -386,6 +390,8 @@ public static class Downloader
 
                 long? expected = resp.Content.Headers.ContentLength;
                 long written = 0;
+                if (progress != null && existing > 0)
+                    progress.Report(new DownloadProgress(existing, expected.HasValue ? expected.Value + existing : null, Resumed: true));
                 try
                 {
                     await using (var src = await resp.Content.ReadAsStreamAsync(ct))
@@ -398,7 +404,7 @@ public static class Downloader
                             await dst.WriteAsync(buf.AsMemory(0, n), ct);
                             written += n;
                             if (progress != null && (written & 0x3FFFFF) == 0)   // 每 4MB 报一次
-                                progress.Report(new DownloadProgress(existing + written, expected.HasValue ? expected.Value + existing : (long?)null));
+                                progress.Report(new DownloadProgress(existing + written, expected.HasValue ? expected.Value + existing : (long?)null, Resumed: existing > 0));
                         }
                     }
                 }

@@ -166,6 +166,9 @@
                                                             <DataTrigger Binding="{Binding State}" Value="下载中">
                                                                 <Setter Property="Foreground" Value="{StaticResource WaveBrush}" />
                                                             </DataTrigger>
+                                                            <DataTrigger Binding="{Binding State}" Value="续传中">
+                                                                <Setter Property="Foreground" Value="{StaticResource WaveBrush}" />
+                                                            </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
                                                 </ProgressBar.Style>
